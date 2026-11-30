@@ -11,7 +11,6 @@ const MAPA: String = "res://assets/sprites/mapa/"
 const EFEITOS: String = "res://assets/animacoes/caldeira/"
 const CORES: Array[Color] = [Color("#78e3ff"), Color("#ffa089")]
 const COR_FUNDO: Color = Color("#0c1521")
-const COR_ACESSO: Color = Color("#bbefac")
 const ARENAS: Dictionary = {
 	"hydra": Rect2(184.5, 200.5, 247.0, 203.0),
 	"cerbero": Rect2(603.0, 555.0, 196.0, 174.0),
@@ -26,12 +25,9 @@ var aproximar: bool = true:
 			_zoom = 1.0
 			_centro = Vector2(500, 500)
 			_dimensionar()
-var alcances: bool
-var acessos: bool
 
 var _vista: Control
 var _tabuleiro: Node2D
-var _chao: Control
 var _marcas: Control
 var _fichas: FichasCombate
 var _torres: Dictionary = {}
@@ -60,7 +56,6 @@ func _ready() -> void:
 	_tabuleiro = Node2D.new()
 	_vista.add_child(_tabuleiro)
 	_sprite(_tabuleiro, Texturas.carregar(MAPA + "caldeira_glacial.webp"), Rect2(0, 0, 1000, 1000))
-	_chao = _camada(_desenhar_chao)
 	for id: String in ["azul", "coral"]:
 		for estado: String in ["inteira", "ruina"]:
 			_placas_torre[id + "_" + estado] = Texturas.carregar(MAPA + "torre_%s_%s.webp" % [id, estado])
@@ -114,7 +109,7 @@ func inicializar(mapa: Dictionary) -> void:
 		epico["disponivel_em"] = -1.0
 		epico["restante"] = 0.0
 		epico["placa"].show()
-	atualizar_marcas()
+	_marcas.queue_redraw()
 	_dimensionar()
 
 
@@ -140,11 +135,6 @@ func atualizar(fichas: Array[Dictionary], segundo: float, delta: float) -> void:
 	_marcas.queue_redraw()
 
 
-func atualizar_marcas() -> void:
-	_chao.queue_redraw()
-	_marcas.queue_redraw()
-
-
 func cair_torre(time: int, rota: String, indice: int, destaque: bool) -> void:
 	var chave: String = _chave_torre(time, rota, indice)
 	if not _torres.has(chave) or _efeitos.has(chave):
@@ -155,7 +145,6 @@ func cair_torre(time: int, rota: String, indice: int, destaque: bool) -> void:
 	if sprite.texture == ruina:
 		return
 	sprite.texture = ruina
-	_chao.queue_redraw()
 	if animar and not _atlas.is_empty():
 		sprite.hide()
 		_iniciar(chave, "torre_" + _lado(time), torre["ponto"])
@@ -305,20 +294,6 @@ func _camada(desenhar: Callable) -> Control:
 	camada.draw.connect(desenhar)
 	_tabuleiro.add_child(camada)
 	return camada
-
-
-func _desenhar_chao() -> void:
-	if alcances:
-		for torre: Dictionary in _torres.values():
-			var cor: Color = CORES[torre["time"]]
-			var sprite: TextureRect = torre["sprite"]
-			if sprite.texture == _placas_torre[_lado(torre["time"]) + "_inteira"]:
-				_chao.draw_circle(torre["ponto"], Geometria.RAIO_VISUAL, Color(cor, 0.10), true, -1, true)
-				_chao.draw_arc(torre["ponto"], Geometria.RAIO_VISUAL, 0, TAU, 64, Color(cor, 0.80), 1.65, true)
-	if acessos:
-		for trilha: Array in Geometria.ACESSOS:
-			for i: int in range(trilha.size() - 1):
-				_chao.draw_dashed_line(trilha[i], trilha[i + 1], Color(COR_ACESSO, 0.85), 3.1, 7.0, true, true)
 
 
 func _desenhar_marcas() -> void:

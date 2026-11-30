@@ -15,4 +15,6 @@
 | `animacoes/caldeira/guardiao_azul.webp` e `guardiao_coral.webp` | Queda e recomposição das peças dos Guardiões da maquete da Caldeira. Atlas derivados dos recortes da pintura original do mapa. | Uso no projeto conforme os mesmos termos da arte de origem. |
 | `sprites/campeoes/fichas_caldeira.webp` | Retratos de Eirafim, Marulva, Luminela, Ravíneo, Velúria e Clavento gerados com IA pelo ChatGPT para o protótipo de combate. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
 
-Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial e dos retratos das fichas na página do jogo no itch.io.
+| `sprites/transmissao/*.webp` | Retratos e expressões de Rafa Valença e Lia Sato, criados para o MOBA Manager com geração de imagem do ChatGPT e aprovados pelo responsável. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
+
+Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial e dos retratos das fichas e da transmissão na página do jogo no itch.io.
