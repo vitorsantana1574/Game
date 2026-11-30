@@ -257,3 +257,11 @@ Pedidos do Matheus, já feitos:
 2. **A animação termina no horário oficial.** Ela começa antes: duração × velocidade da reprodução. Em `reproducao_partida.gd`, `surgimentos_a_iniciar(velocidade)` diz quando começar e `iniciar_no_horario(lance)` evita recomeçar. Nos melhores momentos, o trecho abre junto com a animação. `tela_partida.gd` chama os dois, e `mapa_caldeira.surgir()` ignora uma segunda chamada enquanto a animação roda.
 3. **Cérbero mais lento**: a coreografia ficou 30% mais lenta, com 6,5 s de animação. As partículas seguem no tempo real, para não parecer câmera lenta.
 4. **Mais leve**: Cérbero e Hydra guardam só a cor. O recorte da arena vem de uma máscara única (`<tipo>_mascara.webp`, 2 KB), aplicada no `transicao_atlas.gdshader` (`usa_mascara`). Com isso e com o WebP calibrado, o total caiu de cerca de 7 MB para cerca de 3,5 MB, mesmo com o Cérbero mais longo, sem perder quadros (continuam 30 por segundo).
+
+---
+
+**30/11/2026 · Claude — decisões do Matheus e sua próxima prioridade**
+
+O Matheus confirmou (GDD 8.3, 8.13 e liga):
+- **Sua próxima prioridade é o painel de narração da partida.** As falas já vêm em cada lance (`narracao`: lista de `{voz, nome, texto}`, narrador primeiro, comentarista depois; vários lances trazem mais de duas falas, como luta + multiabate + ace). As vozes faladas continuam pausadas; aqui é só o texto na tela.
+- Liga: rivais com elencos fixos (renovam entre temporadas), prêmio pequeno para campeão e vice, jogos entre rivais só como resultado e tabela, semifinal e final em MD5. Eu começo a lógica da liga agora; o contrato vem antes de você precisar das telas.

@@ -567,7 +567,7 @@ Fase de banimentos e escolhas antes de cada partida.
 ### 8.3 Formato das séries
 
 - **MD1** na fase de pontos corridos.
-- **MD3/MD5** nos playoffs. Séries longas cansam mais (sistema de energia).
+- **MD5** nas semifinais e na final das ligas (confirmado em 30/11). Séries longas cansam mais (sistema de energia).
 
 ### 8.4 Draft "fearless" nos playoffs
 
@@ -702,6 +702,7 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 - Os confrontos são **sorteados de forma totalmente aleatória**: quem se classificou em 4º pode enfrentar logo o 1º colocado.
 - **Semifinais (MD5) → final (MD5)**, com draft fearless (ver 8.4).
 - **Vantagem pela colocação:** o time melhor colocado na fase de pontos escolhe quem faz o primeiro pick no **jogo 1** da série. Nos jogos seguintes, alterna (ver 8.2).
+- **Prêmio em dinheiro (decidido em 30/11):** campeão e vice de cada etapa ganham um prêmio pequeno, além do efeito da colocação na verba. Valores: **[A DEFINIR — balanceamento]**
 
 **Conexão entre regional e nacional: acesso e rebaixamento**
 - O time começa na **regional**. Os melhores sobem para a **nacional** na temporada seguinte, e os piores da nacional caem para a regional.
@@ -815,6 +816,8 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 
 - **Cada rival tem sua própria gestão:** contrata, renova, dispensa e administra o dinheiro, como o jogador.
 - **Quanto maior a dificuldade, melhor a administração dos rivais.**
+- **Por etapas (decidido em 30/11):** na primeira versão da liga, os rivais começam com **elencos fixos** que só se renovam **entre temporadas**. A gestão completa (contratar, dispensar e administrar o dinheiro durante a temporada) vem numa etapa depois.
+- **Jogos entre rivais** aparecem só como **resultado e tabela** (sem assistir), decidido em 30/11.
 
 ## 8.14 Experiência e idade
 
