@@ -120,8 +120,14 @@ func decidir_ia(posicao: String = "") -> String:
 	var q: float = float(times[lado].get("qualidade", ia["qualidade_sem_tecnico"]))
 	var ruido: float = lerpf(float(ia["ruido_qualidade_baixa"]), float(ia["ruido_qualidade_alta"]), q)
 	var abertas_meu: Array[String] = posicoes_abertas(lado)
+	var so_da_rota: bool = false
 	if not posicao.is_empty() and atual["acao"] == "pick" and abertas_meu.has(posicao):
 		abertas_meu = [posicao]
+		# Escolha para uma rota: só campeões que jogam nela (se ainda houver algum livre).
+		for id: String in ids_campeoes():
+			if disponivel(id, lado) and DominioCampeoes.adequacao(id, posicao) >= 0.9:
+				so_da_rota = true
+				break
 	var abertas_rival: Array[String] = posicoes_abertas(outro(lado))
 	var melhor: String = ""
 	var melhor_nota: float = -INF
@@ -133,6 +139,8 @@ func decidir_ia(posicao: String = "") -> String:
 			nota = valor_para(outro(lado), id, q, abertas_rival)
 		else:
 			if not disponivel(id, lado):
+				continue
+			if so_da_rota and DominioCampeoes.adequacao(id, posicao) < 0.9:
 				continue
 			nota = valor_para(lado, id, q, abertas_meu) + float(ia["peso_negar_rival"]) * valor_para(outro(lado), id, q, abertas_rival) * 0.5
 		nota *= 1.0 + _rng.randfn(0.0, ruido)

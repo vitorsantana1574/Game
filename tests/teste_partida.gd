@@ -39,14 +39,16 @@ func _entrada(qualidade_azul: float, qualidade_vermelho: float, semente: int) ->
 
 
 func _concluir_draft() -> void:
+	# Contrata o mais barato de cada posição que aceitar (a negociação pode recusar).
 	var titulares: Dictionary = {}
 	for posicao: String in Draft.POSICOES:
-		var escolhido: Jogador = null
-		for jogador: Jogador in Jogo.carreira.mercado:
-			if jogador.posicao_principal == posicao and (escolhido == null or jogador.salario_pedido < escolhido.salario_pedido):
-				escolhido = jogador
-		Jogo.fazer_proposta(escolhido.id, {"salario": escolhido.salario_pedido * 2, "duracao_meses": 6})
-		titulares[posicao] = escolhido.id
+		var opcoes: Array = Jogo.carreira.mercado.filter(func(j: Jogador) -> bool: return j.posicao_principal == posicao)
+		opcoes.sort_custom(func(a: Jogador, b: Jogador) -> bool: return a.salario_pedido < b.salario_pedido)
+		for jogador: Jogador in opcoes:
+			var resposta: Dictionary = Jogo.fazer_proposta(jogador.id, {"salario": jogador.salario_pedido * 2, "duracao_meses": 6})
+			if resposta.get("ok", false) and resposta.get("aceita", true):
+				titulares[posicao] = jogador.id
+				break
 	Jogo.definir_titulares(titulares)
 	Jogo.iniciar_draft()
 	var vezes: int = 0
