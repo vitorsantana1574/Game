@@ -544,6 +544,14 @@ Cada partida leva menos de 0,1 s para simular.
 
 **Surgimento de Hydra e Cérbero (decidido em 26/11):** a animação de surgimento começa alguns segundos antes do horário oficial, para o monstro terminar de surgir exatamente no segundo em que pode ser atacado e atacar. A partida publica esse segundo (`cerbero_surge` / `hydra_surge`); o Cérbero sai da fenda mais devagar (cerca de 6,5 s de animação).
 
+**Exibição da partida (decidido em 30/11):**
+- **As fichas andam pelos caminhos da arte.** Uma malha de navegação feita do desenho do mapa (`assets/sprites/mapa/caldeira_caminhos.png`, gerada por `tools/arte/gerar_malha_caldeira.py`) guia cada ficha de um quadro ao seguinte pelas trilhas de pedra, acessos e covis, sem cortar paredes nem atravessar o rio por cima.
+- **Abate do Cérbero:** leva o golpe, desaba, carboniza de dentro para fora (faixa incandescente, rachaduras em brasa, fumaça, cinza e brasas finas, sem chamas soltas), vira uma estátua de cinza que esfarela de cima para baixo e some (≈ 4 s).
+- **Abate da Hydra:** o gelo sobe da água e a congela, racha com luz fria e ela estilhaça em placas que caem e afundam na poça, com respingos, anéis e lascas boiando (≈ 4 s).
+- Nos dois abates, o relógio de volta só aparece quando a animação termina.
+- **Guardião:** a armadura racha na cor do time e estoura em placas que quicam ao pé do cristal; na volta, as placas sobem e se encaixam de novo, com as emendas acesas e um lampejo.
+- **Painel de transmissão** (a cargo do GPT): barra superior de transmissão (times, abates, torres, Hydras, Cérberos e relógio), gráfico da diferença de ouro, placar por jogador (campeão, K/D/A e itens) e saída dos botões "Alcance das torres" e "Acessos". Os dados por quadro estão no contrato (2.7).
+
 **Mapa** (`data/config/mapa.json`): coordenadas de 0 a 1, azul embaixo à esquerda, vermelho em cima à direita, rota do meio numa diagonal e rio na outra (Hydra do lado azul do rio, Cérbero do lado vermelho). A arte segue essa geometria ou pede ajuste.
 
 **Decidido em 25/11:** partida oficial gasta o **dobro de energia** de uma partida interna (ver 6.1) e **conta no histórico de campeões**; partida de treino gasta como uma interna e não conta.

@@ -7,14 +7,6 @@ const Animacao = preload("res://ui/partida/animacao_atlas.gd")
 const Texturas = preload("res://ui/componentes/texturas_webp.gd")
 const GuardiaoVisual = preload("res://ui/partida/guardiao_visual.gd")
 const FichasCombate = preload("res://ui/partida/fichas_combate.gd")
-const QUEIMA_EPICO = preload("res://ui/partida/queima_epico.gdshader")
-const QUEIMA_DURACAO: float = 1.75
-const RECORTES_ABATE: Dictionary = {
-	"hydra": preload("res://assets/animacoes/caldeira/hydra_abate.png"),
-	"cerbero": preload("res://assets/animacoes/caldeira/cerbero_abate.png"),
-}
-const HYDRA_TERCEIRA_CABECA = preload("res://assets/animacoes/caldeira/hydra_terceira_cabeca.png")
-const CENTROS_QUEIMA: Dictionary = {"hydra": Vector2(0.51, 0.62), "cerbero": Vector2(0.50, 0.49)}
 const MAPA: String = "res://assets/sprites/mapa/"
 const EFEITOS: String = "res://assets/animacoes/caldeira/"
 const CORES: Array[Color] = [Color("#78e3ff"), Color("#ffa089")]
@@ -82,22 +74,7 @@ func _ready() -> void:
 				_torres[chave] = {"sprite": sprite, "ponto": ponto, "time": time}
 	for id: String in ARENAS:
 		var placa: TextureRect = _sprite(_tabuleiro, Texturas.carregar(MAPA + "arena_" + id + ".webp"), ARENAS[id])
-		var epico: Dictionary = {"placa": placa, "disponivel_em": -1.0}
-		if animar:
-			var queima: TextureRect = _sprite(_tabuleiro, RECORTES_ABATE[id], ARENAS[id])
-			var material_queima: ShaderMaterial = ShaderMaterial.new()
-			material_queima.shader = QUEIMA_EPICO
-			material_queima.set_shader_parameter(&"centro", CENTROS_QUEIMA[id])
-			material_queima.set_shader_parameter(&"proporcao", queima.size.x / queima.size.y)
-			if id == "hydra":
-				material_queima.set_shader_parameter(&"tem_terceira_cabeca", true)
-				material_queima.set_shader_parameter(&"terceira_cabeca", HYDRA_TERCEIRA_CABECA)
-			queima.material = material_queima
-			queima.z_index = 1
-			queima.hide()
-			epico["queima"] = queima
-			epico["tempo_queima"] = 0.0
-		_epicos[id] = epico
+		_epicos[id] = {"placa": placa, "disponivel_em": -1.0}
 	if animar:
 		_carregar_atlas()
 	for time: int in range(2):
@@ -137,7 +114,6 @@ func inicializar(mapa: Dictionary) -> void:
 		epico["disponivel_em"] = -1.0
 		epico["restante"] = 0.0
 		epico["placa"].show()
-		_parar_queima(epico)
 	atualizar_marcas()
 	_dimensionar()
 
@@ -148,14 +124,6 @@ func atualizar(fichas: Array[Dictionary], segundo: float, delta: float) -> void:
 		guardiao.atualizar(delta)
 	for epico: Dictionary in _epicos.values():
 		epico["restante"] = maxf(0.0, float(epico["disponivel_em"]) - segundo)
-		var queima: TextureRect = epico.get("queima")
-		if queima != null and queima.visible:
-			epico["tempo_queima"] += delta
-			var progresso: float = epico["tempo_queima"] / QUEIMA_DURACAO
-			if progresso >= 1.0:
-				queima.hide()
-			else:
-				(queima.material as ShaderMaterial).set_shader_parameter(&"progresso", progresso)
 	for id: String in _efeitos.keys():
 		var efeito: Dictionary = _efeitos[id]
 		var quadro: Animacao = efeito["no"]
@@ -199,28 +167,20 @@ func espera_epico(id: String, ate: float) -> void:
 	if _efeitos.has(id):
 		_finalizar(id)
 	var epico: Dictionary = _epicos[id]
-	_parar_queima(epico)
 	epico["disponivel_em"] = ate
 	epico["placa"].show()
 
 
+## Abate do monstro: o Cérbero desaba, carboniza e vira cinza; a Hydra congela e estilhaça.
+## A animação cobre a placa e termina na arena vazia; o relógio de volta aparece depois dela.
 func abater_epico(id: String, renasce_em: float, destaque: bool) -> void:
 	espera_epico(id, renasce_em)
-	var epico: Dictionary = _epicos[id]
-	var queima: TextureRect = epico.get("queima")
-	if not animar or queima == null:
+	if not animar or _atlas.is_empty():
 		return
-	(queima.material as ShaderMaterial).set_shader_parameter(&"progresso", 0.0)
-	queima.show()
+	var tipo: String = id + "_abate"
+	_iniciar(tipo, tipo, Vector2.ZERO)
 	if destaque and _camera.is_empty():
-		_focar(Geometria.EPICOS[id], QUEIMA_DURACAO, 0.24)
-
-
-func _parar_queima(epico: Dictionary) -> void:
-	var queima: TextureRect = epico.get("queima")
-	if queima != null:
-		queima.hide()
-		epico["tempo_queima"] = 0.0
+		_focar(Geometria.EPICOS[id], Animacao.duracao_de(tipo), 0.32)
 
 
 ## Começa a animação de surgimento (a tela chama alguns segundos antes do horário oficial,
@@ -228,8 +188,9 @@ func _parar_queima(epico: Dictionary) -> void:
 func surgir(id: String) -> void:
 	if _efeitos.has(id):
 		return
+	if _efeitos.has(id + "_abate"):
+		_finalizar(id + "_abate")
 	var epico: Dictionary = _epicos[id]
-	_parar_queima(epico)
 	epico["disponivel_em"] = -1.0
 	epico["placa"].hide()
 	if animar and not _atlas.is_empty():
@@ -307,7 +268,7 @@ func _carregar_atlas() -> void:
 			paginas.append(textura)
 		_atlas[tipo] = paginas
 		if tipo in Animacao.COM_MASCARA:
-			var mascara: Texture2D = Texturas.carregar(EFEITOS + "%s_mascara.webp" % tipo)
+			var mascara: Texture2D = Texturas.carregar(EFEITOS + "%s_mascara.webp" % tipo.trim_suffix("_abate"))
 			if mascara == null:
 				_atlas.clear()
 				return
@@ -367,6 +328,8 @@ func _desenhar_marcas() -> void:
 		var ponto: Vector2 = Geometria.EPICOS[id] + Vector2(0, 66)
 		var cor: Color = Color("#c3f3ff") if id == "hydra" else Color("#ffd4ab")
 		var restante: int = ceili(float(epico.get("restante", 0.0)))
+		if _efeitos.has(id + "_abate"):
+			continue
 		if float(epico["disponivel_em"]) >= 0.0 and restante > 0:
 			ponto.y -= 26.0
 			var ampulheta: Color = Color("#ffe381") if float(epico["restante"]) < 10.0 else Color.WHITE

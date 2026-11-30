@@ -5,9 +5,12 @@ const TRANSICAO = preload("res://ui/partida/transicao_atlas.gdshader")
 ## [origem, tamanho exibido, célula no atlas, quadros, colunas, quadros por página, duração em segundos].
 ## Quadros gerados por tools/arte/animar_*.py (30 por segundo; o último é igual à arte do mapa).
 ## Cérbero e Hydra são opacos (só cor) e recortados por <tipo>_mascara.webp; as torres têm alfa.
+## Os abates (<tipo>_abate) usam a máscara do surgimento do mesmo monstro e terminam na arena vazia.
 const DADOS: Dictionary = {
 	"hydra": [Vector2(186, 194), Vector2(245, 212), Vector2i(355, 308), 139, 5, 55, 4.63],
 	"cerbero": [Vector2(598, 546), Vector2(206, 198), Vector2i(299, 287), 196, 6, 78, 6.53],
+	"hydra_abate": [Vector2(186, 194), Vector2(245, 212), Vector2i(355, 308), 123, 5, 55, 4.10],
+	"cerbero_abate": [Vector2(598, 546), Vector2(206, 198), Vector2i(299, 287), 121, 6, 78, 4.03],
 	"torre_azul": [Vector2(-90, -105), Vector2(180, 160), Vector2i(360, 320), 79, 5, 60, 2.63],
 	"torre_coral": [Vector2(-90, -105), Vector2(180, 160), Vector2i(360, 320), 79, 5, 60, 2.63],
 }
@@ -19,7 +22,7 @@ var _shader: ShaderMaterial
 var _anterior: int = -1
 
 
-const COM_MASCARA: Array[String] = ["hydra", "cerbero"]
+const COM_MASCARA: Array[String] = ["hydra", "cerbero", "hydra_abate", "cerbero_abate"]
 
 
 ## Segundos de animação: quanto antes do surgimento oficial ela precisa começar.

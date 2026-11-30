@@ -1031,11 +1031,16 @@ func _quadro() -> void:
 	for p: Participante in participantes:
 		var ponto: Vector2 = posicao_de(p)
 		campeoes.append({"jogador": p.jogador_id, "x": snappedf(ponto.x, 0.001), "y": snappedf(ponto.y, 0.001),
-			"vivo": p.vivo(t), "nivel": nivel_de(p)})
+			"vivo": p.vivo(t), "nivel": nivel_de(p),
+			# Placar individual até aqui (painel de transmissão): K/D/A, farm, ouro e itens comprados.
+			"abates": p.abates, "mortes": p.mortes, "assistencias": p.assistencias,
+			"cs": roundi(p.cs), "ouro": roundi(p.ouro_total), "itens": p.itens})
 	quadros.append({"t": int(t), "campeoes": campeoes,
 		"ouro": [roundi(ouro_do_time(0)), roundi(ouro_do_time(1))],
 		"abates": [_contagem["abates"][0], _contagem["abates"][1]],
-		"torres": [_contagem["torres"][0], _contagem["torres"][1]]})
+		"torres": [_contagem["torres"][0], _contagem["torres"][1]],
+		"hydra": [_contagem["hydra"][0], _contagem["hydra"][1]],
+		"cerbero": [_contagem["cerbero"][0], _contagem["cerbero"][1]]})
 
 
 func _resultado() -> Dictionary:

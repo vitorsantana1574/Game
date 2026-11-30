@@ -80,7 +80,7 @@ A partida é **simulada primeiro e exibida depois**. O visual "reproduz" a linha
 │   ├── nomes/             Listas para gerar nomes de jogadores, times e regiões
 │   └── narracao/          Frases da narração (narrador e comentarista)
 ├── tests/                 ── TESTES (Claude) ── testes automáticos da lógica
-├── tools/                 ── FERRAMENTAS (Claude) ── protótipos e laboratórios de balanceamento (prototipos/), relatórios (relatorios/), conversão de propostas em dados (conversao/), validadores (validacao/), calibração da partida (calibracao/) e geradores de documentação (documentacao/)
+├── tools/                 ── FERRAMENTAS (Claude) ── protótipos e laboratórios de balanceamento (prototipos/), relatórios (relatorios/), conversão de propostas em dados (conversao/), validadores (validacao/), calibração da partida (calibracao/), geradores de documentação (documentacao/) e geradores de arte derivada da Caldeira (arte/: animações quadro a quadro e malha de caminhos, feitos a pedido do dono)
 │
 ├── ui/                    ── INTERFACE (GPT) ──
 │   ├── telas/             Telas: menu, elenco, contratação, agenda, draft, tabela da liga...

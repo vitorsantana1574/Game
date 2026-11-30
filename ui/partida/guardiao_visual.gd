@@ -1,12 +1,14 @@
 extends TextureRect
 ## Cada base usa os mesmos destroços no último quadro da queda e no início do retorno.
+## Quadros gerados por tools/arte/animar_guardiao.py: a armadura racha na cor do time, estoura em
+## placas que quicam ao pé do cristal e, na volta, as placas sobem e se encaixam de novo.
 
 const Texturas = preload("res://ui/componentes/texturas_webp.gd")
 const TRANSICAO = preload("res://ui/partida/transicao_atlas.gdshader")
-const QUEDA: float = 1.58
+const QUEDA: float = 1.8
 const RETORNO: float = 2.40
-const ULTIMO_QUEDA: int = 48
-const ULTIMO_RETORNO: int = 121
+const ULTIMO_QUEDA: int = 54
+const ULTIMO_RETORNO: int = 126
 const COLUNAS: int = 10
 const ESCALA_MAPA: float = 1000.0 / 1450.0
 const REGIOES: Array[Rect2i] = [Rect2i(50, 1110, 166, 201), Rect2i(1255, 44, 106, 181)]

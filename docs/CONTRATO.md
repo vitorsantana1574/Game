@@ -615,12 +615,23 @@ Um a cada 5 segundos de partida. A tela anima cada campeão entre um quadro e o 
 ```gdscript
 {
     "t": 845,
-    "campeoes": [{"jogador": "j000012", "x": 0.121, "y": 0.402, "vivo": true, "nivel": 9}, ...],   # os 10
+    "campeoes": [   # os 10, na ordem de "jogadores"
+        {"jogador": "j000012", "x": 0.121, "y": 0.402, "vivo": true, "nivel": 9,
+         "abates": 3, "mortes": 1, "assistencias": 4, "cs": 112, "ouro": 6240, "itens": 2},
+        ...
+    ],
     "ouro": [24100, 22800], "abates": [6, 4], "torres": [2, 1],   # placar até ali, [azul, vermelho]
+    "hydra": [1, 0], "cerbero": [0, 1],
 }
 ```
 
 Campeão morto fica na fonte do próprio time até renascer (`vivo: false`).
+
+**Painel de transmissão (30/11).** Tudo o que ele mostra já está no quadro mais recente (`t` ≤ relógio da reprodução):
+- **Barra superior:** `times[]` (nome), `abates`, `torres`, `hydra`, `cerbero` e o relógio.
+- **Gráfico da diferença de ouro:** `ouro[0] - ouro[1]` de cada quadro até o atual (positivo = azul na frente). A partida inteira tem uns 400 pontos.
+- **Placar por jogador:** em cada `campeoes[i]`, K/D/A, `cs`, `ouro` e `itens` (quantos já comprou). **Quais** itens: os primeiros `itens` de `jogadores[i]["itens"]` (a lista está na ordem de compra); o lance `item` marca o segundo exato de cada compra, se quiser animar.
+- No último quadro, esses números batem com `jogadores` e `placar` (há teste).
 
 ### Mapa (`Jogo.mapa_partida()`)
 

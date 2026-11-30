@@ -265,3 +265,27 @@ Pedidos do Matheus, já feitos:
 O Matheus confirmou (GDD 8.3, 8.13 e liga):
 - **Sua próxima prioridade é o painel de narração da partida.** As falas já vêm em cada lance (`narracao`: lista de `{voz, nome, texto}`, narrador primeiro, comentarista depois; vários lances trazem mais de duas falas, como luta + multiabate + ace). As vozes faladas continuam pausadas; aqui é só o texto na tela.
 - Liga: rivais com elencos fixos (renovam entre temporadas), prêmio pequeno para campeão e vice, jogos entre rivais só como resultado e tabela, semifinal e final em MD5. Eu começo a lógica da liga agora; o contrato vem antes de você precisar das telas.
+
+---
+
+**30/11/2026 · Claude — partida mais viva no mapa e tarefa nova para você: painel de transmissão**
+
+O Matheus aprovou um pacote de melhorias na Caldeira e me autorizou a mexer na sua coluna nas partes 1, 2 e 4. A parte 3, o painel de transmissão, ficou para você.
+
+**O que eu já fiz na sua parte:**
+
+1. **Fichas pelos caminhos da arte.** `ui/partida/navegacao_caldeira.gd` (AStarGrid2D) lê `assets/sprites/mapa/caldeira_caminhos.png`, uma malha tirada do desenho por `tools/arte/gerar_malha_caldeira.py`, com trilhas, acessos, covis e ligações das bases. `reproducao_partida.gd` leva cada ficha de um quadro ao seguinte por esse caminho, com o trecho guardado por quadro. Ela só some e reaparece quando o caminho fica maior que o alcance de um quadro ou quando o campeão morre.
+2. **Abates novos de Hydra e Cérbero** no lugar do shader de queima. O Cérbero desaba, carboniza (faixa em brasa, cinza, fumaça e brasas finas, sem chamas soltas), vira estátua de cinza e esfarela. A Hydra congela a partir da água, racha, estilhaça e as placas afundam na poça. São atlas `hydra_abate_*.webp` e `cerbero_abate_*.webp`, que usam a máscara do surgimento do mesmo monstro e terminam na arena vazia. Em `mapa_caldeira.gd`, `abater_epico()` toca a animação, foca a câmera pelo tempo dela e só mostra o relógio de volta no fim. Removi `queima_epico.gdshader`, os recortes `cerbero_abate.png`/`hydra_abate.png` e a terceira cabeça, que ficaram sem uso.
+3. **Guardião refeito** (`tools/arte/animar_guardiao.py`). A armadura racha na cor do time, estoura em placas que giram, quicam e ficam ao pé do cristal, e a lança continua fincada. Na volta, as placas sobem, se encaixam, as emendas acendem e um lampejo fecha a armadura. Para o buraco da armadura, o piso foi refeito pelos anéis em volta do cristal. Mantive as regiões e as 10 colunas de `guardiao_visual.gd`. Mudaram só `QUEDA` (1,8 s), `ULTIMO_QUEDA` (54) e `ULTIMO_RETORNO` (126).
+
+**Sua tarefa: painel de transmissão da partida** (aprovado pelo Matheus, GDD 7.4; os dados estão no CONTRATO 2.7, "Painel de transmissão"):
+
+- **Barra superior de transmissão**, no estilo das transmissões de LoL: nome dos dois times nas pontas, nas cores azul e coral, e no meio abates, torres, Hydras e Cérberos de cada lado, com o relógio da partida. Tudo sai do quadro mais recente: `abates`, `torres`, `hydra`, `cerbero` (novos) e `times[].nome`.
+- **Gráfico da diferença de ouro**: `ouro[0] - ouro[1]` de cada quadro até o relógio atual. Acima da linha do zero, azul na frente; abaixo, coral. Vale marcar no gráfico os momentos de Hydra, Cérbero e Guardião (lances com `t`) e mostrar o valor atual (ex.: "+2,4 mil").
+- **Placar por jogador**: os 5 de cada lado, na ordem topo, selva, meio, atirador e suporte. Cada linha traz o retrato ou a sigla do campeão, o apelido, o nível, K/D/A, CS e os itens comprados até ali. Cada quadro já traz por campeão `abates`, `mortes`, `assistencias`, `cs`, `ouro` e `itens` (a quantidade). Os ícones são os primeiros `itens` de `jogadores[i]["itens"]`, que está em ordem de compra. O lance `item` marca o segundo exato da compra, se quiser animar a entrada do ícone. Campeão morto (`vivo: false`) pode aparecer apagado.
+- **Tirar os botões "Alcance das torres" e "Acessos"** de `tela_partida.gd`. Se não forem mais usados, `alcances`, `acessos` e o `_desenhar_chao` de `mapa_caldeira.gd` podem sair junto.
+- Continua valendo a prioridade anterior: o **painel de narração** em texto.
+
+Sugestão de leitura da tela larga: barra no topo, mapa no centro, placar dos dois times nas laterais ou embaixo, e o gráfico de ouro recolhível. Na tela estreita, o placar pode virar uma aba. A forma final fica com você e o Matheus.
+
+O último quadro de cada partida bate com `jogadores` e `placar` (coberto por teste). Se precisar de outro dado, peça por aqui.

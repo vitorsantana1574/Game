@@ -4,6 +4,10 @@ extends RefCounted
 const Mapa = preload("res://ui/partida/mapa_caldeira.gd")
 const Geometria = preload("res://ui/partida/geometria_caldeira.gd")
 const Animacao = preload("res://ui/partida/animacao_atlas.gd")
+const Navegacao = preload("res://ui/partida/navegacao_caldeira.gd")
+## Quanto uma ficha anda, no máximo, entre dois quadros (5 s). Acima disso (volta à base,
+## renascimento) ela some e reaparece, em vez de cruzar o mapa correndo.
+const ALCANCE_POR_QUADRO: float = 330.0
 # Horários de apresentação publicados no GDD 7.0. O contrato 2.7 só envia
 # os abates hoje. Eventos de surgimento podem substituir essa trilha auxiliar.
 const PRIMEIRA_APARICAO: Dictionary = {"cerbero": 262, "hydra": 594}
@@ -27,6 +31,9 @@ var _destaque_indice: int
 ## Surgimentos de Hydra e Cérbero: a animação começa antes do horário oficial, para o monstro
 ## terminar de surgir no segundo em que pode ser atacado. [{"id", "t", "iniciada"}]
 var _aparicoes: Array[Dictionary] = []
+static var _navegacao: Navegacao
+var _trilhas: Dictionary = {}
+var _trilhas_do_quadro: int = -1
 
 
 func preparar(partida: Dictionary, mapa: Mapa) -> void:
@@ -39,6 +46,8 @@ func preparar(partida: Dictionary, mapa: Mapa) -> void:
 	_destaques.clear()
 	_jogadores.clear()
 	_projecoes.clear()
+	_trilhas.clear()
+	_trilhas_do_quadro = -1
 	_quadros = partida.get("quadros", [])
 	quadro = _quadros[0] if not _quadros.is_empty() else {}
 	for ficha: Dictionary in partida.get("jogadores", []):
@@ -131,15 +140,17 @@ func fichas_no_mapa() -> Array[Dictionary]:
 		var alvo: Dictionary = proximas.get(id, atuais[id])
 		var destino: Vector2 = alvo["ponto"]
 		var opacidade: float = 1.0
-		if alvo["vivo"] and ponto.distance_to(destino) < 120.0:
-			ponto = ponto.lerp(destino, fracao)
-		elif alvo["vivo"]:
-			# Os quadros podem saltar entre acampamentos. Dissolver o marcador
-			# evita desenhar uma travessia pelas paredes que a simulação não emitiu.
-			opacidade = 1.0 - smoothstep(0.66, 0.99, fracao)
+		if alvo["vivo"]:
+			# A ficha anda pelo caminho da arte (rotas, pontes, trilhas da selva).
+			var trilha: Dictionary = _trilha(id, _quadro_indice, ponto, destino)
+			if float(trilha["comprimento"]) <= ALCANCE_POR_QUADRO:
+				ponto = Navegacao.ponto_na_trilha(trilha["pontos"], fracao, trilha["comprimento"])
+			else:
+				opacidade = 1.0 - smoothstep(0.66, 0.99, fracao)
 		if _quadro_indice > 0:
 			var anterior: Dictionary = _posicoes(_quadro_indice - 1).get(id, atuais[id])
-			if not anterior["vivo"] or Vector2(anterior["ponto"]).distance_to(atuais[id]["ponto"]) >= 120.0:
+			var chegou_longe: bool = anterior["vivo"] and float(_trilha(id, _quadro_indice - 1, anterior["ponto"], atuais[id]["ponto"])["comprimento"]) > ALCANCE_POR_QUADRO
+			if not anterior["vivo"] or chegou_longe:
 				opacidade *= smoothstep(0.0, 0.24, fracao)
 		ficha["ponto"] = ponto
 		ficha["opacidade"] = opacidade
@@ -148,6 +159,31 @@ func fichas_no_mapa() -> Array[Dictionary]:
 		ficha["nivel"] = atuais[id]["nivel"]
 		fichas.append(ficha)
 	return fichas
+
+
+## Trajeto de uma ficha entre o quadro 'indice' e o seguinte (guardado enquanto o quadro vale).
+func _trilha(id: String, indice: int, de: Vector2, para: Vector2) -> Dictionary:
+	if _trilhas_do_quadro != _quadro_indice:
+		_trilhas_do_quadro = _quadro_indice
+		for chave: String in _trilhas.keys():
+			if int(chave.get_slice(":", 1)) < _quadro_indice - 1:
+				_trilhas.erase(chave)
+	var chave: String = "%s:%d" % [id, indice]
+	if not _trilhas.has(chave):
+		var pontos: PackedVector2Array = PackedVector2Array([de, para])
+		if de.distance_to(para) > 2.0 and _nav() != null:
+			pontos = _navegacao.caminho(de, para)
+		_trilhas[chave] = {"pontos": pontos, "comprimento": Navegacao.comprimento(pontos)}
+	return _trilhas[chave]
+
+
+static func _nav() -> Navegacao:
+	if _navegacao == null:
+		var nova: Navegacao = Navegacao.new()
+		if not nova.carregar():
+			return null
+		_navegacao = nova
+	return _navegacao
 
 
 func _posicoes(indice: int) -> Dictionary:

@@ -85,6 +85,16 @@ func teste_estrutura_do_resultado() -> void:
 			quadros_ok = quadros_ok and float(c["x"]) >= 0.0 and float(c["x"]) <= 1.0 and float(c["y"]) >= 0.0 and float(c["y"]) <= 1.0
 	executor.verificar(quadros_ok, "cada quadro tem os 10 campeões dentro do mapa")
 	executor.verificar(int(r["quadros"][1]["t"]) - int(r["quadros"][0]["t"]) == 5, "um quadro a cada 5 segundos")
+	# O último quadro bate com a estatística final (placar individual do painel de transmissão).
+	var ultimo: Dictionary = r["quadros"][-1]
+	var confere: bool = ultimo["hydra"] == r["placar"]["hydra"] and ultimo["cerbero"] == r["placar"]["cerbero"]
+	for i: int in range(10):
+		var c: Dictionary = ultimo["campeoes"][i]
+		var j: Dictionary = r["jogadores"][i]
+		confere = confere and c["jogador"] == j["jogador"] and int(c["abates"]) == int(j["abates"]) \
+			and int(c["mortes"]) == int(j["mortes"]) and int(c["assistencias"]) == int(j["assistencias"]) \
+			and int(c["itens"]) == j["itens"].size() and int(c["cs"]) == int(j["cs"])
+	executor.verificar(confere, "último quadro traz K/D/A, farm, itens, Hydras e Cérberos iguais ao resultado")
 	var abates_eventos: Array[int] = [0, 0]
 	for e: Dictionary in r["eventos"]:
 		if e["tipo"] == "abate":
