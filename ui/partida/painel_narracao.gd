@@ -96,6 +96,15 @@ func receber(lances: Array[Dictionary], melhores: bool) -> void:
 			_fila.append({"fala": fala, "hora": lance.get("minuto", ""), "reacao": reacao, "ao_vivo": ao_vivo})
 
 
+func restaurar(lances: Array[Dictionary]) -> void:
+	var falas: Array[Dictionary] = []
+	for lance: Dictionary in lances:
+		for fala: Dictionary in lance.get("narracao", []):
+			falas.append({"fala": fala, "hora": lance.get("minuto", ""), "reacao": _expressao(lance)})
+	for i: int in range(maxi(0, falas.size() - 6), falas.size()):
+		_exibir(falas[i], i == falas.size() - 1)
+
+
 func atualizar(delta: float) -> void:
 	_leitura = maxf(0.0, _leitura - delta)
 	if _retorno_em > 0.0:

@@ -6,8 +6,8 @@ const Reproducao = preload("res://ui/partida/reproducao_partida.gd")
 const PainelNarracao = preload("res://ui/partida/painel_narracao.gd")
 const PlacarTransmissao = preload("res://ui/partida/placar_transmissao.gd")
 const GraficoOuro = preload("res://ui/partida/grafico_ouro.gd")
-const METRICAS: Array[String] = ["abates", "torres", "hydra", "cerbero"]
-const TITULOS_METRICAS: Array[String] = ["Abates", "Torres", "Hydras", "Cérberos"]
+const PlacarSuperior = preload("res://ui/partida/placar_superior.gd")
+const LancesTransmissao = preload("res://ui/partida/lances_transmissao.gd")
 const SEDE: String = "res://ui/telas/sede_carreira.tscn"
 const GRAUS: Array[float] = [1.0, 1.0, 2.0, 4.0]
 
@@ -17,18 +17,23 @@ var _mapa: Mapa
 var _corpo: BoxContainer
 var _normal: VBoxContainer
 var _margens: MarginContainer
-var _painel_lateral: TabContainer
+var _campo: Control
+var _bancada: PanelContainer
+var _painel_direito: VBoxContainer
+var _placar_superior: PlacarSuperior
+var _lances: LancesTransmissao
+var _botao_placar: Button
+var _tempo_atual: Label
 var _narracao: PainelNarracao
 var _placar_individual: PlacarTransmissao
 var _grafico_ouro: GraficoOuro
 var _vantagem: Label
 var _quadro_painel: int = -1
 var _resultado: ScrollContainer
-var _relogio: Label
-var _placares: Array[Label] = []
+var _hora: String
 var _ficha_inspecionada: Label
 var _ritmo: OptionButton
-var _progresso: ProgressBar
+var _progresso: HSlider
 var _pausa: Button
 var _pausado: bool
 var _fim: bool
@@ -76,17 +81,30 @@ func _montar() -> void:
 	_normal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_normal.add_theme_constant_override("separation", 10)
 	pagina.add_child(_normal)
-	_montar_placar()
+	_placar_superior = PlacarSuperior.new()
+	_normal.add_child(_placar_superior)
+	_placar_superior.montar(_partida["times"])
+	_campo = Control.new()
+	_campo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_campo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_normal.add_child(_campo)
 	_corpo = BoxContainer.new()
-	_corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_corpo.add_theme_constant_override("separation", 14)
-	_normal.add_child(_corpo)
+	_campo.add_child(_corpo)
+	_corpo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_campo.resized.connect(_dimensionar_placar)
 	_mapa = Mapa.new()
 	var prefs: ConfigFile = ConfigFile.new()
 	if prefs.load("user://preferencias_apresentacao.cfg") == OK:
 		_mapa.animar = bool(prefs.get_value("abertura", "animacao", true))
-	_montar_painel_lateral()
+	_montar_bancada()
 	_corpo.add_child(_mapa)
+	_montar_painel_direito()
+	_placar_individual = PlacarTransmissao.new()
+	_campo.add_child(_placar_individual)
+	_placar_individual.preparar(_partida)
+	_placar_individual.fechar_pedido.connect(_alternar_placar)
+	_placar_individual.hide()
 	_montar_controles()
 	_resultado = ScrollContainer.new()
 	_resultado.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -94,130 +112,154 @@ func _montar() -> void:
 	pagina.add_child(_resultado)
 
 
-func _montar_placar() -> void:
-	var faixa: PanelContainer = PanelContainer.new()
-	faixa.add_theme_stylebox_override("panel", Tema.caixa(Color("#14252e"), Color("#3c535c"), 8))
-	_normal.add_child(faixa)
-	var placar: HBoxContainer = HBoxContainer.new()
-	placar.add_theme_constant_override("separation", 10)
-	faixa.add_child(placar)
-	placar.add_child(_nome_time(0))
-	for i: int in range(METRICAS.size()):
-		if i == 2:
-			_relogio = Tema.texto("00:00", 29, Tema.DOURADO)
-			_relogio.custom_minimum_size.x = 92
-			_relogio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			placar.add_child(_relogio)
-		var bloco: VBoxContainer = VBoxContainer.new()
-		bloco.add_theme_constant_override("separation", 0)
-		bloco.custom_minimum_size.x = 84
-		placar.add_child(bloco)
-		var valores: HBoxContainer = HBoxContainer.new()
-		valores.alignment = BoxContainer.ALIGNMENT_CENTER
-		for time: int in range(2):
-			if time == 1:
-				valores.add_child(Tema.texto("·", 19, Tema.SUAVE))
-			var rotulo: Label = Tema.texto("0", 21, Mapa.CORES[time])
-			_placares.append(rotulo)
-			valores.add_child(rotulo)
-		bloco.add_child(valores)
-		var metrica: Label = Tema.texto(TITULOS_METRICAS[i], 13, Tema.SUAVE)
-		metrica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bloco.add_child(metrica)
-	placar.add_child(_nome_time(1))
-
-
-func _nome_time(time: int) -> Label:
-	var nome: Label = Tema.texto(str(_partida["times"][time]["nome"]), 21, Mapa.CORES[time])
-	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if time == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-	nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nome.mouse_filter = Control.MOUSE_FILTER_PASS
-	nome.tooltip_text = nome.text
-	return nome
-
-
-func _montar_painel_lateral() -> void:
-	_painel_lateral = TabContainer.new()
-	_painel_lateral.add_theme_stylebox_override("panel", Tema.caixa(Color("#102129"), Color("#34505a"), 10))
-	_painel_lateral.use_hidden_tabs_for_min_size = false
-	_corpo.add_child(_painel_lateral)
+func _montar_bancada() -> void:
+	_bancada = PanelContainer.new()
+	_bancada.add_theme_stylebox_override("panel", Tema.caixa(Color("#102129"), Color("#34505a"), 10))
+	_corpo.add_child(_bancada)
+	var coluna: VBoxContainer = VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 8)
+	_bancada.add_child(coluna)
+	coluna.add_child(Tema.texto("Narração", 20))
 	_narracao = PainelNarracao.new()
-	_narracao.name = "Narração"
-	_painel_lateral.add_child(_narracao)
-	_placar_individual = PlacarTransmissao.new()
-	_placar_individual.name = "Jogadores"
-	_painel_lateral.add_child(_placar_individual)
-	_placar_individual.preparar(_partida)
-	var ouro: VBoxContainer = VBoxContainer.new()
-	ouro.name = "Ouro"
-	_painel_lateral.add_child(ouro)
-	_vantagem = Tema.texto("", 21)
-	_vantagem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ouro.add_child(_vantagem)
-	_grafico_ouro = GraficoOuro.new()
-	_grafico_ouro.custom_minimum_size.y = 155
-	ouro.add_child(_grafico_ouro)
-	_grafico_ouro.preparar(_partida)
-	var legenda: Label = Tema.texto("H  Hydra   ·   C  Cérbero   ·   G  Guardião", 13, Tema.SUAVE)
-	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ouro.add_child(legenda)
-	_ficha_inspecionada = Tema.texto("", 16, Tema.SUAVE)
+	_narracao.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coluna.add_child(_narracao)
+	_ficha_inspecionada = Tema.texto("", 15, Tema.SUAVE)
 	_ficha_inspecionada.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ficha_inspecionada.hide()
-	_normal.add_child(_ficha_inspecionada)
-	_normal.move_child(_ficha_inspecionada, 1)
+	coluna.add_child(_ficha_inspecionada)
 	_mapa.ficha_alterada.connect(_atualizar_ficha_inspecionada)
 
 
+func _montar_painel_direito() -> void:
+	_painel_direito = VBoxContainer.new()
+	_painel_direito.custom_minimum_size.x = 245
+	_painel_direito.add_theme_constant_override("separation", 10)
+	_corpo.add_child(_painel_direito)
+	var painel: PanelContainer = PanelContainer.new()
+	painel.add_theme_stylebox_override("panel", Tema.caixa(Color("#102129"), Color("#34505a"), 10))
+	_painel_direito.add_child(painel)
+	var ouro: VBoxContainer = VBoxContainer.new()
+	painel.add_child(ouro)
+	ouro.add_child(Tema.texto("Diferença de ouro", 18))
+	_vantagem = Tema.texto("", 15)
+	_vantagem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ouro.add_child(_vantagem)
+	_grafico_ouro = GraficoOuro.new()
+	_grafico_ouro.custom_minimum_size.y = 104
+	ouro.add_child(_grafico_ouro)
+	_grafico_ouro.preparar(_partida)
+	var legenda: Label = Tema.texto("H  Hydra · C  Cérbero · G  Guardião", 11, Tema.SUAVE)
+	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ouro.add_child(legenda)
+	_lances = LancesTransmissao.new()
+	_painel_direito.add_child(_lances)
+	_lances.preparar(_partida["eventos"])
+	_lances.ir_para.connect(_reposicionar)
+
+
 func _montar_controles() -> void:
-	_progresso = ProgressBar.new()
-	_progresso.show_percentage = false
-	_progresso.custom_minimum_size.y = 4.0
+	var linha: HBoxContainer = HBoxContainer.new()
+	_normal.add_child(linha)
+	_tempo_atual = Tema.texto("00:00", 13, Tema.SUAVE)
+	linha.add_child(_tempo_atual)
+	_progresso = HSlider.new()
+	_progresso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_progresso.max_value = maxf(1.0, float(_partida["duracao"]))
-	_progresso.add_theme_stylebox_override("background", Tema.caixa(Color("#213847"), Color.TRANSPARENT, 0))
-	_progresso.add_theme_stylebox_override("fill", Tema.caixa(Tema.CIANO, Color.TRANSPARENT, 0))
-	_normal.add_child(_progresso)
-	var acoes: HFlowContainer = HFlowContainer.new()
-	acoes.add_theme_constant_override("h_separation", 10)
+	_progresso.step = 1.0
+	_progresso.accessibility_name = "Posição no replay"
+	_progresso.value_changed.connect(_reposicionar)
+	linha.add_child(_progresso)
+	linha.add_child(Tema.texto(_formatar_tempo(int(_partida["duracao"])), 13, Tema.SUAVE))
+	var acoes: HBoxContainer = HBoxContainer.new()
 	_normal.add_child(acoes)
+	var esquerda: HFlowContainer = HFlowContainer.new()
+	esquerda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	acoes.add_child(esquerda)
+	var inicio: Button = Tema.botao("⏮", _reposicionar.bind(0))
+	inicio.tooltip_text = "Voltar ao início"
+	inicio.accessibility_name = inicio.tooltip_text
+	esquerda.add_child(inicio)
 	_pausa = Tema.botao("Pausar", _alternar_pausa)
-	acoes.add_child(_pausa)
+	esquerda.add_child(_pausa)
 	_ritmo = OptionButton.new()
 	_ritmo.accessibility_name = "Modo de exibição"
-	for modo: String in ["Melhores momentos", "Partida inteira · 1×", "Partida inteira · 2×", "Partida inteira · 4×"]:
+	for modo: String in ["Melhores momentos", "1×", "2×", "4×"]:
 		_ritmo.add_item(modo)
-	acoes.add_child(_ritmo)
-	_marcador(acoes, "Aproximar", _mapa.animar, func(ativo: bool) -> void:
+	esquerda.add_child(_ritmo)
+	_botao_placar = Tema.botao("↑  Placar  ·  TAB", _alternar_placar, true)
+	_botao_placar.accessibility_name = "Abrir placar individual"
+	acoes.add_child(_botao_placar)
+	var direita: HFlowContainer = HFlowContainer.new()
+	direita.alignment = FlowContainer.ALIGNMENT_END
+	direita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	acoes.add_child(direita)
+	_marcador(direita, "Aproximar", _mapa.animar, func(ativo: bool) -> void:
 		_mapa.aproximar = ativo)
-	acoes.add_child(Tema.botao("Ver resultado", _mostrar_resultado, true))
+	direita.add_child(Tema.botao("Ver resultado", _mostrar_resultado))
 
 
 func _dimensionar() -> void:
-	if _corpo == null:
+	if _placar_individual == null:
 		return
-	_corpo.vertical = size.x < 900.0 or size.x < size.y
-	var painel: float = 365.0
-	_painel_lateral.custom_minimum_size = Vector2(0, 332) if _corpo.vertical else Vector2(painel, 0)
-	_painel_lateral.size_flags_vertical = Control.SIZE_FILL if _corpo.vertical else Control.SIZE_EXPAND_FILL
+	_corpo.vertical = size.x < 810.0 or size.x < size.y
+	var painel: float = 338.0
+	_bancada.custom_minimum_size = Vector2(0.0, 285.0) if _corpo.vertical else Vector2(painel, 0.0)
+	_painel_direito.visible = not _corpo.vertical and size.x >= 1170.0
 	_corpo.move_child(_mapa, 0 if _corpo.vertical else 1)
-	var margem: int = 18 if _corpo.vertical else maxi(18, floori((size.x - size.y - painel + 80.0) * 0.5))
+	_campo.custom_minimum_size.y = 570.0 if _corpo.vertical else 270.0
+	var margem: int = clampi(floori(size.x * 0.016), 12, 34)
 	for lado: String in ["left", "right"]:
 		_margens.add_theme_constant_override("margin_" + lado, margem)
+	_placar_superior.dimensionar(size.x - 2.0 * margem)
+	_dimensionar_placar()
+
+
+func _dimensionar_placar() -> void:
+	if _placar_individual == null:
+		return
+	var esquerda: float = 0.0 if _corpo.vertical else _bancada.custom_minimum_size.x + 14.0
+	var largura: float = maxf(0.0, _campo.size.x - esquerda)
+	var altura: float = minf(_campo.size.y, 382.0 if largura >= 1060.0 else 480.0)
+	_placar_individual.dimensionar(largura)
+	_placar_individual.position = Vector2(esquerda, _campo.size.y - altura)
+	_placar_individual.size = Vector2(largura, altura)
+
+
+func _input(evento: InputEvent) -> void:
+	var tecla: InputEventKey = evento as InputEventKey
+	if tecla == null or not tecla.pressed or tecla.echo or _fim or _botao_placar == null:
+		return
+	if tecla.keycode == KEY_TAB and not (tecla.shift_pressed or tecla.ctrl_pressed or tecla.alt_pressed or tecla.meta_pressed):
+		get_viewport().set_input_as_handled()
+		_alternar_placar()
+	elif tecla.keycode == KEY_ESCAPE and _placar_individual.visible:
+		get_viewport().set_input_as_handled()
+		_exibir_placar(false)
+
+
+func _alternar_placar() -> void:
+	_exibir_placar(not _placar_individual.visible)
+
+
+func _exibir_placar(abrir: bool) -> void:
+	var foco: Control = get_viewport().gui_get_focus_owner()
+	_placar_individual.visible = abrir
+	_botao_placar.text = "↓  Placar  ·  TAB" if abrir else "↑  Placar  ·  TAB"
+	_botao_placar.accessibility_name = "Fechar placar individual" if abrir else "Abrir placar individual"
+	if abrir:
+		_dimensionar_placar()
+	elif foco != null and _placar_individual.is_ancestor_of(foco):
+		_botao_placar.grab_focus()
+
 
 func _recomecar() -> void:
-	_mapa.inicializar(Jogo.mapa_partida())
-	_reproducao.preparar(_partida, _mapa)
-	for id: String in _reproducao.epicos:
-		_mapa.espera_epico(id, _reproducao.epicos[id]["primeiro"])
+	_preparar_reproducao()
 	_pausado = false
 	_pausa.text = "Pausar"
-	_progresso.value = 0.0
-	_relogio.text = "00:00"
-	_narracao.reiniciar(_mapa.animar)
+	_progresso.set_value_no_signal(0.0)
+	_marcar_tempo(0)
 	_placar_individual.reiniciar()
-	_painel_lateral.current_tab = 0
+	_exibir_placar(false)
 	_quadro_painel = -1
 	_grafico_ouro.atualizar(0.0)
 	_ficha_inspecionada.hide()
@@ -227,6 +269,46 @@ func _recomecar() -> void:
 	_fim = false
 	_fim_em = 1.55
 	_mapa.atualizar(_reproducao.fichas_no_mapa(), 0.0, 0.0)
+
+
+func _preparar_reproducao() -> void:
+	_mapa.inicializar(Jogo.mapa_partida())
+	_reproducao.preparar(_partida, _mapa)
+	for id: String in _reproducao.epicos:
+		_mapa.espera_epico(id, _reproducao.epicos[id]["primeiro"])
+	_narracao.reiniciar(_mapa.animar)
+
+
+func _reposicionar(destino: float) -> void:
+	_preparar_reproducao()
+	var animacoes: bool = _mapa.animar
+	_mapa.animar = false
+	var lances: Array[Dictionary] = _reproducao.avancar(destino, 1.0, false)
+	for lance: Dictionary in lances:
+		if lance["tipo"] in ["torre", "hydra", "cerbero", "hydra_surge", "cerbero_surge", "guardiao", "guardiao_renasce"]:
+			_exibir_lance(lance, true)
+	_mapa.animar = animacoes
+	_narracao.restaurar(lances)
+	_placar_individual.reiniciar()
+	_quadro_painel = -1
+	_fim_em = 1.55
+	_marcar_tempo(floori(_reproducao.segundo))
+	_progresso.set_value_no_signal(_reproducao.segundo)
+	_atualizar_placar()
+	_mapa.atualizar(_reproducao.fichas_no_mapa(), _reproducao.segundo, 0.0)
+	_atualizar_ficha_inspecionada()
+
+
+func _marcar_tempo(segundo: int) -> void:
+	var agora: String = _formatar_tempo(segundo)
+	if _hora == agora:
+		return
+	_hora = agora
+	_tempo_atual.text = agora
+	_placar_superior.marcar_tempo(agora)
+	_placar_individual.marcar_tempo(agora)
+	_grafico_ouro.atualizar(_reproducao.segundo)
+	_lances.atualizar(segundo)
 
 
 func _process(delta: float) -> void:
@@ -239,11 +321,7 @@ func _process(delta: float) -> void:
 		_exibir_lance(lance)
 	_narracao.receber(lances, _ritmo.selected == 0)
 	_narracao.atualizar(delta)
-	var segundo: int = floori(_reproducao.segundo)
-	var agora: String = "%02d:%02d" % [floori(float(segundo) / 60.0), segundo % 60]
-	if _relogio.text != agora:
-		_relogio.text = agora
-		_grafico_ouro.atualizar(_reproducao.segundo)
+	_marcar_tempo(floori(_reproducao.segundo))
 	_progresso.set_value_no_signal(_reproducao.segundo)
 	_atualizar_placar()
 	_mapa.atualizar(_reproducao.fichas_no_mapa(), _reproducao.segundo, delta)
@@ -254,7 +332,7 @@ func _process(delta: float) -> void:
 			_mostrar_resultado()
 
 
-func _exibir_lance(lance: Dictionary) -> void:
+func _exibir_lance(lance: Dictionary, reconstruir: bool = false) -> void:
 	var tipo: String = lance["tipo"]
 	var time: int = int(lance.get("time", -1))
 	match tipo:
@@ -267,7 +345,8 @@ func _exibir_lance(lance: Dictionary) -> void:
 		"hydra", "cerbero":
 			var renasce_em: float = _reproducao.epicos[tipo]["respawns"].get(lance["indice"], -1)
 			_mapa.abater_epico(tipo, renasce_em, lance.get("destaque", false))
-			_mapa.destacar_lance(Mapa.Geometria.EPICOS[tipo], time, tipo)
+			if not reconstruir:
+				_mapa.destacar_lance(Mapa.Geometria.EPICOS[tipo], time, tipo)
 		"guardiao", "guardiao_renasce":
 			var presente: bool = tipo == "guardiao_renasce"
 			_mapa.presenca_guardiao(time if presente else 1 - time, presente, lance.get("destaque", false))
@@ -300,10 +379,7 @@ func _atualizar_placar() -> void:
 	if _quadro_painel == segundo:
 		return
 	_quadro_painel = segundo
-	for i: int in range(METRICAS.size()):
-		var valores: Array = quadro.get(METRICAS[i], [0, 0])
-		for time: int in range(2):
-			_placares[i * 2 + time].text = str(valores[time])
+	_placar_superior.atualizar(quadro)
 	var ouro: Array = quadro.get("ouro", [0, 0])
 	var diferenca: int = int(ouro[0]) - int(ouro[1])
 	if diferenca == 0:
@@ -311,7 +387,7 @@ func _atualizar_placar() -> void:
 		_vantagem.add_theme_color_override("font_color", Tema.TEXTO)
 	else:
 		var time: int = 0 if diferenca > 0 else 1
-		_vantagem.text = "%s  +%s" % [_partida["times"][time]["nome"], _separar_milhar(absi(diferenca))]
+		_vantagem.text = "%s  +%s" % [_partida["times"][time]["nome"], PlacarSuperior.formatar_ouro(absi(diferenca))]
 		_vantagem.add_theme_color_override("font_color", Mapa.CORES[time])
 	_placar_individual.atualizar(quadro)
 
@@ -334,7 +410,7 @@ func _mostrar_resultado() -> void:
 	var vencedor: int = _partida["vencedor"]
 	var placar: Dictionary = _partida["placar"]
 	corpo.add_child(Tema.texto("Vitória de %s" % _partida["times"][vencedor]["nome"], 32, Mapa.CORES[vencedor]))
-	corpo.add_child(Tema.texto("%s  ·  %d a %d em abates" % [_relogio_lance({"t": _partida["duracao"]}),
+	corpo.add_child(Tema.texto("%s  ·  %d a %d em abates" % [_formatar_tempo(int(_partida["duracao"])),
 		placar["abates"][0], placar["abates"][1]], 18, Tema.SUAVE))
 	var botoes: HFlowContainer = HFlowContainer.new()
 	corpo.add_child(botoes)
@@ -351,7 +427,7 @@ func _mostrar_resultado() -> void:
 			if ficha["time"] == i:
 				var jogador: Label = Tema.texto("%s · %s     %d/%d/%d    %d CS    %s ouro" % [
 					ficha["apelido"], ficha["campeao_nome"], ficha["abates"], ficha["mortes"],
-					ficha["assistencias"], ficha["cs"], _separar_milhar(ficha["ouro"])], 17)
+					ficha["assistencias"], ficha["cs"], PlacarSuperior.formatar_ouro(ficha["ouro"])], 17)
 				jogador.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				time.add_child(jogador)
 
@@ -368,12 +444,5 @@ static func _marcador(pai: Control, titulo: String, selecionado: bool, acao: Cal
 	pai.add_child(opcao)
 
 
-static func _relogio_lance(lance: Dictionary) -> String:
-	var segundo: int = int(lance["t"])
-	return "%02d:%02d" % [floori(float(segundo) / 60.0), segundo % 60]
-
-
-static func _separar_milhar(valor: int) -> String:
-	if valor < 1000:
-		return str(valor)
-	return "%s.%03d" % [_separar_milhar(floori(float(valor) / 1000.0)), valor % 1000]
+static func _formatar_tempo(segundo: int) -> String:
+	return "%02d:%02d" % [floori(segundo / 60.0), segundo % 60]
