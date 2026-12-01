@@ -64,3 +64,31 @@ signal draft_concluido(estado: Dictionary)
 ## Uma partida foi simulada. partida = linha do tempo completa (ver docs/CONTRATO.md, seção 2.7).
 signal partida_simulada(partida: Dictionary)
 signal falencia(resumo: Dictionary)
+
+# --- Etapa 6: liga, rivais e mercado entre times ---
+
+## Hoje tem jogo oficial seu (liga ou série). compromisso = Jogo.proximo_compromisso().
+signal dia_de_jogo(compromisso: Dictionary)
+## Você passou de um dia de jogo sem jogar: o técnico jogou no automático. jogo = jogo da liga ou série (formato de Jogo.estado_liga()).
+signal jogo_automatico(jogo: Dictionary)
+## Jogos da fase de pontos aconteceram numa liga ("regional" | "nacional"). Releia Jogo.estado_liga().
+signal rodada_jogada(nivel: String)
+## A fase de pontos terminou e as semifinais foram sorteadas.
+signal playoffs_definidos(nivel: String)
+## Uma série sua terminou. serie = formato de Jogo.estado_liga()["series"].
+signal serie_encerrada(serie: Dictionary)
+## As duas ligas fecharam a etapa. resumo = {"ano", "etapa", "ligas": {nivel: {"classificacao", "campeao", "vice"}}, "sobem", "caem"}.
+signal etapa_encerrada(resumo: Dictionary)
+## Sua organização mudou de liga. motivo: "acesso" | "rebaixamento".
+signal liga_mudou(nivel: String, motivo: String)
+## Você recebeu um prêmio em dinheiro (campeão ou vice).
+signal premio_recebido(valor: int, descricao: String)
+## Um rival fez proposta por um jogador seu. proposta = item de Jogo.listar_propostas().
+signal proposta_recebida(proposta: Dictionary)
+## Uma proposta venceu sem resposta (e o jogador ficou).
+signal proposta_expirou(proposta: Dictionary)
+## Um jogador seu foi vendido (proposta aceita, ou multa paga e ele quis ir).
+signal jogador_vendido(proposta: Dictionary)
+## Agentes livres que se aposentaram no fim da temporada: [{"id", "apelido", "idade"}].
+signal aposentadorias(jogadores: Array[Dictionary])
+

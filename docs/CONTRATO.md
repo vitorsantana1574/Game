@@ -492,11 +492,11 @@ Os sinais de cada dia são emitidos normalmente, então os avisos da sede contin
 
 ### Draft (GDD seção 8)
 
-O draft fica só na memória (não entra no save). Enquanto a liga não existe, o adversário é um **time de treino** gerado em torno do nível dos seus titulares. Quando a liga chegar, as partidas oficiais usam as mesmas funções.
+O draft fica só na memória (não entra no save). **Em dia de jogo oficial** (ver `Jogo.proximo_compromisso()`, seção 2.8) o adversário é o **rival da tabela** e o resultado conta; nos outros dias, é um **time de treino** gerado em torno do nível dos seus titulares. As funções são as mesmas.
 
 | Função | O que faz |
 |---|---|
-| `Jogo.iniciar_draft(opcoes = {})` | Começa. `opcoes`: `"primeira_escolha"` (padrão `true`: você é o azul) e `"indisponiveis"` (`{"azul": [ids], "vermelho": [ids]}`, para o fearless de séries). Exige os 5 titulares; senão, erro em `"titulares"` |
+| `Jogo.iniciar_draft(opcoes = {})` | Começa. `opcoes`: `"primeira_escolha"` (padrão `true`: você é o azul) e `"indisponiveis"` (só no treino). **No jogo oficial**, `"primeira_escolha"` só vale quando é você quem escolhe o lado (`proximo_compromisso()["escolhe_lado"] == "jogador"`); senão o rival fica com o azul. Nas séries, os campeões bloqueados pelo fearless entram sozinhos. Exige os 5 titulares; senão, erro em `"titulares"` |
 | `Jogo.estado_draft()` | Estado completo (abaixo). `{}` sem draft |
 | `Jogo.banir_no_draft(id)` / `Jogo.escolher_no_draft(id)` | Sua vez. Depois, o rival joga sozinho até a sua próxima vez |
 | `Jogo.delegar_vez_ao_tecnico()` | O técnico faz a sua vez atual. Técnico melhor (Macro + Conhecimento) escolhe melhor; sem técnico, escolhe mal |
@@ -527,8 +527,12 @@ Todas as ações devolvem `{"ok": true, "estado": {...}}` ou `{"ok": false, "err
          "favorito_do_rival": ["meio"]},                     # rotas do rival em que o campeão é Main ou Mono; só com favoritos_do_rival_revelados = true
     ],
     "favoritos_do_rival_revelados": false,   # true com olheiro do técnico a partir de 60 (GDD 8.7)
+    "oficial": false,                        # true = jogo da liga/série (o resultado conta)
+    "indisponiveis": [ids],                  # campeões que você não pode escolher (fearless da série)
 }
 ```
+
+**O que cada time sabe do outro (vale para você e para os rivais):** os campeões Main e Mono dos adversários só ficam conhecidos com olheiro do técnico a partir de 60. Sem isso, o time só conhece o que viu em **partidas oficiais** (a lista `historico_campeoes.mais_jogados` da ficha é pública). A IA dos rivais bane e escolhe com essa mesma informação.
 
 Ordem (GDD 8.1): 3 bans de cada lado, alternando; picks A B B A A B; 2 bans de cada lado, com o vermelho começando; picks B A A B.
 
@@ -649,6 +653,85 @@ Coordenadas normalizadas de 0 a 1 (x para a direita, y para baixo). **Azul embai
 ```
 
 Se a arte precisar de outra geometria, peça: os pontos mudam em `data/config/mapa.json` e a simulação acompanha.
+
+## 2.8 Liga, rivais e mercado entre times — **[PRONTO]** (01/12)
+
+Regras: `core/systems/liga/` e `data/config/liga.json`; decisões no GDD 8.10 e 8.13.
+
+**O mundo:** 16 organizações (a sua e 15 rivais). A regional e a nacional têm 8 times cada; você começa na regional. Cada etapa tem 14 rodadas semanais (MD1, 5 pontos por vitória) e playoffs com os 4 primeiros em confrontos sorteados (semifinal e final em MD5, com fearless). Ao fim de cada etapa: prêmio para campeão e vice, verba do mês seguinte pela colocação, campeão e vice da regional sobem, e os dois últimos da fase de pontos da nacional caem. Jogos entre rivais são simulados sem tela (só resultado).
+
+### Leitura
+
+| Função | Devolve |
+|---|---|
+| `Jogo.estado_liga(nivel = "")` | A sua liga (ou `"regional"`/`"nacional"`), formato abaixo |
+| `Jogo.proximo_compromisso()` | Hoje: `{"hoje": true, "tipo": "liga" \| "semifinal" \| "final", "formato": "MD1" \| "MD5", "liga", "etapa", "dia", "rodada", "adversario": time, "escolhe_lado": id, "serie": serie, "jogo_da_serie", "indisponiveis": [ids], "indisponiveis_rival": [ids]}` (os campos de série só nos playoffs). Num dia futuro: `{"hoje": false, "dia", "dias_ate", "tipo", "rodada", "adversario", "liga"}`. `{}` sem jogo marcado |
+| `Jogo.listar_times()` | As 16 organizações: `{"id", "nome", "sigla", "cor", "eh_jogador", "liga", "reputacao", "forca" (média dos titulares), "investimento": "alto" \| "medio" \| "baixo", "ultima_posicao", "tamanho_elenco", "tecnico_nome", "bandeira_png"}` |
+| `Jogo.detalhe_time(id)` | O mesmo resumo + `"elenco"` (fichas de jogador com `"time"`, `"titular"`, `"posicao_titular"` e, nos rivais, `"disposicao"`), `"tecnico"` e `"historico"` (`[{"ano", "etapa", "liga", "posicao"}]`) |
+| `Jogo.listar_jogadores_de_rivais(filtros)` | Fichas dos jogadores de todos os rivais. `filtros`: `"posicao"`, `"time"`, `"ordenar"`: `"nivel"` \| `"idade"` \| `"salario"` |
+| `Jogo.listar_noticias(limite = 50)` | Mercado e times, da mais nova: `{"dia", "tipo", "jogador_id", "apelido", "de", "para", "valor", "texto"}`. `tipo`: `"contratacao"`, `"transferencia"`, `"dispensado"`, `"contrato_encerrado"`, `"aposentadoria"`, `"tecnico_trocado"`, `"base"`. `"texto"` vem pronto |
+| `Jogo.listar_propostas()` | Propostas de rivais pelos seus jogadores: `{"id", "time": time, "jogador_id", "apelido", "valor", "salario", "salario_atual", "multa", "pela_multa", "expira_em", "dias_para_responder"}` |
+| `Jogo.consultar_compra(jogador_id)` | Antes de propor por um jogador de rival: `{"time", "disposicao", "multa", "valor_estimado", "salario_atual", "salario_minimo", "janela_aberta"}`. O preço exato pedido não é revelado |
+
+Um **time** dentro de outros formatos é `{"id", "nome", "sigla", "cor", "eh_jogador"}`. Na sua organização, `cor` é vazia (use a bandeira) e `sigla` são as iniciais do nome.
+
+**`disposicao`** de um jogador de rival: `"a_venda"` (reserva que o time libera barato), `"negociavel"`, `"nao_vende"` (titular de time rico: só sai pela multa rescisória).
+
+**Estado da liga:**
+
+```gdscript
+{
+    "nivel": "regional", "ano": 1, "etapa": 1, "fase": "pontos",   # "pontos" | "playoffs" | "encerrada"
+    "minha_liga": true, "rodada_atual": 3, "rodadas": 14,
+    "tabela": [{"id", "time": time, "posicao", "jogos", "vitorias", "derrotas", "pontos", "abates",
+                "abates_sofridos", "saldo", "tempo_medio_vitorias"}],   # já ordenada pelos desempates do GDD
+    "jogos": [{"liga", "rodada", "dia", "a": time, "b": time, "jogado": bool,
+               # depois de jogado:
+               "vencedor": id, "abates": {"a": n, "b": n}, "duracao": segundos, "azul": id, "wo": bool}],
+    "series": [{"fase": "semifinal" | "final", "dia", "a": time, "b": time, "vitorias": {"a": n, "b": n},
+                "vencedor": id ou "", "jogos": [{"vencedor", "azul", "duracao", "abates": {"a", "b"}}], "escolhe_lado": id}],
+    "dia_semifinal": 136, "dia_final": 143,
+    "classificacao_final": [time, ...],          # 1º ao 8º, quando a etapa termina
+    "premios": {"campeao": 15000, "vice": 6000}, "sobem": 2, "caem": 2,
+}
+```
+
+### Ações
+
+| Função | O que faz |
+|---|---|
+| `Jogo.iniciar_draft()` + `simular_partida_do_draft()` | Em dia de jogo, jogam o jogo oficial (seção 2.6). Numa série, chame de novo para cada jogo até alguém vencer 3. **Entre os jogos da série você pode trocar titulares** (`definir_titulares`) |
+| `Jogo.jogar_compromisso_automatico()` | O técnico joga o compromisso de hoje (numa série, só o próximo jogo). `{"ok": true, "jogo": jogo ou série, "venceu": bool}` |
+| `Jogo.avancar_dia()` | Se você passar de um dia de jogo sem jogar, o técnico joga no automático (sinal `jogo_automatico`). Sem 5 jogadores, derrota por W.O. |
+| `Jogo.responder_proposta(id, acao)` | `"aceitar"`, `"recusar"` ou `"igualar"` (sobe o salário do seu jogador ao oferecido para segurá-lo). Proposta **pela multa** não pode ser recusada: aceitar ou igualar. Retorno `{"ok": true, "resultado": "vendido" \| "ficou" \| "recusada", "mensagem"}` |
+| `Jogo.propor_compra(jogador_id, valor, proposta)` | Compra de jogador de rival, só com a janela aberta. `valor` vai para o time (pagar a multa obriga o time a aceitar); `proposta` é o contrato oferecido ao jogador (mesmo formato de `fazer_proposta`). Para mudar de time, o jogador quer ganhar mais do que já ganha (`salario_minimo`). Retorno `{"ok": true, "aceita": bool, "etapa": "clube" \| "jogador", "mensagem", "dica_salario"}`; erros em `"janela"`, `"elenco"`, `"dinheiro"`, `"jogador"`, `"proposta"` |
+
+Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fica com a decisão do jogador, que vai se o salário oferecido compensar e a lealdade estiver baixa. Depois de uma proposta, o mesmo jogador fica 180 dias sem ser procurado. Receber proposta sobe um pouco o ego do jogador (GDD 6.5).
+
+**Contratos que vencem no meio de uma etapa** vão até o fim dela: a saída acontece na pausa seguinte (vale para todos os times).
+
+### Sinais
+
+| Sinal | Quando |
+|---|---|
+| `dia_de_jogo(compromisso)` | Hoje tem jogo seu (para `avancar_ate_evento`) |
+| `jogo_automatico(jogo)` | Você pulou o dia e o técnico jogou |
+| `rodada_jogada(nivel)` | Jogos da fase de pontos aconteceram (releia `estado_liga`) |
+| `playoffs_definidos(nivel)` | Fase de pontos fechada e semifinais sorteadas |
+| `serie_encerrada(serie)` | Uma série sua terminou |
+| `etapa_encerrada(resumo)` | As duas ligas fecharam: `{"ano", "etapa", "ligas": {nivel: {"classificacao": [ids], "campeao", "vice"}}, "sobem": [ids], "caem": [ids]}` |
+| `liga_mudou(nivel, motivo)` | Você subiu (`"acesso"`) ou caiu (`"rebaixamento"`) |
+| `premio_recebido(valor, descricao)` | Prêmio de campeão ou vice |
+| `proposta_recebida(proposta)` | Um rival quer um jogador seu |
+| `proposta_expirou(proposta)` | Ninguém respondeu e o jogador ficou |
+| `jogador_vendido(proposta)` | Seu jogador foi para o rival |
+| `aposentadorias(jogadores)` | Agentes livres que pararam no fim da temporada: `[{"id", "apelido", "idade"}]` |
+
+`avancar_ate_evento()` também para em `dia_de_jogo`, `proposta_recebida`, `jogador_vendido`, `etapa_encerrada`, `liga_mudou` e `jogo_automatico`.
+
+### Evolução dos jogadores
+
+Todo mês, todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem ou caem: jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. Enquanto a agenda não existe, o seu time treina no plano padrão do seu técnico, o mesmo dos rivais. O `salario_pedido` acompanha a evolução. No dia 1 de cada ano todo mundo faz aniversário. Agentes livres veteranos podem se aposentar no fim da temporada.
 
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 

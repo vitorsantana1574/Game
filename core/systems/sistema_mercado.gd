@@ -28,6 +28,16 @@ static func renovar(carreira: Carreira) -> void:
 		carreira.negociacoes.erase(saindo.id)
 		carreira.mercado[indice] = gerador.gerar({"posicao": saindo.posicao_principal, "qualidade": _qualidade(carreira, gerador)})
 	carreira.contador_jogadores = gerador.contador()
+	# Jogadores dispensados pelos times engordam o mercado: acima do máximo, saem os mais fracos sem negociação.
+	var maximo: int = int(Dados.liga()["mercado"]["mercado_maximo"])
+	if carreira.mercado.size() > maximo:
+		var ordenados: Array[Jogador] = carreira.mercado.duplicate()
+		ordenados.sort_custom(func(a: Jogador, b: Jogador) -> bool: return a.nivel_geral() < b.nivel_geral())
+		for jogador: Jogador in ordenados:
+			if carreira.mercado.size() <= maximo:
+				break
+			if not carreira.negociacoes.has(jogador.id):
+				carreira.mercado.erase(jogador)
 
 
 ## Lista o mercado com filtros simples. Devolve resumos públicos.
@@ -76,8 +86,14 @@ static func _gerador(carreira: Carreira, momento: int) -> GeradorJogadores:
 	return GeradorJogadores.new(hash([carreira.semente, momento, "mercado"]), carreira.contador_jogadores)
 
 
+## Qualidade de um agente livre novo: a maioria no nível da sua liga; uma parte ("fracao_outra_liga") no
+## nível da outra liga, para o mercado ter opções acima e abaixo (e os rivais da outra liga também acharem gente).
 static func _qualidade(carreira: Carreira, gerador: GeradorJogadores) -> float:
-	var faixa: Dictionary = Dados.mercado()["qualidade_por_liga"][carreira.nivel_liga]
+	var regra: Dictionary = Dados.mercado()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([carreira.semente, gerador.contador(), "qualidade"])
+	var nivel: String = carreira.nivel_liga
+	if rng.randf() < float(regra.get("fracao_outra_liga", 0.0)):
+		nivel = "nacional" if nivel == "regional" else "regional"
+	var faixa: Dictionary = regra["qualidade_por_liga"][nivel]
 	return float(faixa["media"]) + rng.randf_range(-float(faixa["variacao"]), float(faixa["variacao"]))

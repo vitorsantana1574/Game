@@ -54,8 +54,18 @@
 		"peso_meta_qualidade_alta": 1.0,
 		"peso_negar_rival": 0.6
 	},
-	"olheiro_revela_favoritos": 60,
-	"_comentario_olheiro": "Com olheiro do técnico a partir deste valor, o draft mostra os campeões favoritos dos jogadores rivais (GDD 8.7).",
+	"_comentario_fearless": "Draft fearless nas séries (GDD 8.4): um time não pode repetir campeões que usou nos últimos 'fearless_jogos_anteriores' jogos da série. Com 30 campeões, o fearless completo não fecha numa MD5; ao crescer o catálogo, dá para subir este número.",
+	"fearless_jogos_anteriores": 2,
+	"olheiro": {
+		"_comentario": "O que um time sabe dos jogadores adversários (vale para o jogador e para os rivais). Com olheiro do técnico a partir de 'revela_favoritos', conhece os campeões Main e Mono (GDD 8.7). Sem isso, só sabe o que viu em partidas oficiais: cada partida com um campeão sobe a maestria que ele supõe. O resto é a 'maestria_suposta'. O erro ao avaliar o potencial de quem quer contratar vai de 'erro_potencial_maximo' (olheiro 0) a 'erro_potencial_minimo' (olheiro 100).",
+		"revela_favoritos": 60,
+		"maestria_suposta": 45,
+		"historico_base": 50,
+		"historico_por_partida": 8,
+		"historico_maximo": 88,
+		"erro_potencial_maximo": 14,
+		"erro_potencial_minimo": 2
+	},
 	"treino": {
 		"_comentario": "Adversário de treino (enquanto a liga não existe): 5 jogadores gerados em torno do nível dos seus titulares.",
 		"nome": "Time de treino",

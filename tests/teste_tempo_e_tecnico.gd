@@ -76,8 +76,10 @@ func teste_mercado_renova_todo_mes() -> void:
 	Jogo.avancar_dia(30)
 	var ids_depois: Array = Jogo.listar_mercado().map(func(j: Dictionary) -> String: return j["id"])
 	var novos: int = ids_depois.filter(func(id: String) -> bool: return not id in ids_antes).size()
-	executor.igual(ids_depois.size(), 40, "tamanho do mercado mantido")
-	executor.verificar(novos >= 5 and novos <= 10, "cerca de 25%% renovado (%d novos)" % novos)
+	# Os rivais também contratam e dispensam na janela: o tamanho varia um pouco em torno dos 40.
+	executor.verificar(ids_depois.size() >= 25 and ids_depois.size() <= int(Dados.liga()["mercado"]["mercado_maximo"]),
+		"tamanho do mercado perto do original (%d)" % ids_depois.size())
+	executor.verificar(novos >= 5 and novos <= 18, "cerca de 25%% renovado, mais quem os rivais dispensaram (%d novos)" % novos)
 
 
 func teste_anuncio_e_contratacao_de_tecnico() -> void:

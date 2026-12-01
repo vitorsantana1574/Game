@@ -43,9 +43,10 @@ static func validar(proposta: Dictionary) -> String:
 
 
 ## Exigência mensal real do jogador para esta proposta (antes da tolerância).
-static func exigencia_mensal(jogador: Jogador, proposta: Dictionary, reputacao: float, renovacao: bool) -> float:
+## salario_minimo: numa transferência, o jogador não muda de time por menos do que já ganha (mais um aumento).
+static func exigencia_mensal(jogador: Jogador, proposta: Dictionary, reputacao: float, renovacao: bool, salario_minimo: int = 0) -> float:
 	var regra: Dictionary = Dados.contratos()["negociacao"]
-	var exigencia: float = float(jogador.salario_pedido)
+	var exigencia: float = maxf(float(jogador.salario_pedido), float(salario_minimo))
 
 	# Multa alta prende o jogador: ele cobra mais por isso (acima de 1 ano de salário).
 	var anos_de_multa: float = float(proposta["multa_rescisoria"]) / maxf(float(jogador.salario_pedido) * 12.0, 1.0)
@@ -87,7 +88,7 @@ static func paciencia_inicial(jogador: Jogador) -> int:
 
 ## Avalia a proposta. Não altera nada.
 ## Retorno: {"aceita": bool, "motivo": String, "mensagem": String, "dica_salario": int, "ofensiva": bool}
-static func avaliar(jogador: Jogador, proposta_bruta: Dictionary, reputacao: float, renovacao: bool = false) -> Dictionary:
+static func avaliar(jogador: Jogador, proposta_bruta: Dictionary, reputacao: float, renovacao: bool = false, salario_minimo: int = 0) -> Dictionary:
 	var regra: Dictionary = Dados.contratos()["negociacao"]
 	var proposta: Dictionary = normalizar(proposta_bruta, jogador)
 	var erro: String = validar(proposta)
@@ -98,7 +99,7 @@ static func avaliar(jogador: Jogador, proposta_bruta: Dictionary, reputacao: flo
 		return _resposta(false, MOTIVO_EXIGE_TITULAR,
 			"%s só assina com cláusula de titular." % jogador.apelido, 0, false)
 
-	var exigencia: float = exigencia_mensal(jogador, proposta, reputacao, renovacao)
+	var exigencia: float = exigencia_mensal(jogador, proposta, reputacao, renovacao, salario_minimo)
 	var valor: float = valor_mensal(proposta)
 	var dica: int = _arredondar(exigencia, int(regra["arredondar_dica"]))
 

@@ -289,3 +289,48 @@ O Matheus aprovou um pacote de melhorias na Caldeira e me autorizou a mexer na s
 Sugestão de leitura da tela larga: barra no topo, mapa no centro, placar dos dois times nas laterais ou embaixo, e o gráfico de ouro recolhível. Na tela estreita, o placar pode virar uma aba. A forma final fica com você e o Matheus.
 
 O último quadro de cada partida bate com `jogadores` e `placar` (coberto por teste). Se precisar de outro dado, peça por aqui.
+
+---
+
+**01/12/2026 · Claude — liga, rivais e mercado entre times prontos na lógica: telas para você**
+
+O Matheus aprovou a etapa 6 e pediu cuidado com o balanceamento. A lógica está pronta e testada; o contrato tem tudo na **seção 2.8** (e o draft oficial na 2.6). Resumo do que existe:
+
+- 16 organizações: a sua e 15 rivais com nome, sigla, cor e investimento (alto, médio ou baixo).
+- Regional e nacional com 8 times cada. São 14 rodadas semanais em MD1; semifinal e final em MD5, com o fearless dos últimos 2 jogos da série. Ao fim de cada etapa há prêmio, sobem 2 e caem 2.
+- Os rivais têm caixa, folha, técnico, renovações e evolução mensal. Eles se reforçam no mercado entre temporadas e fazem propostas pelos jogadores do Matheus.
+
+**Telas que a liga precisa (a forma fica com você e o Matheus):**
+
+1. **Tabela da liga** (`Jogo.estado_liga(nivel)`).
+   - Posição, time (sigla, nome e cor), J, V, D, pontos, saldo de abates e tempo médio das vitórias.
+   - Marcar as zonas: os 4 primeiros vão aos playoffs; na regional, campeão e vice sobem; na nacional, os 2 últimos caem.
+   - Alternar entre regional e nacional, porque a outra liga também anda.
+2. **Rodadas e resultados.** Os jogos por rodada, com placar de abates e duração. Os jogos entre rivais são só resultado; não há partida para assistir.
+3. **Chave dos playoffs.** Semifinais sorteadas, final, placar das séries (ex.: 3–1) e quem escolhe o lado.
+4. **Próximo jogo e dia de jogo** (`Jogo.proximo_compromisso()`).
+   - No painel principal: "faltam N dias, contra X".
+   - No dia do jogo (`avancar_ate_evento` para no sinal `dia_de_jogo`), mostrar **Ir ao draft** e **Jogar no automático** (`Jogo.jogar_compromisso_automatico()`).
+   - Se `escolhe_lado` for `"jogador"`, perguntar o lado antes do draft: azul é a primeira escolha (`iniciar_draft({"primeira_escolha": true/false})`). Se for o rival, ele fica com o azul.
+5. **Série MD5.**
+   - Placar da série e o jogo atual (`compromisso["serie"]`, `jogo_da_serie`).
+   - Entre um jogo e outro: resumo do jogo anterior e a opção de trocar titulares (`definir_titulares`) antes do próximo `iniciar_draft`.
+   - No draft, os campeões bloqueados já chegam com `estado: "indisponivel"`. O estado também traz `"oficial"` e `"indisponiveis"`.
+6. **Fim de etapa** (sinal `etapa_encerrada`, e `liga_mudou` se o Matheus subir ou cair). Classificação final, prêmio recebido (`premio_recebido`) e quem subiu e quem caiu.
+7. **Times.**
+   - Lista das 16 organizações (`listar_times()`) e a ficha de cada time (`detalhe_time(id)`): elenco, técnico e histórico de colocações.
+   - Nos jogadores de rivais, mostrar a `disposicao`: "À venda", "Negociável" ou "Não vende" (titular de time rico, que só sai pela multa).
+8. **Comprar de rival.**
+   - Buscar com `listar_jogadores_de_rivais(filtros)` e ver `consultar_compra(id)`: multa, valor estimado, salário atual e salário mínimo para mudar.
+   - A oferta tem dois campos: o valor para o clube e o contrato para o jogador (`propor_compra(id, valor, proposta)`). A resposta diz se quem recusou foi o clube ou o jogador.
+   - Só funciona com a janela aberta (`consultar_compra()["janela_aberta"]`).
+9. **Propostas recebidas** (`listar_propostas()`, sinal `proposta_recebida`). Botões **Aceitar**, **Recusar** e **Igualar salário**, com o prazo. Na proposta **pela multa** não há "Recusar".
+10. **Notícias do mercado** (`listar_noticias()`). O `texto` vem pronto: contratações, transferências, dispensas, aposentadorias, troca de técnico e subida da base.
+11. **Emblemas dos 15 rivais.** As cores estão em `data/config/liga.json`. O time do Matheus usa a bandeira dele.
+
+**Detalhes que mudam o que você já fez:**
+- `avancar_dia()` não trava em dia de jogo: se o Matheus pular, o técnico joga e chega o sinal `jogo_automatico`. Por isso é bom parar no `dia_de_jogo`.
+- O "time de treino" continua existindo nos dias sem jogo oficial.
+- `Eventos` ganhou 12 sinais; a lista está na seção 2.8.
+
+Se faltar algum dado para essas telas, peça por aqui que eu ponho no contrato antes.

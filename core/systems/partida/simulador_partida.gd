@@ -96,13 +96,16 @@ var _comentario_farm_feito: Dictionary = {}
 var _maior_desvantagem: Array[float] = [0.0, 0.0]   # maior diferença de ouro contra cada time
 var _foco: Array = [Vector2(0.5, 0.5), Vector2(0.5, 0.5)]
 var _contagem: Dictionary = {"abates": [0, 0], "torres": [0, 0], "hydra": [0, 0], "cerbero": [0, 0]}
+var _resumida: bool = false
 
 
 ## Simula uma partida.
 ## entrada = {
 ##   "times": [ {"nome": String, "macro_tecnico": int (opcional), "jogadores": [{"posicao", "jogador": Jogador, "campeao": id}]} ×2 ],
 ##       o índice 0 é o time azul e o 1, o vermelho;
-##   "forcas_patch": {id: multiplicador}, "semente": int
+##   "forcas_patch": {id: multiplicador}, "semente": int,
+##   "resumida": bool (opcional) — só o resultado: sem narração e sem quadros do mapa. O desfecho é o
+##       mesmo da partida completa com a mesma semente (usado nos jogos entre rivais).
 ## }
 static func simular(entrada: Dictionary) -> Dictionary:
 	var s: SimuladorPartida = SimuladorPartida.new()
@@ -118,6 +121,8 @@ func _preparar(entrada: Dictionary) -> void:
 	semente = int(entrada.get("semente", 0))
 	rng.seed = semente
 	narracao = Narracao.new(int(entrada.get("semente", 0)) + 1)
+	_resumida = bool(entrada.get("resumida", false))
+	narracao.mudo = _resumida
 	var curvas: Dictionary = Dados.curvas_de_forca().get("campeoes", {})
 	var forcas: Dictionary = entrada.get("forcas_patch", {})
 	for indice: int in range(2):
@@ -1027,6 +1032,8 @@ func _quadro() -> void:
 	var dif: float = ouro_do_time(0) - ouro_do_time(1)
 	_maior_desvantagem[0] = maxf(_maior_desvantagem[0], -dif)
 	_maior_desvantagem[1] = maxf(_maior_desvantagem[1], dif)
+	if _resumida:
+		return
 	var campeoes: Array[Dictionary] = []
 	for p: Participante in participantes:
 		var ponto: Vector2 = posicao_de(p)

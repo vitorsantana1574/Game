@@ -7,5 +7,6 @@
 		"mundial": { "media": 65, "variacao": 15 }
 	},
 	"renovacao_dias": 30,
-	"fracao_renovada": 0.25
+	"fracao_renovada": 0.25,
+	"fracao_outra_liga": 0.2
 }

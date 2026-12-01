@@ -10,6 +10,8 @@ const MEMORIA_POR_TIPO: int = 4
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _recentes: Dictionary = {}
+## Sem texto (partida resumida, só o resultado).
+var mudo: bool = false
 
 
 func _init(semente: int = 0) -> void:
@@ -26,6 +28,8 @@ static func dados() -> Dictionary:
 ## O simulador só passa um contexto quando ele é verdade na partida.
 func narrar(tipo: String, valores: Dictionary, variante: String = "", contexto: String = "") -> Array[Dictionary]:
 	var linhas: Array[Dictionary] = []
+	if mudo:
+		return linhas
 	var evento: Dictionary = dados()["eventos"].get(tipo, {})
 	if evento.is_empty():
 		return linhas

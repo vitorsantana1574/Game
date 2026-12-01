@@ -76,7 +76,20 @@ static func nivel(maestria: int) -> Dictionary:
 
 ## Rendimento (multiplicador de desempenho) de um jogador com um campeão.
 static func rendimento(jogador: Jogador, campeao_id: String) -> float:
-	return float(nivel(int(jogador.dominio_campeoes.get(campeao_id, 0)))["rendimento"])
+	return rendimento_da_maestria(int(jogador.dominio_campeoes.get(campeao_id, 0)))
+
+
+static var _rendimentos: PackedFloat32Array = PackedFloat32Array()
+static var _adequacoes: Dictionary = {}
+
+
+## Rendimento de uma maestria (0 a 100), com tabela em cache: o draft e a partida chamam isto milhares de vezes.
+static func rendimento_da_maestria(maestria: int) -> float:
+	if _rendimentos.is_empty():
+		_rendimentos.resize(101)
+		for m: int in range(101):
+			_rendimentos[m] = float(nivel(m)["rendimento"])
+	return _rendimentos[clampi(maestria, 0, 100)]
 
 
 ## Campeão principal: Main ou Mono (80 ou mais).
@@ -86,6 +99,13 @@ static func e_principal(maestria: int) -> bool:
 
 ## Rendimento de um campeão numa posição (principal, secundária ou fora das posições dele).
 static func adequacao(campeao_id: String, posicao: String) -> float:
+	var chave: String = campeao_id + ":" + posicao
+	if not _adequacoes.has(chave):
+		_adequacoes[chave] = _calcular_adequacao(campeao_id, posicao)
+	return _adequacoes[chave]
+
+
+static func _calcular_adequacao(campeao_id: String, posicao: String) -> float:
 	var regra: Dictionary = Dados.draft()["adequacao_posicao"]
 	var campeao: Dictionary = Dados.por_id(Dados.campeoes()["campeoes"], campeao_id)
 	if campeao.is_empty():

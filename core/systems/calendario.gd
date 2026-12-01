@@ -45,6 +45,16 @@ static func fase_do_dia(dia: int) -> Dictionary:
 	return dados()["fases"][0]
 
 
+## Há etapa de liga em andamento neste dia? (Quem tem contrato terminando joga até o fim da etapa.)
+static func em_competicao(dia: int) -> bool:
+	return str(fase_do_dia(dia)["id"]) in ["etapa_1", "etapa_2"]
+
+
+## Janela de transferências aberta neste dia?
+static func janela_aberta(dia: int) -> bool:
+	return bool(fase_do_dia(dia).get("janela_transferencias", false))
+
+
 ## Dias (dentro do ano) com jogos da liga de uma etapa: 14 rodadas, semifinal e final.
 static func dias_de_jogo_da_etapa(etapa: int) -> Array[int]:
 	var liga: Dictionary = dados()["liga"]

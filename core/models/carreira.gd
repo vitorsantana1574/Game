@@ -3,7 +3,7 @@ extends RefCounted
 ## Uma carreira inteira: é o que vai para o save.
 
 ## Aumente quando o formato do save mudar, para converter saves antigos.
-const VERSAO_SAVE: int = 1
+const VERSAO_SAVE: int = 2
 
 var config: Dictionary = {}
 var organizacao: Organizacao = Organizacao.new()
@@ -32,6 +32,23 @@ var motivo_encerramento: String = ""
 var patch_numero: int = 1
 var forcas_patch: Dictionary = {}
 
+## Times rivais (id -> Organizacao). A organização do jogador fica em `organizacao`.
+var rivais: Dictionary = {}
+## Etapa atual de cada liga: "regional" e "nacional" -> Liga.
+var ligas: Dictionary = {}
+## Notícias do mercado (contratações, vendas, saídas), da mais antiga para a mais nova.
+## Cada item: {"dia", "tipo", "jogador_id", "apelido", "de", "para", "valor"}. Guarda as últimas MAXIMO_NOTICIAS.
+var transferencias: Array[Dictionary] = []
+const MAXIMO_NOTICIAS: int = 300
+## Propostas de rivais pelos jogadores do seu elenco, aguardando resposta.
+## Cada item: {"id", "time_id", "jogador_id", "valor", "salario", "pela_multa", "dia", "expira_em"}.
+var propostas: Array[Dictionary] = []
+var contador_propostas: int = 0
+## Depois de uma proposta, os rivais deixam o jogador em paz por um tempo: id do jogador -> último dia do bloqueio.
+var bloqueios_proposta: Dictionary = {}
+## Campeões e vices de cada etapa: [{"ano", "etapa", "liga", "campeao", "vice"}].
+var campeoes: Array[Dictionary] = []
+
 ## Livro de lançamentos (entradas e saídas de dinheiro), do mais antigo para o mais novo.
 ## Cada item: {"dia", "descricao", "valor", "categoria"}. Guarda só os últimos MAXIMO_LANCAMENTOS.
 var lancamentos: Array[Dictionary] = []
@@ -47,6 +64,44 @@ func registrar_lancamento(descricao: String, valor: int, categoria: String) -> v
 ## Mês atual da carreira (começa em 1).
 func mes() -> int:
 	return int((dia - 1) / Dados.dias_por_mes()) + 1
+
+
+## Organização pelo id ("jogador" = a sua). null se não existir.
+func organizacao_por_id(id: String) -> Organizacao:
+	if id == Organizacao.ID_JOGADOR:
+		return organizacao
+	return rivais.get(id)
+
+
+## Todas as organizações: a sua primeiro, depois os rivais.
+func todas_organizacoes() -> Array[Organizacao]:
+	var lista: Array[Organizacao] = [organizacao]
+	for id: String in rivais:
+		lista.append(rivais[id])
+	return lista
+
+
+## Time (Organizacao) que tem o jogador no elenco, ou null se ele estiver no mercado.
+func time_do_jogador(id_jogador: String) -> Organizacao:
+	for time: Organizacao in todas_organizacoes():
+		if time.jogador_por_id(id_jogador) != null:
+			return time
+	return null
+
+
+## Liga em que um time está agora ("regional" | "nacional"), ou "" se não estiver em nenhuma.
+func liga_do_time(id: String) -> String:
+	for nivel: String in ligas:
+		if (ligas[nivel] as Liga).times.has(id):
+			return nivel
+	return ""
+
+
+func registrar_noticia(noticia: Dictionary) -> void:
+	noticia["dia"] = dia
+	transferencias.append(noticia)
+	if transferencias.size() > MAXIMO_NOTICIAS:
+		transferencias = transferencias.slice(transferencias.size() - MAXIMO_NOTICIAS)
 
 
 func jogador_do_mercado(id: String) -> Jogador:
@@ -85,6 +140,13 @@ func para_dicionario() -> Dictionary:
 		"lancamentos": lancamentos,
 		"patch_numero": patch_numero,
 		"forcas_patch": forcas_patch,
+		"rivais": rivais.values().map(func(o: Organizacao) -> Dictionary: return o.para_dicionario()),
+		"ligas": {"regional": (ligas["regional"] as Liga).para_dicionario(), "nacional": (ligas["nacional"] as Liga).para_dicionario()} if ligas.size() == 2 else {},
+		"transferencias": transferencias,
+		"propostas": propostas,
+		"contador_propostas": contador_propostas,
+		"bloqueios_proposta": bloqueios_proposta,
+		"campeoes": campeoes,
 	}
 
 
@@ -130,6 +192,28 @@ static func de_dicionario(dados: Dictionary) -> Carreira:
 	for item: Dictionary in dados.get("lancamentos", []):
 		carreira.lancamentos.append({"dia": int(item["dia"]), "descricao": str(item["descricao"]),
 			"valor": int(item["valor"]), "categoria": str(item["categoria"])})
+	for time: Dictionary in dados.get("rivais", []):
+		var org: Organizacao = Organizacao.de_dicionario(time)
+		carreira.rivais[org.id] = org
+	for nivel: String in dados.get("ligas", {}):
+		carreira.ligas[nivel] = Liga.de_dicionario(dados["ligas"][nivel])
+	for noticia: Dictionary in dados.get("transferencias", []):
+		carreira.transferencias.append({"dia": int(noticia["dia"]), "tipo": str(noticia["tipo"]),
+			"jogador_id": str(noticia["jogador_id"]), "apelido": str(noticia["apelido"]), "de": str(noticia["de"]),
+			"para": str(noticia["para"]), "valor": int(noticia["valor"])})
+	for proposta: Dictionary in dados.get("propostas", []):
+		carreira.propostas.append({"id": str(proposta["id"]), "time_id": str(proposta["time_id"]),
+			"jogador_id": str(proposta["jogador_id"]), "valor": int(proposta["valor"]), "salario": int(proposta["salario"]),
+			"pela_multa": bool(proposta["pela_multa"]), "dia": int(proposta["dia"]), "expira_em": int(proposta["expira_em"])})
+	carreira.contador_propostas = int(dados.get("contador_propostas", 0))
+	for id: String in dados.get("bloqueios_proposta", {}):
+		carreira.bloqueios_proposta[id] = int(dados["bloqueios_proposta"][id])
+	for item: Dictionary in dados.get("campeoes", []):
+		carreira.campeoes.append({"ano": int(item["ano"]), "etapa": int(item["etapa"]), "liga": str(item["liga"]),
+			"campeao": str(item["campeao"]), "vice": str(item["vice"])})
+	if carreira.rivais.is_empty() or carreira.ligas.size() < 2:
+		# Save de antes da liga (versão 1): cria os rivais e as ligas agora.
+		GeradorRivais.criar_mundo(carreira)
 	if not dados.has("lancamentos"):
 		# Save de antes do livro: abre com o saldo do dia, sem inventar o histórico anterior.
 		carreira.lancamentos.append({"dia": carreira.dia, "descricao": "Saldo na abertura do livro",

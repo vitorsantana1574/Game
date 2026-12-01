@@ -581,6 +581,7 @@ Fase de banimentos e escolhas antes de cada partida.
 
 - Numa série de playoff, o campeão que um time já usou não pode ser usado de novo **por esse time** nos jogos seguintes.
 - Valoriza jogadores com lista de campeões grande.
+- **Ajuste provisório (01/12, aguardando o dono):** com só 30 campeões, o fearless completo não fecha numa MD5. No jogo 5, cada time teria 10 campeões livres antes dos 10 banimentos. Por isso, o bloqueio vale para os campeões usados **nos 2 jogos anteriores** da série (`fearless_jogos_anteriores` em `data/config/draft.json`). Quando o catálogo crescer, dá para voltar ao fearless completo.
 
 ### 8.5 Campeões no jogo
 
@@ -686,7 +687,7 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 | Dezembro | 331–360 | **Fim de temporada**: janela de transferências aberta |
 
 - **Até três competições por ano:** etapa 1, etapa 2 e mundial. Os dois patches anuais caem no início de cada etapa.
-- **Acesso e rebaixamento ao fim de cada etapa** (2 sobem, 2 caem). Assim dá para subir para a nacional já no meio do ano.
+- **Acesso e rebaixamento ao fim de cada etapa** (2 sobem, 2 caem). Assim dá para subir para a nacional já no meio do ano. Sobem o campeão e o vice da regional; caem os dois últimos da fase de pontos da nacional.
 
 **Tempo mínimo para respirar e treinar** (verificado por testes automáticos):
 - **Liga:** 6 dias livres entre um jogo e outro (rodadas semanais); 9 dias entre a última rodada e a semifinal.
@@ -710,11 +711,15 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 - Os confrontos são **sorteados de forma totalmente aleatória**: quem se classificou em 4º pode enfrentar logo o 1º colocado.
 - **Semifinais (MD5) → final (MD5)**, com draft fearless (ver 8.4).
 - **Vantagem pela colocação:** o time melhor colocado na fase de pontos escolhe quem faz o primeiro pick no **jogo 1** da série. Nos jogos seguintes, alterna (ver 8.2).
-- **Prêmio em dinheiro (decidido em 30/11):** campeão e vice de cada etapa ganham um prêmio pequeno, além do efeito da colocação na verba. Valores: **[A DEFINIR — balanceamento]**
+- **Prêmio em dinheiro (decidido em 30/11, valores aprovados em 01/12):** campeão e vice de cada etapa ganham um prêmio pequeno, além do efeito da colocação na verba. **Regional: R$ 15.000 e R$ 6.000. Nacional: R$ 40.000 e R$ 15.000.**
+- **Quem escolhe o lado:** na fase de pontos, o mais bem colocado na tabela; nas séries, o mais bem colocado escolhe no jogo 1 e depois alterna. A IA rival sempre fica com o lado azul (primeira escolha).
+- **Entre os jogos de uma série MD5 (aprovado em 01/12):** dá para trocar titulares e ver o resumo do jogo anterior.
+- **Jogo pulado:** se o gestor avançar o dia sem jogar, o técnico joga no automático. Sem 5 jogadores, derrota por W.O.
+- **Contrato que vence no meio de uma etapa** vai até o fim dela; a saída acontece na pausa seguinte (vale para todos).
 
 **Conexão entre regional e nacional: acesso e rebaixamento**
 - O time começa na **regional**. Os melhores sobem para a **nacional** na temporada seguinte, e os piores da nacional caem para a regional.
-- **2 sobem e 2 caem** por temporada.
+- **2 sobem e 2 caem** ao fim de cada etapa (ver o calendário acima).
 
 ### Mundial
 
@@ -824,8 +829,65 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 
 - **Cada rival tem sua própria gestão:** contrata, renova, dispensa e administra o dinheiro, como o jogador.
 - **Quanto maior a dificuldade, melhor a administração dos rivais.**
-- **Por etapas (decidido em 30/11):** na primeira versão da liga, os rivais começam com **elencos fixos** que só se renovam **entre temporadas**. A gestão completa (contratar, dispensar e administrar o dinheiro durante a temporada) vem numa etapa depois.
 - **Jogos entre rivais** aparecem só como **resultado e tabela** (sem assistir), decidido em 30/11.
+
+**Implementado em 01/12, com o pedido do dono:** a troca de jogadores não é obrigatória. Ela acontece às vezes, conforme o desempenho; os times ricos compram e pagam melhor; é mais difícil tirar jogador de time rico; e ninguém sabe os campeões favoritos dos seus jogadores sem bons olheiros.
+
+- **Os 15 rivais** (`data/config/liga.json`) têm nome, sigla, cor e **perfil de investimento**: rico, estável ou modesto. A regional começa com 1 rico, 3 estáveis e 3 modestos; a nacional, com 2, 4 e 2.
+  - A força inicial depende da dificuldade. No Normal, a média dos titulares é 44 na regional e 56 na nacional, perto do mercado de cada liga.
+  - O perfil soma +5 (rico) ou −5 (modesto).
+- **Dinheiro dos rivais:** recebem a mesma verba da liga que o jogador, mais um patrocínio do perfil, e pagam salários todo mês.
+  - A folha tem um teto: uma parte da receita, mais o caixa guardado diluído em 36 meses.
+  - Só o dono dos times ricos cobre o caixa quando falta.
+  - Time com folha muito acima do teto (por exemplo, depois de cair) dispensa reservas, vende titulares mais barato e, no fim da janela, rescinde com o mais caro.
+- **Treino e evolução:** todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem todo mês com a mesma regra:
+  - jovens com margem até o potencial sobem mais;
+  - atributos altos sobem devagar;
+  - o técnico (Macro + Conhecimento) acelera;
+  - a queda pela idade começa no Micro aos 27; Farm aos 29, Resistência aos 28, Macro aos 31, Mental aos 32;
+  - enquanto a agenda não existe, cada time treina no **plano padrão do técnico**, que foca o atributo que mais pesa e mais falta na posição.
+- **Escalação:** antes de cada jogo, o técnico rival escolhe o melhor de cada posição pesando a energia (titular esgotado dá lugar ao reserva).
+- **Renovação:** a 90 dias do fim, o rival oferece o salário pedido (os ricos, um pouco mais) a quem quer manter. Quem não renova vai para o mercado de agentes livres.
+- **Mercado entre temporadas:**
+  - Os rivais se reforçam por vontade própria nas janelas de fim de temporada e de pré-temporada. Na pausa do meio do ano, só quem ficou sem jogador numa posição vai ao mercado.
+  - Em cada dia de ação da janela, o time só tenta com uma chance que cresce com a cobrança da diretoria, a posição vazia e o perfil rico.
+  - O alvo é a posição mais fraca, e só vale contratar quem melhora o titular em pelo menos 4 pontos (sem compras sem sentido).
+  - Procuram em agentes livres e nos outros times, inclusive o seu, pesando melhora, taxa e salário.
+  - Um agente livre que você estava olhando pode assinar com um rival. Depois disso, tirá-lo de lá custa uma taxa e um salário maior.
+- **Preço e disposição para vender:**
+  - Valor de mercado = um ano do salário pedido, ajustado por idade, potencial e tempo de contrato.
+  - O time pede mais conforme o perfil (rico +80%, estável +35%, modesto +10%), mais se for titular ou o melhor do elenco, e menos com caixa no vermelho, folha acima do teto ou contrato acabando.
+  - **Time rico não vende titular: só pela multa rescisória.** Nunca pedem mais que a multa.
+  - Para mudar de time, o jogador quer pelo menos 10% a mais do que já ganha; a reputação do comprador também pesa.
+  - As multas dos rivais são de 24 salários (ricos), 15 (estáveis) e 12 (modestos).
+- **Propostas pelos seus jogadores:** você pode aceitar, recusar ou igualar o salário oferecido (direito de preferência).
+  - Time rico com caixa paga a multa, e aí não dá para recusar.
+  - Sem resposta em 5 dias, a normal cai; a pela multa fica com a decisão do jogador (lealdade e salário).
+  - Depois de uma proposta, o jogador fica 180 dias sem ser procurado, e o ego dele sobe um pouco.
+- **Olheiros (vale para todos):** os campeões Main e Mono de um jogador só são conhecidos por quem tem técnico com olheiro a partir de 60 (a mesma regra do jogador).
+  - Sem isso, o time só sabe o que viu em partidas oficiais. Cada partida com um campeão aumenta o respeito por ele.
+  - A IA bane e escolhe com essa informação. Ao avaliar jovens para contratar, o olheiro também erra mais ou menos o potencial.
+- **Diretoria e técnico:** colocação pior que a esperada pelo perfil (rico: 2º, estável: 4º, modesto: 6º), por mais de uma posição, em 2 etapas seguidas, derruba o técnico.
+- **Reputação de todos os times:** sobe com boas colocações (+6 o campeão) e cai com as ruins; subir de liga dá +4 e cair, −4. A cada etapa ela volta 8% para a base do time, para nenhum time virar ímã eterno só pelo passado.
+- **Base:** time com menos de 5 jogadores contrata na hora o agente livre mais em conta que aceitar ou sobe um jovem de 17 anos da base.
+- **Aposentadoria:** agentes livres a partir dos 30 anos (ou fracos demais) podem parar no fim da temporada.
+
+- **Dificuldade:** além da força inicial, a receita dos rivais é multiplicada por (qualidade média ÷ 50) elevado ao expoente do salário. Assim, rivais fortes conseguem pagar os elencos fortes e a dificuldade não some com o tempo.
+
+**Laboratório de temporadas (01/12, `tools/calibracao/calibrar_temporadas.gd`, com o seu time no automático):**
+
+| Medida | Normal, 6 anos | Difícil, 4 anos |
+|---|---|---|
+| Força média dos titulares, regional | 42 no início, depois entre 44 e 48 | 52, depois entre 51 e 55 |
+| Força média dos titulares, nacional | 56 no início, depois entre 56 e 60 | 66, depois entre 63 e 65 |
+| Títulos da nacional | ricos 7 de 12, estáveis 5 | ricos 5, estáveis 3 (de 8) |
+| Títulos da regional | estáveis 7, modestos 4, ricos 1 | estáveis 4, modestos 4 |
+| Transferências entre times | cerca de 6 por ano, mais cerca de 20 contratações de agentes livres | parecido |
+| Times que ficaram com caixa negativo | nenhum | nenhum |
+| Trocas de técnico | cerca de 2 por ano | parecido |
+
+- Os times ricos ganham mais, mas não sempre: estáveis e modestos também levam títulos, e todo ano sobem e caem times diferentes.
+- O ponto a vigiar é a nacional, que fica 2 a 4 pontos mais forte com o tempo, porque os jovens dos times ricos evoluem com técnicos bons.
 
 ## 8.14 Experiência e idade
 
@@ -834,7 +896,7 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
   - **A idade cobra seu preço:** a partir de ~27 anos, os atributos começam a cair devagar, com o **Micro (reflexo) caindo primeiro** e o **Macro durando mais**.
   - **Jovens** têm potencial, **evoluem mais rápido nos treinos** e pedem salários menores.
   - Resultado: o veterano é a peça segura para o jogo decisivo; o jovem é o investimento que pode virar craque.
-- **Ganho de experiência:** sobe com partidas jogadas, mais em playoffs e no mundial. Valores: **[A DEFINIR — balanceamento]**
+- **Ganho de experiência:** sobe com partidas jogadas, mais em playoffs e no mundial. Provisório (01/12): +1 por partida oficial da liga, +2 nos playoffs (mundial a definir). O bônus de ~4% em jogos decisivos ainda não entrou na simulação.
 
 ## 9. Camada de negócio (Fase 2)
 
@@ -860,7 +922,8 @@ Detalhes: **[A DEFINIR]**
 - [x] Campeões fictícios (30, catálogo e laboratório de equilíbrio)
 - [x] Draft (sistema, IA e patch escondido; tela com o GPT)
 - [x] Simulação de partida (lógica e narração; tela com o GPT)
-- [ ] Liga: times rivais, rodadas, tabela, playoffs, acesso e rebaixamento
+- [x] Liga: times rivais, rodadas, tabela, playoffs, acesso e rebaixamento (lógica; telas com o GPT)
+- [x] Gestão dos rivais, evolução dos jogadores e mercado entre times (lógica; telas com o GPT)
 - [ ] Mundial
 - [x] Salvar e carregar (lógica; menus com o GPT)
 - [ ] Versão de navegador publicada no itch.io

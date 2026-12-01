@@ -120,6 +120,7 @@ func nova_carreira(escolhas: Dictionary) -> Dictionary:
 	nova.forcas_patch = Patch.gerar_forcas(nova.semente, 1)
 	nova.registrar_lancamento("Capital inicial", nova.organizacao.dinheiro, "capital")
 	SistemaMercado.gerar_inicial(nova)
+	GeradorRivais.criar_mundo(nova)
 
 	if not saves.salvar(slot, nova):
 		return _erro("slot", ERRO_FALHA_GRAVACAO, "Não foi possível gravar o save.")
@@ -155,6 +156,7 @@ func carregar(slot: int) -> Dictionary:
 ## Draft e partida pertencem à carreira aberta: trocar de carreira descarta os dois.
 func _limpar_sessao() -> void:
 	draft_atual = null
+	_draft_oficial = false
 	ultima_partida = {}
 
 
@@ -225,10 +227,13 @@ func detalhe_item(id: String) -> Dictionary:
 
 
 # --- Draft (GDD seção 8) --------------------------------------------------------
-# O draft fica só na memória: não vai para o save. Enquanto a liga não existe, o adversário é um time de treino.
+# O draft fica só na memória: não vai para o save. Em dia de jogo oficial (liga ou série de playoff), o
+# adversário é o rival da tabela; nos outros dias, um time de treino.
 
 var draft_atual: Draft = null
 var _lado_jogador: String = "azul"
+## O draft atual é de um jogo oficial (o resultado entra na liga)?
+var _draft_oficial: bool = false
 
 
 ## Patch em vigor: {"numero", "dias_ate_proximo"}. A força dos campeões nunca é informada.
@@ -239,8 +244,10 @@ func patch_atual() -> Dictionary:
 
 
 ## Começa um draft. opcoes (todas opcionais):
-##   "primeira_escolha": true (padrão) = seu time é o azul e escolhe primeiro;
-##   "indisponiveis": {"azul": [ids], "vermelho": [ids]} para o "fearless" de séries.
+##   "primeira_escolha": true (padrão) = seu time é o azul e escolhe primeiro. Num jogo oficial, só vale
+##       quando é você quem escolhe o lado (melhor colocado; nas séries, alterna); senão, o rival fica com o azul;
+##   "indisponiveis": {"azul": [ids], "vermelho": [ids]} para o "fearless" (só no treino; na série é automático).
+## Em dia de jogo oficial (ver proximo_compromisso()), o adversário é o rival da tabela e o resultado conta.
 ## Exige os 5 titulares definidos. Retorno: {"ok": true, "estado": {...}} ou erro em "titulares".
 func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 	var bloqueio: Dictionary = _verificar_ativa()
@@ -252,15 +259,33 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 		if jogador == null:
 			return _erro("titulares", "titulares_incompletos", "Defina os 5 titulares antes do draft.")
 		meus[posicao] = jogador
-	var regra: Dictionary = Dados.draft()
-	var meu_time: Dictionary = {"id": "jogador", "nome": carreira.organizacao.nome, "jogadores": meus,
-		"qualidade": _qualidade_draft(carreira.organizacao.tecnico), "controlado": true}
-	var rival: Dictionary = _time_de_treino(meus)
-	_lado_jogador = "azul" if bool(opcoes.get("primeira_escolha", true)) else "vermelho"
+	var tecnico_meu: Tecnico = carreira.organizacao.tecnico
+	var meu_time: Dictionary = {"id": Organizacao.ID_JOGADOR, "nome": carreira.organizacao.nome, "jogadores": meus,
+		"qualidade": _qualidade_draft(tecnico_meu), "controlado": true,
+		"olheiro": int(tecnico_meu.atributos.get("olheiro", 0)) if tecnico_meu else 0,
+		"macro_tecnico": int(tecnico_meu.atributos.get("macro", 50)) if tecnico_meu else -1}
+	var compromisso: Dictionary = GestaoLiga.compromisso_pendente(carreira)
+	var rival: Dictionary
+	var indisponiveis: Dictionary = opcoes.get("indisponiveis", {})
+	_draft_oficial = not compromisso.is_empty()
+	if _draft_oficial:
+		var adversario: Organizacao = carreira.organizacao_por_id(GestaoLiga.adversario(compromisso))
+		GestaoRivais.escolher_titulares(adversario)
+		rival = PartidaOficial.time_para_draft(adversario, false)
+		var escolhe: String = GestaoLiga.quem_escolhe_lado(carreira, compromisso)
+		var quero_azul: bool = bool(opcoes.get("primeira_escolha", true)) if escolhe == Organizacao.ID_JOGADOR else false
+		_lado_jogador = "azul" if quero_azul else "vermelho"
+		indisponiveis = {}
+		if compromisso.has("serie"):
+			indisponiveis[_lado_jogador] = SistemaLiga.usados_na_serie(compromisso["serie"], Organizacao.ID_JOGADOR)
+			indisponiveis[Draft.outro(_lado_jogador)] = SistemaLiga.usados_na_serie(compromisso["serie"], adversario.id)
+	else:
+		rival = _time_de_treino(meus)
+		_lado_jogador = "azul" if bool(opcoes.get("primeira_escolha", true)) else "vermelho"
 	var azul: Dictionary = meu_time if _lado_jogador == "azul" else rival
 	var vermelho: Dictionary = rival if _lado_jogador == "azul" else meu_time
 	draft_atual = Draft.criar(azul, vermelho, carreira.forcas_patch,
-		hash("%d:draft:%d:%d" % [carreira.semente, carreira.dia, randi()]), opcoes.get("indisponiveis", {}))
+		hash("%d:draft:%d:%d" % [carreira.semente, carreira.dia, randi()]), indisponiveis)
 	draft_atual.avancar_ia()
 	var estado: Dictionary = estado_draft()
 	Eventos.draft_mudou.emit(estado)
@@ -284,7 +309,7 @@ func estado_draft() -> Dictionary:
 		feitos[item["time"]][item["acao"]] = n + 1
 		passos.append({"acao": item["acao"], "time": item["time"], "campeao": lista[n] if n < lista.size() else ""})
 	var tecnico: Tecnico = carreira.organizacao.tecnico
-	var revela: bool = tecnico != null and int(tecnico.atributos.get("olheiro", 0)) >= int(Dados.draft()["olheiro_revela_favoritos"])
+	var revela: bool = tecnico != null and ConhecimentoOlheiro.revela_favoritos(int(tecnico.atributos.get("olheiro", 0)))
 	var campeoes: Array[Dictionary] = []
 	for id: String in Draft.ids_campeoes():
 		var uso: Dictionary = d.usado_por(id)
@@ -324,6 +349,8 @@ func estado_draft() -> Dictionary:
 		"times": times_publico,
 		"campeoes": campeoes,
 		"favoritos_do_rival_revelados": revela,
+		"oficial": _draft_oficial,
+		"indisponiveis": d.indisponiveis[meu].duplicate(),
 	}
 
 
@@ -407,12 +434,23 @@ func simular_partida_do_draft(opcoes: Dictionary = {}) -> Dictionary:
 	var partida: Dictionary = SimuladorPartida.simular({"times": times, "forcas_patch": carreira.forcas_patch, "semente": semente})
 	partida["lado_jogador"] = _lado_jogador
 	partida["venceu"] = Draft.LADOS[int(partida["vencedor"])] == _lado_jogador
-	partida["treino"] = draft_atual.times[Draft.outro(_lado_jogador)].get("id", "") == "treino"
+	partida["treino"] = not _draft_oficial
+	partida["oficial"] = _draft_oficial
+	var avisos: Array[Dictionary] = []
 	if not draft_atual.partida_jogada:
-		_aplicar_partida_ao_elenco(draft_atual.times[_lado_jogador]["jogadores"], draft_atual.posicoes[_lado_jogador], not partida["treino"])
 		draft_atual.partida_jogada = true
+		if _draft_oficial:
+			var compromisso: Dictionary = GestaoLiga.compromisso_pendente(carreira)
+			var playoff: bool = compromisso.has("serie")
+			for lado: String in Draft.LADOS:
+				PartidaOficial.aplicar_ao_elenco(draft_atual.times[lado]["jogadores"], draft_atual.posicoes[lado], playoff)
+			avisos = GestaoLiga.registrar_jogo_do_jogador(carreira, PartidaOficial.resultado_de(partida, draft_atual))
+			Eventos.elenco_mudou.emit()
+		else:
+			_aplicar_partida_ao_elenco(draft_atual.times[_lado_jogador]["jogadores"], draft_atual.posicoes[_lado_jogador], false)
 	ultima_partida = partida
 	Eventos.partida_simulada.emit(partida)
+	_emitir_avisos(avisos)
 	return {"ok": true, "partida": partida}
 
 
@@ -435,6 +473,8 @@ func mapa_partida() -> Dictionary:
 
 ## Macro do técnico (0 a 100) que entra na leitura de jogo do time; -1 quando não há técnico.
 func _macro_tecnico_de(time: Dictionary) -> int:
+	if time.has("macro_tecnico"):
+		return int(time["macro_tecnico"])
 	if time.get("id", "") == "treino":
 		return roundi(float(Dados.draft()["treino"]["qualidade_tecnico"]) * 100.0)
 	var tecnico: Tecnico = carreira.organizacao.tecnico
@@ -483,7 +523,337 @@ func _time_de_treino(meus: Dictionary) -> Dictionary:
 		var qualidade: float = media + gerador.sortear_float(-float(regra["variacao_qualidade"]), float(regra["variacao_qualidade"]))
 		jogadores[posicao] = gerador.gerar({"posicao": posicao, "qualidade": qualidade})
 	return {"id": "treino", "nome": str(regra["nome"]), "jogadores": jogadores,
-		"qualidade": float(regra["qualidade_tecnico"]), "controlado": false}
+		"qualidade": float(regra["qualidade_tecnico"]), "controlado": false, "olheiro": 0}
+
+
+# --- Etapa 6: liga, rivais e mercado entre times -----------------------------
+# Regras em core/systems/liga/ (ver docs/CONTRATO.md, seção 2.8).
+
+## Estado de uma liga ("regional" ou "nacional"; vazio = a sua). Ver docs/CONTRATO.md.
+func estado_liga(nivel: String = "") -> Dictionary:
+	if carreira == null or carreira.ligas.size() < 2:
+		return {}
+	var alvo: String = nivel if not nivel.is_empty() else carreira.nivel_liga
+	var liga: Liga = carreira.ligas.get(alvo)
+	if liga == null:
+		return {}
+	var tabela: Array[Dictionary] = []
+	for linha: Dictionary in SistemaLiga.tabela(liga, GestaoLiga._anteriores(carreira, liga)):
+		var item: Dictionary = linha.duplicate()
+		item["time"] = GestaoLiga.nome_do_time(carreira, linha["id"])
+		tabela.append(item)
+	var jogos: Array[Dictionary] = []
+	var rodada_atual: int = 0
+	for jogo: Dictionary in liga.jogos:
+		jogos.append(GestaoLiga.jogo_publico(carreira, liga, jogo))
+		if (jogo["resultado"] as Dictionary).is_empty() and rodada_atual == 0:
+			rodada_atual = int(jogo["rodada"])
+	var series: Array[Dictionary] = []
+	for serie: Dictionary in liga.series:
+		series.append(GestaoLiga.serie_publica(carreira, serie))
+	var classificacao: Array[Dictionary] = []
+	for id: String in liga.classificacao_final:
+		classificacao.append(GestaoLiga.nome_do_time(carreira, id))
+	var premios: Dictionary = Dados.liga()["premios"][liga.nivel]
+	return {"nivel": liga.nivel, "ano": liga.ano, "etapa": liga.etapa, "fase": liga.fase, "minha_liga": liga.times.has(Organizacao.ID_JOGADOR),
+		"tabela": tabela, "rodada_atual": rodada_atual, "rodadas": 14, "jogos": jogos, "series": series,
+		"dia_semifinal": SistemaLiga.dia_semifinal(liga), "dia_final": SistemaLiga.dia_final(liga),
+		"classificacao_final": classificacao, "premios": {"campeao": int(premios["campeao"]), "vice": int(premios["vice"])},
+		"sobem": int(Dados.liga()["acesso"]["sobem"]), "caem": int(Dados.liga()["acesso"]["caem"])}
+
+
+## Seu próximo jogo oficial. Hoje: o compromisso completo (adversário, quem escolhe o lado, série...) com
+## "hoje": true. Num dia futuro: {"hoje": false, "dia", "dias_ate", "adversario", "tipo"}. {} se não houver.
+func proximo_compromisso() -> Dictionary:
+	if carreira == null or carreira.ligas.size() < 2:
+		return {}
+	var pendente: Dictionary = GestaoLiga.compromisso_pendente(carreira)
+	if not pendente.is_empty():
+		var hoje: Dictionary = GestaoLiga.compromisso_publico(carreira, pendente)
+		hoje["hoje"] = true
+		return hoje
+	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(Organizacao.ID_JOGADOR))
+	if liga == null:
+		return {}
+	for jogo: Dictionary in liga.jogos:
+		if int(jogo["dia"]) > carreira.dia and (jogo["a"] == Organizacao.ID_JOGADOR or jogo["b"] == Organizacao.ID_JOGADOR):
+			var adv: String = jogo["b"] if jogo["a"] == Organizacao.ID_JOGADOR else jogo["a"]
+			return {"hoje": false, "dia": jogo["dia"], "dias_ate": int(jogo["dia"]) - carreira.dia, "tipo": "liga",
+				"rodada": jogo["rodada"], "adversario": GestaoLiga.nome_do_time(carreira, adv), "liga": liga.nivel}
+	for serie: Dictionary in liga.series:
+		if int(serie["dia"]) > carreira.dia and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
+			var adv2: String = serie["b"] if serie["a"] == Organizacao.ID_JOGADOR else serie["a"]
+			return {"hoje": false, "dia": serie["dia"], "dias_ate": int(serie["dia"]) - carreira.dia, "tipo": serie["fase"],
+				"adversario": GestaoLiga.nome_do_time(carreira, adv2), "liga": liga.nivel}
+	return {}
+
+
+## Joga o seu compromisso de hoje no automático (o técnico faz o draft). Numa série, joga só o próximo jogo.
+## Retorno: {"ok": true, "jogo": resultado no formato de estado_liga()} ou erro em "compromisso".
+func jogar_compromisso_automatico() -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var compromisso: Dictionary = GestaoLiga.compromisso_pendente(carreira)
+	if compromisso.is_empty():
+		return _erro("compromisso", "sem_jogo", "Não há jogo seu hoje.")
+	encerrar_draft()
+	var liga: Liga = compromisso["liga"]
+	var adversario: Organizacao = carreira.organizacao_por_id(GestaoLiga.adversario(compromisso))
+	GestaoLiga._preparar_time_do_jogador(carreira, carreira.organizacao)
+	var escolhe: String = GestaoLiga.quem_escolhe_lado(carreira, compromisso)
+	var bloqueios: Dictionary = {}
+	var playoff: bool = compromisso.has("serie")
+	if playoff:
+		var serie: Dictionary = compromisso["serie"]
+		bloqueios = {Organizacao.ID_JOGADOR: SistemaLiga.usados_na_serie(serie, Organizacao.ID_JOGADOR),
+			adversario.id: SistemaLiga.usados_na_serie(serie, adversario.id)}
+	var semente: int = hash([carreira.semente, carreira.dia, "automatico", randi()])
+	var resultado: Dictionary = PartidaOficial.jogar(carreira, carreira.organizacao, adversario, escolhe, bloqueios, semente, playoff)
+	var publico: Dictionary
+	if playoff:
+		publico = {}
+	else:
+		publico = GestaoLiga.jogo_publico(carreira, liga, compromisso["jogo"])
+	var avisos: Array[Dictionary] = GestaoLiga.registrar_jogo_do_jogador(carreira, resultado)
+	if playoff:
+		publico = GestaoLiga.serie_publica(carreira, compromisso["serie"])
+	else:
+		publico = GestaoLiga.jogo_publico(carreira, liga, compromisso["jogo"])
+	Eventos.elenco_mudou.emit()
+	_emitir_avisos(avisos)
+	return {"ok": true, "jogo": publico, "venceu": resultado["vencedor"] == Organizacao.ID_JOGADOR}
+
+
+## Todas as organizações (a sua e as 15 rivais), com liga, força dos titulares e reputação.
+func listar_times() -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	var lista: Array[Dictionary] = []
+	for time: Organizacao in carreira.todas_organizacoes():
+		lista.append(_resumo_time(time))
+	return lista
+
+
+## Detalhe de um time: resumo, técnico, elenco (com a disposição para vender cada jogador) e histórico.
+func detalhe_time(id: String) -> Dictionary:
+	if carreira == null:
+		return {}
+	var time: Organizacao = carreira.organizacao_por_id(id)
+	if time == null:
+		return {}
+	var resumo: Dictionary = _resumo_time(time)
+	var elenco: Array[Dictionary] = []
+	for jogador: Jogador in time.elenco:
+		elenco.append(_resumo_jogador_de_time(time, jogador))
+	resumo["elenco"] = elenco
+	resumo["tecnico"] = time.tecnico.resumo(carreira.dia) if time.tecnico else {}
+	resumo["historico"] = time.historico.duplicate(true)
+	return resumo
+
+
+## Jogadores dos times rivais (para buscar reforços). filtros: {"posicao", "time", "ordenar": "nivel"|"idade"|"salario"}.
+func listar_jogadores_de_rivais(filtros: Dictionary = {}) -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	var lista: Array[Dictionary] = []
+	for time: Organizacao in carreira.rivais.values():
+		if filtros.has("time") and str(filtros["time"]) != time.id:
+			continue
+		for jogador: Jogador in time.elenco:
+			if filtros.has("posicao") and jogador.posicao_principal != str(filtros["posicao"]):
+				continue
+			lista.append(_resumo_jogador_de_time(time, jogador))
+	var chave: String = str(filtros.get("ordenar", "nivel"))
+	lista.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		match chave:
+			"idade":
+				return a["idade"] < b["idade"]
+			"salario":
+				return int(a["contrato"].get("salario", 0)) < int(b["contrato"].get("salario", 0))
+		return a["nivel_geral"] > b["nivel_geral"])
+	return lista
+
+
+## Notícias do mercado (contratações, transferências, dispensas, aposentadorias, troca de técnico), da mais nova
+## para a mais antiga. Cada item: {"dia", "tipo", "jogador_id", "apelido", "de", "para", "valor", "texto"}.
+func listar_noticias(limite: int = 50) -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	var lista: Array[Dictionary] = []
+	for indice: int in range(carreira.transferencias.size() - 1, -1, -1):
+		var noticia: Dictionary = carreira.transferencias[indice].duplicate()
+		noticia["texto"] = _texto_noticia(noticia)
+		lista.append(noticia)
+		if lista.size() >= limite:
+			break
+	return lista
+
+
+## Propostas de rivais pelos seus jogadores, aguardando resposta.
+func listar_propostas() -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	var lista: Array[Dictionary] = []
+	for proposta: Dictionary in carreira.propostas:
+		lista.append(GestaoLiga.proposta_publica(carreira, proposta))
+	return lista
+
+
+## Responde a uma proposta. acao: "aceitar" | "recusar" | "igualar".
+## "igualar" sobe o salário do jogador ao valor oferecido pelo rival para segurá-lo (direito de preferência).
+## Proposta pela multa rescisória não pode ser recusada: só aceitar ou igualar (e aí o jogador decide se fica).
+## Retorno: {"ok": true, "resultado": "vendido" | "ficou" | "recusada"} ou erro.
+func responder_proposta(id: String, acao: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var proposta: Dictionary = {}
+	for item: Dictionary in carreira.propostas:
+		if item["id"] == id:
+			proposta = item
+	if proposta.is_empty():
+		return _erro("proposta", "proposta_inexistente", "Esta proposta não existe mais.")
+	var jogador: Jogador = carreira.organizacao.jogador_por_id(proposta["jogador_id"])
+	var time: Organizacao = carreira.rivais.get(proposta["time_id"])
+	var publica: Dictionary = GestaoLiga.proposta_publica(carreira, proposta)
+	match acao:
+		"aceitar":
+			if not Transferencias.atleta_aceita(jogador, time, int(proposta["salario"])):
+				carreira.propostas.erase(proposta)
+				return {"ok": true, "resultado": "ficou", "mensagem": "%s preferiu ficar." % jogador.apelido}
+			Transferencias.concluir_proposta(carreira, proposta)
+			Eventos.dinheiro_mudou.emit(carreira.organizacao.dinheiro)
+			Eventos.jogador_vendido.emit(publica)
+			Eventos.elenco_mudou.emit()
+			return {"ok": true, "resultado": "vendido", "mensagem": "%s foi vendido para %s." % [jogador.apelido, time.nome]}
+		"recusar":
+			if bool(proposta["pela_multa"]):
+				return _erro("proposta", "multa_paga", "O rival pagou a multa rescisória: não dá para recusar. Você pode igualar o salário.")
+			carreira.propostas.erase(proposta)
+			if int(proposta["salario"]) >= int(jogador.contrato.salario * 1.3):
+				jogador.satisfacao = maxf(0.0, jogador.satisfacao - 8.0)
+			return {"ok": true, "resultado": "recusada", "mensagem": "Proposta recusada. %s continua no time." % jogador.apelido}
+		"igualar":
+			carreira.propostas.erase(proposta)
+			jogador.contrato.salario = maxi(jogador.contrato.salario, int(proposta["salario"]))
+			jogador.lealdade = minf(100.0, jogador.lealdade + 5.0)
+			Eventos.elenco_mudou.emit()
+			return {"ok": true, "resultado": "ficou", "mensagem": "%s fica, agora ganhando R$ %s por mês." % [jogador.apelido,
+				Negociacao._formatar(jogador.contrato.salario)]}
+	return _erro("acao", "acao_invalida", "Ação inválida.")
+
+
+## O que saber antes de propor a compra de um jogador de um rival:
+## {"time", "disposicao": "a_venda" | "negociavel" | "nao_vende", "multa", "valor_estimado", "salario_atual",
+##  "salario_minimo", "janela_aberta"}. O preço exato que o time pede não é revelado.
+func consultar_compra(jogador_id: String) -> Dictionary:
+	if carreira == null:
+		return {}
+	var time: Organizacao = carreira.time_do_jogador(jogador_id)
+	if time == null or time.eh_jogador():
+		return {}
+	var jogador: Jogador = time.jogador_por_id(jogador_id)
+	var preco: Dictionary = Transferencias.preco_pedido(carreira, time, jogador)
+	return {"time": GestaoLiga.nome_do_time(carreira, time.id), "disposicao": preco["disposicao"], "multa": preco["multa"],
+		"valor_estimado": Transferencias.valor_mercado(jogador, carreira.dia), "salario_atual": jogador.contrato.salario if jogador.contrato else 0,
+		"salario_minimo": Transferencias.salario_minimo_para_mudar(jogador), "janela_aberta": Calendario.janela_aberta(carreira.dia)}
+
+
+## Propõe comprar um jogador de um rival: `valor` vai para o time dele (pagar a multa rescisória obriga o time
+## a aceitar) e `proposta` é o contrato oferecido ao jogador (mesmo formato de fazer_proposta()).
+## Só com a janela de transferências aberta. Times ricos não vendem titulares (só pela multa).
+## Retorno: {"ok": true, "aceita": bool, "etapa": "clube" | "jogador", "mensagem", "dica_salario"} ou erro.
+func propor_compra(jogador_id: String, valor: int, proposta: Dictionary) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.time_do_jogador(jogador_id)
+	if time == null or time.eh_jogador():
+		return _erro("jogador", "jogador_inexistente", "Este jogador não está num time rival.")
+	if not Calendario.janela_aberta(carreira.dia):
+		return _erro("janela", "janela_fechada", "Transferências entre times só com a janela aberta.")
+	if carreira.organizacao.elenco.size() >= Organizacao.MAXIMO_ELENCO:
+		return _erro("elenco", "elenco_cheio", "O elenco já tem %d jogadores." % Organizacao.MAXIMO_ELENCO)
+	var jogador: Jogador = time.jogador_por_id(jogador_id)
+	var normalizada: Dictionary = Negociacao.normalizar(proposta, jogador)
+	var erro_proposta: String = Negociacao.validar(normalizada)
+	if not erro_proposta.is_empty():
+		return _erro("proposta", Negociacao.MOTIVO_INVALIDA, erro_proposta)
+	if valor + int(normalizada["luvas"]) > carreira.organizacao.dinheiro:
+		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para a taxa e as luvas.")
+	var estado: Dictionary = carreira.negociacoes.get(jogador.id, {"paciencia": Negociacao.paciencia_inicial(jogador), "bloqueado_ate": 0})
+	if int(estado["bloqueado_ate"]) >= carreira.dia:
+		return _erro("jogador", "negociacao_bloqueada", "%s não quer conversar até o dia %d." % [jogador.apelido, int(estado["bloqueado_ate"]) + 1])
+	var preco: Dictionary = Transferencias.preco_pedido(carreira, time, jogador)
+	var pela_multa: bool = preco["multa"] > 0 and valor >= int(preco["multa"])
+	if not pela_multa and (preco["disposicao"] == "nao_vende" or valor < int(preco["preco"])):
+		var recado: String = "%s não vende %s: só pela multa rescisória (R$ %s)." % [time.nome, jogador.apelido, Negociacao._formatar(preco["multa"])] \
+			if preco["disposicao"] == "nao_vende" else "%s recusou. A oferta ficou abaixo do que pedem por %s." % [time.nome, jogador.apelido]
+		return {"ok": true, "aceita": false, "etapa": "clube", "mensagem": recado, "dica_salario": 0}
+	var avaliacao: Dictionary = Negociacao.avaliar(jogador, normalizada, carreira.organizacao.reputacao, false,
+		Transferencias.salario_minimo_para_mudar(jogador))
+	if not avaliacao["aceita"]:
+		estado["paciencia"] = int(estado["paciencia"]) - (2 if avaliacao["ofensiva"] else 1)
+		var mensagem: String = avaliacao["mensagem"]
+		if int(estado["paciencia"]) <= 0:
+			var dias: int = int(Dados.contratos()["negociacao"]["bloqueio_dias"])
+			estado["bloqueado_ate"] = carreira.dia + dias - 1
+			estado["paciencia"] = Negociacao.paciencia_inicial(jogador)
+			mensagem += " Ele encerrou a negociação por %d dias." % dias
+		carreira.negociacoes[jogador.id] = estado
+		return {"ok": true, "aceita": false, "etapa": "jogador", "mensagem": mensagem, "dica_salario": avaliacao["dica_salario"]}
+	Transferencias.transferir(carreira, jogador, time, carreira.organizacao, valor, normalizada)
+	carreira.registrar_lancamento("Compra de %s (%s)" % [jogador.apelido, time.nome], -valor, "transferencia")
+	if int(normalizada["luvas"]) > 0:
+		carreira.registrar_lancamento("Luvas de %s" % jogador.apelido, -int(normalizada["luvas"]), "luvas")
+	GestaoRivais.escolher_titulares(time)
+	Eventos.dinheiro_mudou.emit(carreira.organizacao.dinheiro)
+	Eventos.jogador_contratado.emit(_resumo_elenco(jogador))
+	Eventos.elenco_mudou.emit()
+	return {"ok": true, "aceita": true, "etapa": "jogador", "mensagem": "%s acertou com o seu time!" % jogador.apelido,
+		"dica_salario": avaliacao["dica_salario"], "jogador": _resumo_elenco(jogador)}
+
+
+func _resumo_time(time: Organizacao) -> Dictionary:
+	var nivel: String = carreira.liga_do_time(time.id)
+	var portes: Dictionary = {"rico": "alto", "estavel": "medio", "modesto": "baixo"}
+	return {"id": time.id, "nome": time.nome, "sigla": time.sigla_ou_iniciais(), "cor": time.cor, "eh_jogador": time.eh_jogador(),
+		"liga": nivel, "reputacao": roundi(time.reputacao), "forca": roundi(time.forca_titulares()),
+		"investimento": portes.get(time.perfil, ""), "ultima_posicao": time.ultima_posicao, "tamanho_elenco": time.elenco.size(),
+		"tecnico_nome": time.tecnico.nome if time.tecnico else "", "bandeira_png": time.bandeira_png}
+
+
+func _resumo_jogador_de_time(time: Organizacao, jogador: Jogador) -> Dictionary:
+	var resumo: Dictionary = jogador.resumo_publico(carreira.dia)
+	resumo["time"] = GestaoLiga.nome_do_time(carreira, time.id)
+	resumo["titular"] = time.eh_titular(jogador.id)
+	resumo["posicao_titular"] = time.titulares.find_key(jogador.id) if resumo["titular"] else ""
+	if not time.eh_jogador():
+		resumo["disposicao"] = Transferencias.preco_pedido(carreira, time, jogador)["disposicao"]
+	return resumo
+
+
+func _texto_noticia(noticia: Dictionary) -> String:
+	var de: String = GestaoLiga.nome_do_time(carreira, str(noticia["de"]))["nome"] if not str(noticia["de"]).is_empty() else ""
+	var para: String = GestaoLiga.nome_do_time(carreira, str(noticia["para"]))["nome"] if not str(noticia["para"]).is_empty() else ""
+	var valor: String = "R$ " + Negociacao._formatar(int(noticia["valor"]))
+	match str(noticia["tipo"]):
+		"contratacao":
+			return "%s acertou com %s (estava sem time)." % [noticia["apelido"], para]
+		"transferencia":
+			return "%s trocou %s por %s, por %s." % [noticia["apelido"], de, para, valor]
+		"dispensado":
+			return "%s dispensou %s." % [de, noticia["apelido"]]
+		"contrato_encerrado":
+			return "%s deixou %s ao fim do contrato." % [noticia["apelido"], de]
+		"aposentadoria":
+			return "%s se aposentou." % noticia["apelido"]
+		"tecnico_trocado":
+			return "%s trocou de técnico: chega %s." % [para, noticia["apelido"]]
+		"base":
+			return "%s subiu %s da base." % [para, noticia["apelido"]]
+	return str(noticia["apelido"])
 
 
 # --- Etapa 2: leitura de elenco, mercado e técnico ---------------------------
@@ -804,6 +1174,7 @@ const EVENTOS_QUE_PARAM: Array[String] = [
 	"contrato_vencendo", "candidatos_chegaram", "jogador_saiu", "tecnico_saiu",
 	"salarios_pagos", "salarios_atrasados", "verba_recebida", "parcela_paga",
 	"parcela_atrasada", "emprestimo_quitado", "falencia",
+	"dia_de_jogo", "proposta_recebida", "jogador_vendido", "etapa_encerrada", "liga_mudou", "jogo_automatico",
 ]
 var _eventos_do_dia: Array[String] = []
 
@@ -858,6 +1229,8 @@ func _negociar(jogador: Jogador, proposta: Dictionary, renovacao: bool) -> Dicti
 		if not renovacao:
 			carreira.mercado.erase(jogador)
 			carreira.organizacao.elenco.append(jogador)
+			carreira.registrar_noticia({"tipo": "contratacao", "jogador_id": jogador.id, "apelido": jogador.apelido,
+				"de": "", "para": Organizacao.ID_JOGADOR, "valor": 0})
 			Eventos.jogador_contratado.emit(_resumo_elenco(jogador))
 		Eventos.elenco_mudou.emit()
 		return {"ok": true, "aceita": true, "mensagem": avaliacao["mensagem"], "dica_salario": avaliacao["dica_salario"],
@@ -910,6 +1283,9 @@ func _remover_do_elenco(jogador: Jogador, motivo: String) -> void:
 	jogador.lealdade = float(Dados.balanceamento()["geracao"]["lealdade_inicial"])
 	_limpar_avisos(jogador.id)
 	carreira.mercado.append(jogador)
+	carreira.propostas = carreira.propostas.filter(func(p: Dictionary) -> bool: return p["jogador_id"] != jogador.id)
+	carreira.registrar_noticia({"tipo": motivo, "jogador_id": jogador.id, "apelido": jogador.apelido,
+		"de": Organizacao.ID_JOGADOR, "para": "", "valor": 0})
 	Eventos.jogador_saiu.emit(resumo, motivo)
 	Eventos.elenco_mudou.emit()
 
@@ -941,6 +1317,13 @@ func _processar_dia() -> void:
 		_dia_de_pagamento()
 		SistemaMercado.renovar(carreira)
 		Eventos.mercado_atualizado.emit()
+	_emitir_avisos(GestaoLiga.processar_dia(carreira))
+
+
+## Emite os avisos que os sistemas da liga devolvem ([{"sinal", "args"}]).
+func _emitir_avisos(avisos: Array[Dictionary]) -> void:
+	for aviso: Dictionary in avisos:
+		Eventos.emit_signal.callv([StringName(aviso["sinal"])] + aviso["args"])
 
 
 func _processar_anuncio() -> void:
@@ -964,8 +1347,8 @@ func _processar_contratos() -> void:
 	for jogador: Jogador in carreira.organizacao.elenco.duplicate():
 		if jogador.contrato == null:
 			continue
-		# TODO (etapa 6): se houver competição em andamento, o contrato vai até o fim dela.
-		if carreira.dia > jogador.contrato.dia_fim:
+		# Com etapa em andamento, o contrato vai até o fim dela (a saída acontece na próxima pausa).
+		if carreira.dia > jogador.contrato.dia_fim and not Calendario.em_competicao(carreira.dia):
 			_remover_do_elenco(jogador, "contrato_encerrado")
 			continue
 		_avisar_contrato(jogador.id, jogador.resumo_publico(carreira.dia), "jogador", jogador.contrato, avisos)

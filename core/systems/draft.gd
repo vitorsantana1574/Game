@@ -18,7 +18,8 @@ const ERRO_CAMPEAO: String = "campeao_inexistente"
 
 var ordem: Array = []
 var passo: int = 0
-## lado -> {"id", "nome", "jogadores": {posicao: Jogador}, "qualidade": float (0 a 1), "controlado": bool}
+## lado -> {"id", "nome", "jogadores": {posicao: Jogador}, "qualidade": float (0 a 1), "controlado": bool,
+##          "olheiro": int (0 a 100, do técnico; define o que o time sabe dos adversários)}
 var times: Dictionary = {}
 var bans: Dictionary = {"azul": [], "vermelho": []}
 var picks: Dictionary = {"azul": [], "vermelho": []}
@@ -46,11 +47,17 @@ static func criar(azul: Dictionary, vermelho: Dictionary, forcas_patch: Dictiona
 	return draft
 
 
+static var _ids: Array[String] = []
+
+
 static func ids_campeoes() -> Array[String]:
+	if not _ids.is_empty():
+		return _ids
 	var lista: Array[String] = []
 	for campeao: Dictionary in Dados.campeoes()["campeoes"]:
 		lista.append(String(campeao["id"]))
 	lista.sort()
+	_ids = lista
 	return lista
 
 
@@ -108,7 +115,23 @@ func aplicar(campeao_id: String) -> String:
 ## Executa as vezes da IA até chegar a vez de um time controlado pelo jogador (ou o fim).
 func avancar_ia() -> void:
 	while not concluido() and not bool(times[vez()["time"]].get("controlado", false)):
-		aplicar(decidir_ia())
+		var escolha: String = decidir_ia()
+		if escolha.is_empty() or not aplicar(escolha).is_empty():
+			escolha = _qualquer_disponivel()
+			if escolha.is_empty() or not aplicar(escolha).is_empty():
+				push_error("Draft sem campeão disponível para %s." % vez()["time"])
+				return
+
+
+## Último recurso: qualquer campeão que ainda dá para usar na vez atual.
+func _qualquer_disponivel() -> String:
+	var atual: Dictionary = vez()
+	for id: String in ids_campeoes():
+		if atual["acao"] == "ban" and usado_por(id).is_empty():
+			return id
+		if atual["acao"] == "pick" and disponivel(id, atual["time"]):
+			return id
+	return ""
 
 
 ## Escolha automática para a vez atual, com a qualidade do time da vez (técnico).
@@ -136,13 +159,13 @@ func decidir_ia(posicao: String = "") -> String:
 		if atual["acao"] == "ban":
 			if not usado_por(id).is_empty():
 				continue
-			nota = valor_para(outro(lado), id, q, abertas_rival)
+			nota = valor_para(outro(lado), id, q, abertas_rival, lado)
 		else:
 			if not disponivel(id, lado):
 				continue
 			if so_da_rota and DominioCampeoes.adequacao(id, posicao) < 0.9:
 				continue
-			nota = valor_para(lado, id, q, abertas_meu) + float(ia["peso_negar_rival"]) * valor_para(outro(lado), id, q, abertas_rival) * 0.5
+			nota = valor_para(lado, id, q, abertas_meu) + float(ia["peso_negar_rival"]) * valor_para(outro(lado), id, q, abertas_rival, lado) * 0.5
 		nota *= 1.0 + _rng.randfn(0.0, ruido)
 		if nota > melhor_nota:
 			melhor_nota = nota
@@ -152,7 +175,9 @@ func decidir_ia(posicao: String = "") -> String:
 
 ## Quanto um campeão vale para um lado agora: melhor encaixe numa posição ainda aberta
 ## (domínio do jogador × adequação do campeão à posição), mais o meta percebido.
-func valor_para(lado: String, campeao_id: String, qualidade: float, abertas: Array[String] = []) -> float:
+## observador: quem está avaliando. Se for o outro lado, o domínio é o que o olheiro dele sabe
+## (ConhecimentoOlheiro): sem bom olheiro, os campeões favoritos do adversário ficam escondidos.
+func valor_para(lado: String, campeao_id: String, qualidade: float, abertas: Array[String] = [], observador: String = "") -> float:
 	if indisponiveis[lado].has(campeao_id):
 		return 0.0  # o lado não pode usar (fearless): não vale nada para ele
 	var ia: Dictionary = Dados.draft()["ia"]
@@ -164,7 +189,12 @@ func valor_para(lado: String, campeao_id: String, qualidade: float, abertas: Arr
 		var jogador: Jogador = jogadores.get(posicao)
 		if jogador == null:
 			continue
-		melhor = maxf(melhor, DominioCampeoes.rendimento(jogador, campeao_id) * DominioCampeoes.adequacao(campeao_id, posicao))
+		var rend: float
+		if observador.is_empty() or observador == lado:
+			rend = DominioCampeoes.rendimento(jogador, campeao_id)
+		else:
+			rend = ConhecimentoOlheiro.rendimento_estimado(int(times[observador].get("olheiro", 0)), jogador, campeao_id)
+		melhor = maxf(melhor, rend * DominioCampeoes.adequacao(campeao_id, posicao))
 	var peso_meta: float = lerpf(float(ia["peso_meta_qualidade_baixa"]), float(ia["peso_meta_qualidade_alta"]), qualidade)
 	return melhor + peso_meta * (float(forcas.get(campeao_id, 1.0)) - 1.0) * 3.0
 

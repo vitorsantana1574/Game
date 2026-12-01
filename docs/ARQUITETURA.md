@@ -72,7 +72,8 @@ A partida é **simulada primeiro e exibida depois**. O visual "reproduz" a linha
 ├── core/                  ── LÓGICA (Claude) ──
 │   ├── autoload/          Singletons globais (estado do jogo, barramento de sinais)
 │   ├── models/            Classes de dados: jogador, campeão, time, técnico, contrato
-│   └── systems/           Sistemas: contratos, economia, draft, narração...; partida/ = simulação da partida
+│   └── systems/           Sistemas: contratos, economia, draft, narração, evolução, olheiros...; partida/ = simulação da partida;
+│                          liga/ = rivais, rodadas, playoffs, gestão dos rivais e mercado entre times
 ├── data/                  ── DADOS (Claude) ──
 │   ├── campeoes/          Catálogo dos campeões (campeoes.json, gerado a partir da proposta do GPT)
 │   ├── itens/             Itens e botas (data/itens/itens.json)

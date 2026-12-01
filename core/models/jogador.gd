@@ -44,6 +44,9 @@ var partidas_por_campeao: Dictionary = {}
 ## Aparência visual (0 a N-1, ver "aparencias" em data/config/balanceamento.json). Só apresentação.
 var aparencia: int = 0
 
+## Frações de ponto acumuladas pela evolução mensal (SistemaEvolucao): atributo -> decimal entre -1 e 1.
+var progresso: Dictionary = {}
+
 ## Contrato atual, ou null para agentes livres.
 var contrato: Contrato = null
 
@@ -142,6 +145,7 @@ func para_dicionario() -> Dictionary:
 		"dominio_campeoes": dominio_campeoes,
 		"partidas_por_campeao": partidas_por_campeao,
 		"aparencia": aparencia,
+		"progresso": progresso,
 		"contrato": contrato.para_dicionario() if contrato else {},
 	}
 
@@ -175,6 +179,8 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 	for id_campeao: String in dados.get("partidas_por_campeao", {}):
 		jogador.partidas_por_campeao[id_campeao] = int(dados["partidas_por_campeao"][id_campeao])
 	jogador.aparencia = int(dados["aparencia"]) if dados.has("aparencia") else aparencia_do_id(jogador.id)
+	for atributo: String in dados.get("progresso", {}):
+		jogador.progresso[atributo] = float(dados["progresso"][atributo])
 	var contrato_dados: Dictionary = dados.get("contrato", {})
 	if not contrato_dados.is_empty():
 		jogador.contrato = Contrato.de_dicionario(contrato_dados)

@@ -17,6 +17,7 @@ const PARTIDA: String = "res://data/config/partida.json"
 const MAPA: String = "res://data/config/mapa.json"
 const CURVAS: String = "res://data/campeoes/curvas_de_forca.json"
 const NARRACAO: String = "res://data/narracao/narracao.json"
+const LIGA: String = "res://data/config/liga.json"
 
 static var _cache: Dictionary = {}
 
@@ -31,6 +32,10 @@ static func carregar(caminho: String) -> Dictionary:
 	assert(conteudo is Dictionary, "JSON inválido em %s" % caminho)
 	_cache[caminho] = conteudo
 	return conteudo
+
+
+static func liga() -> Dictionary:
+	return carregar(LIGA)
 
 
 static func dificuldades() -> Dictionary:

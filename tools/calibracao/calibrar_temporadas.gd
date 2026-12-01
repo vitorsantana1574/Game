@@ -1,0 +1,192 @@
+extends SceneTree
+## Laboratório de temporadas: cria uma carreira, monta o seu time com agentes livres e deixa o mundo andar
+## por várias temporadas (o seu time joga no automático). No fim, mostra se as ligas e o mercado ficaram
+## equilibrados: força dos campeões, concentração de títulos, dinheiro dos times, transferências,
+## evolução dos jogadores e trocas de técnico.
+##
+## Uso (na pasta do projeto):
+##   godot --headless --path . -s res://tools/calibracao/calibrar_temporadas.gd -- [anos] [dificuldade]
+## Exemplo: ... -- 4 normal
+
+var _anos: int = 3
+var _dificuldade: String = "normal"
+var _propostas: Array[String] = []
+
+
+func _initialize() -> void:
+	await process_frame
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.size() >= 1:
+		_anos = int(args[0])
+	if args.size() >= 2:
+		_dificuldade = args[1]
+	var jogo: Node = root.get_node("Jogo")
+	jogo.saves.pasta = "user://calibracao_temporadas"
+	for slot: int in range(SistemaSaves.TOTAL_SLOTS):
+		jogo.saves.excluir(slot)
+	var r: Dictionary = jogo.nova_carreira({"nome": "Laboratório", "dificuldade": _dificuldade})
+	if not r.get("ok", false):
+		printerr("Não criou a carreira: ", r)
+		quit(1)
+		return
+	var c: Carreira = jogo.carreira
+	_montar_time(jogo, c)
+	print("Dificuldade %s · %d anos · semente %d" % [_dificuldade, _anos, c.semente])
+	_mostrar_times(c, "Início")
+	var titulos: Dictionary = {}
+	var etapas: Array[Dictionary] = []
+	var dinheiro_minimo: Dictionary = {}
+	var noticias_antes: int = 0
+	var inicio: int = Time.get_ticks_msec()
+	var forca_inicial: Dictionary = _forca_media_por_liga(c)
+	var evolucao: Array = []
+	root.get_node("Eventos").etapa_encerrada.connect(func(resumo: Dictionary) -> void: etapas.append(resumo))
+	root.get_node("Eventos").proposta_recebida.connect(func(p: Dictionary) -> void:
+		_propostas.append("%s por %s: R$ %d%s" % [p["time"]["sigla"], p["apelido"], p["valor"], " (multa)" if p["pela_multa"] else ""]))
+	var total_dias: int = _anos * 360
+	for dia: int in range(total_dias):
+		jogo.avancar_dia(1)
+		_reforcar_meu_time(jogo, c)
+		for time: Organizacao in c.rivais.values():
+			dinheiro_minimo[time.id] = mini(int(dinheiro_minimo.get(time.id, time.dinheiro)), time.dinheiro)
+		if Calendario.dia_do_ano(c.dia) == 360:
+			evolucao.append(_forca_media_por_liga(c))
+			_mostrar_times(c, "Fim do ano %d" % Calendario.ano(c.dia))
+	print("\nTempo: %.1f s" % ((Time.get_ticks_msec() - inicio) / 1000.0))
+	_relatorio_etapas(c, etapas)
+	print("\n== Força média dos titulares por liga (início, depois cada fim de ano)")
+	print("  regional: %s" % _serie([forca_inicial["regional"]] + evolucao.map(func(e: Dictionary) -> float: return e["regional"])))
+	print("  nacional: %s" % _serie([forca_inicial["nacional"]] + evolucao.map(func(e: Dictionary) -> float: return e["nacional"])))
+	_relatorio_dinheiro(c, dinheiro_minimo)
+	_relatorio_mercado(c)
+	_relatorio_jogadores(c)
+	quit()
+
+
+## Seu time no laboratório: os 5 melhores agentes livres que cabem no caixa (1 por posição) e um técnico médio.
+func _montar_time(jogo: Node, c: Carreira) -> void:
+	for posicao: String in Jogador.POSICOES:
+		var opcoes: Array[Jogador] = c.mercado.filter(func(j: Jogador) -> bool: return j.posicao_principal == posicao)
+		opcoes.sort_custom(func(a: Jogador, b: Jogador) -> bool: return a.nivel_geral() > b.nivel_geral())
+		for jogador: Jogador in opcoes:
+			if jogador.salario_pedido > 3600:
+				continue
+			jogador.ego = 0
+			var resposta: Dictionary = jogo.fazer_proposta(jogador.id, {"salario": jogador.salario_pedido, "duracao_meses": 36})
+			if resposta.get("aceita", false):
+				c.organizacao.titulares[posicao] = jogador.id
+				break
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var falso: Organizacao = Organizacao.new()
+	falso.perfil = "estavel"
+	falso.reputacao = 25.0
+	c.organizacao.tecnico = GeradorRivais.criar_tecnico(c, falso, rng)
+	c.organizacao.tecnico.contrato.dia_fim = 99999
+
+
+## Mantém o seu time jogável: se alguém sair, contrata o melhor agente livre barato da posição.
+func _reforcar_meu_time(jogo: Node, c: Carreira) -> void:
+	for proposta: Dictionary in c.propostas.duplicate():
+		jogo.responder_proposta(proposta["id"], "igualar" if proposta["pela_multa"] else "recusar")
+	for posicao: String in Jogador.POSICOES:
+		if c.organizacao.jogador_por_id(str(c.organizacao.titulares.get(posicao, ""))) != null:
+			continue
+		var opcoes: Array[Jogador] = c.mercado.filter(func(j: Jogador) -> bool: return j.posicao_principal == posicao and j.salario_pedido <= 4000)
+		opcoes.sort_custom(func(a: Jogador, b: Jogador) -> bool: return a.nivel_geral() > b.nivel_geral())
+		for jogador: Jogador in opcoes:
+			jogador.ego = 0
+			if jogo.fazer_proposta(jogador.id, {"salario": jogador.salario_pedido, "duracao_meses": 24}).get("aceita", false):
+				c.organizacao.titulares[posicao] = jogador.id
+				break
+	if c.organizacao.dinheiro < 20000:
+		c.organizacao.dinheiro += 20000   # o laboratório não testa a falência do jogador
+
+
+func _forca_media_por_liga(c: Carreira) -> Dictionary:
+	var saida: Dictionary = {}
+	for nivel: String in ["regional", "nacional"]:
+		var soma: float = 0.0
+		for id: String in (c.ligas[nivel] as Liga).times:
+			soma += c.organizacao_por_id(id).forca_titulares()
+		saida[nivel] = soma / 8.0
+	return saida
+
+
+func _mostrar_times(c: Carreira, titulo: String) -> void:
+	print("\n== %s" % titulo)
+	for nivel: String in ["nacional", "regional"]:
+		var linhas: Array[String] = []
+		var ids: Array[String] = (c.ligas[nivel] as Liga).times.duplicate()
+		ids.sort_custom(func(a: String, b: String) -> bool: return c.organizacao_por_id(a).forca_titulares() > c.organizacao_por_id(b).forca_titulares())
+		for id: String in ids:
+			var t: Organizacao = c.organizacao_por_id(id)
+			linhas.append("%s %.0f (%s, R$%dk, rep %.0f, %d jog.)" % [t.sigla_ou_iniciais(), t.forca_titulares(),
+				t.perfil if not t.perfil.is_empty() else "você", t.dinheiro / 1000, t.reputacao, t.elenco.size()])
+		print("  %s: %s" % [nivel, " · ".join(linhas)])
+
+
+func _relatorio_etapas(c: Carreira, etapas: Array[Dictionary]) -> void:
+	print("\n== Etapas")
+	var por_perfil: Dictionary = {"rico": 0, "estavel": 0, "modesto": 0, "você": 0}
+	var correlacoes: Array[float] = []
+	for resumo: Dictionary in etapas:
+		var partes: Array[String] = []
+		for nivel: String in ["nacional", "regional"]:
+			var campeao: Organizacao = c.organizacao_por_id(resumo["ligas"][nivel]["campeao"])
+			var perfil: String = campeao.perfil if not campeao.perfil.is_empty() else "você"
+			por_perfil[perfil] += 1
+			partes.append("%s: %s (%s)" % [nivel, campeao.sigla_ou_iniciais(), perfil])
+		print("  ano %d etapa %d · %s · sobem %s · caem %s" % [resumo["ano"], resumo["etapa"], " · ".join(partes),
+			str(resumo["sobem"]), str(resumo["caem"])])
+	print("  títulos por perfil: %s" % str(por_perfil))
+	for registro: Dictionary in c.campeoes:
+		pass
+
+
+func _relatorio_dinheiro(c: Carreira, minimo: Dictionary) -> void:
+	print("\n== Dinheiro dos rivais (agora / mínimo no período / folha / teto)")
+	var negativos: int = 0
+	for time: Organizacao in c.rivais.values():
+		var nivel: String = c.liga_do_time(time.id)
+		print("  %s %-8s R$ %6dk / %6dk · folha %5d · teto %5d" % [time.sigla, time.perfil, time.dinheiro / 1000,
+			int(minimo.get(time.id, 0)) / 1000, time.folha_mensal(), GestaoRivais.teto_folha(time, nivel)])
+		if int(minimo.get(time.id, 0)) < 0:
+			negativos += 1
+	print("  times que ficaram no vermelho em algum momento: %d" % negativos)
+
+
+func _relatorio_mercado(c: Carreira) -> void:
+	print("\n== Mercado")
+	var contagem: Dictionary = {}
+	var por_ano: Dictionary = {}
+	for noticia: Dictionary in c.transferencias:
+		contagem[noticia["tipo"]] = int(contagem.get(noticia["tipo"], 0)) + 1
+		var chave: String = "%d" % Calendario.ano(int(noticia["dia"]))
+		por_ano[chave] = int(por_ano.get(chave, 0)) + (1 if noticia["tipo"] in ["contratacao", "transferencia"] else 0)
+	print("  notícias por tipo: %s" % str(contagem))
+	print("  contratações + transferências por ano: %s" % str(por_ano))
+	var maiores: Array[Dictionary] = c.transferencias.filter(func(n: Dictionary) -> bool: return n["tipo"] == "transferencia")
+	maiores.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["valor"] > b["valor"])
+	for n: Dictionary in maiores.slice(0, 6):
+		print("  R$ %d: %s de %s para %s (ano %d)" % [n["valor"], n["apelido"], n["de"], n["para"], Calendario.ano(int(n["dia"]))])
+	print("  agentes livres agora: %d" % c.mercado.size())
+	print("  propostas recebidas pelo seu time: %d %s" % [_propostas.size(), str(_propostas.slice(0, 5))])
+
+
+func _relatorio_jogadores(c: Carreira) -> void:
+	print("\n== Jogadores nos times")
+	var idades: Array[int] = []
+	var niveis: Array[float] = []
+	for time: Organizacao in c.rivais.values():
+		for j: Jogador in time.elenco:
+			idades.append(j.idade)
+			niveis.append(j.nivel_geral())
+	idades.sort()
+	niveis.sort()
+	print("  idade: mediana %d (min %d, max %d) · nível: mediana %.0f (min %.0f, max %.0f) · %d jogadores" % [
+		idades[idades.size() / 2], idades[0], idades[-1], niveis[niveis.size() / 2], niveis[0], niveis[-1], idades.size()])
+
+
+func _serie(valores: Array) -> String:
+	return " → ".join(valores.map(func(v: float) -> String: return "%.1f" % v))
