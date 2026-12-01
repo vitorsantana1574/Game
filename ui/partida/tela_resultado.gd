@@ -4,12 +4,13 @@ signal rever_partida_pedido
 signal voltar_sede_pedido
 
 const Tema = preload("res://ui/temas/tema_draft.gd")
-const Efeito = preload("res://ui/partida/efeito_vitoria.gd")
+const Efeito = preload("res://ui/partida/efeito_resultado.gd")
 const Texturas = preload("res://ui/componentes/texturas_webp.gd")
 const Placar = preload("res://ui/partida/placar_transmissao.gd")
 const Superior = preload("res://ui/partida/placar_superior.gd")
 const Mapa = preload("res://ui/partida/mapa_caldeira.gd")
 const COR_FUNDO: Color = Color("#06101b")
+const COR_DERROTA: Color = Color("#f19a97")
 
 var _paisagem: TextureRect
 var _efeito: Efeito
@@ -25,18 +26,25 @@ var _cobertura: ColorRect
 var _placar: Placar
 var _tempo_final: String
 var _tempo: float
+var _duracao: float
+var _venceu: bool
+var _time_do_jogador: int
 var _animar: bool
 var _acoes_liberadas: bool = true
 
 
 func preparar(partida: Dictionary, animar: bool) -> void:
 	_animar = animar
+	_time_do_jogador = 0 if partida.get("lado_jogador", "azul") == "azul" else 1
+	_venceu = bool(partida.get("venceu", int(partida["vencedor"]) == _time_do_jogador))
+	_duracao = Efeito.DURACAO_VITORIA if _venceu else Efeito.DURACAO_DERROTA
 	_tempo_final = "%02d:%02d" % [floori(float(partida["duracao"]) / 60.0), int(partida["duracao"]) % 60]
 	var fundo: ColorRect = ColorRect.new()
 	fundo.color = COR_FUNDO
 	add_child(fundo)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_paisagem = _imagem(Texturas.carregar(Efeito.PASTA + "paisagem.webp"))
+	var pasta: String = Efeito.PASTA_VITORIA if _venceu else Efeito.PASTA_DERROTA
+	_paisagem = _imagem(Texturas.carregar(pasta + "paisagem.webp"))
 	_paisagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(_paisagem)
 	_paisagem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -55,7 +63,7 @@ func preparar(partida: Dictionary, animar: bool) -> void:
 	add_child(_efeito)
 	_efeito.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_montar_conteudo(partida)
-	_efeito.preparar(_area_brasao)
+	_efeito.preparar(_area_brasao, _venceu)
 	_montar_placar(partida)
 	resized.connect(_dimensionar)
 	_dimensionar()
@@ -112,7 +120,9 @@ func _montar_conteudo(partida: Dictionary) -> void:
 	_titulo_e_vencedor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_titulo_e_vencedor.add_theme_constant_override("separation", 2)
 	_coluna.add_child(_titulo_e_vencedor)
-	_titulo = _texto_central("VITÓRIA", 96, Color("#e5f7ff"))
+	var titulo: String = "VITÓRIA" if _venceu else "DERROTA"
+	var cor: Color = Color("#e5f7ff") if _venceu else COR_DERROTA
+	_titulo = _texto_central(titulo, 96, cor)
 	_titulo.add_theme_color_override("font_shadow_color", Color("#061421"))
 	_titulo.add_theme_constant_override("shadow_offset_y", 3)
 	_titulo_e_vencedor.add_child(_titulo)
@@ -134,23 +144,26 @@ func _montar_conteudo(partida: Dictionary) -> void:
 
 func _montar_resumo(partida: Dictionary, vencedor: int) -> PanelContainer:
 	var painel: PanelContainer = PanelContainer.new()
-	painel.add_theme_stylebox_override("panel", Tema.caixa(Color("#102232ef"), Color("#648b9d"), 11))
+	var fundo: Color = Color("#102232ef") if _venceu else Color("#16222ded")
+	var borda: Color = Color("#648b9d") if _venceu else Color("#67757e")
+	painel.add_theme_stylebox_override("panel", Tema.caixa(fundo, borda, 11))
 	var corpo: VBoxContainer = VBoxContainer.new()
 	corpo.add_theme_constant_override("separation", 6)
 	painel.add_child(corpo)
 	var placar: Dictionary = partida["placar"]
-	var rival: int = 1 - vencedor
+	var esquerda: int = vencedor if _venceu else _time_do_jogador
+	var direita: int = 1 - esquerda
 	var times: Array = partida["times"]
 	var fila: HBoxContainer = HBoxContainer.new()
 	corpo.add_child(fila)
-	fila.add_child(_nome_time(times[vencedor]["nome"], vencedor, HORIZONTAL_ALIGNMENT_LEFT))
+	fila.add_child(_identificar_time(times[esquerda]["nome"], esquerda, HORIZONTAL_ALIGNMENT_LEFT))
 	var abates: HBoxContainer = HBoxContainer.new()
 	fila.add_child(abates)
-	abates.add_child(_texto_central(str(placar["abates"][vencedor]), 38, Mapa.CORES[vencedor]))
+	abates.add_child(_texto_central(str(placar["abates"][esquerda]), 38, Mapa.CORES[esquerda]))
 	abates.add_child(_texto_central("–", 22, Tema.SUAVE))
-	abates.add_child(_texto_central(str(placar["abates"][rival]), 38, Mapa.CORES[rival]))
-	abates.accessibility_name = "%d abates a %d" % [placar["abates"][vencedor], placar["abates"][rival]]
-	fila.add_child(_nome_time(times[rival]["nome"], rival, HORIZONTAL_ALIGNMENT_RIGHT))
+	abates.add_child(_texto_central(str(placar["abates"][direita]), 38, Mapa.CORES[direita]))
+	abates.accessibility_name = "%d abates a %d" % [placar["abates"][esquerda], placar["abates"][direita]]
+	fila.add_child(_identificar_time(times[direita]["nome"], direita, HORIZONTAL_ALIGNMENT_RIGHT))
 	corpo.add_child(HSeparator.new())
 	_metricas = GridContainer.new()
 	_metricas.columns = 4
@@ -160,7 +173,7 @@ func _montar_resumo(partida: Dictionary, vencedor: int) -> PanelContainer:
 	for dado: Array in [["torres", "torre", "Torres derrubadas"], ["hydra", "hydra", "Hydras"],
 		["cerbero", "cerbero", "Cérberos"], ["ouro", "ouro", "Ouro"]]:
 		var valores: Array = placar.get(dado[0], [0, 0])
-		var descricao: String = "%s – %s" % [Superior.formatar_ouro(valores[vencedor]), Superior.formatar_ouro(valores[rival])]
+		var descricao: String = "%s – %s" % [Superior.formatar_ouro(valores[esquerda]), Superior.formatar_ouro(valores[direita])]
 		_metricas.add_child(_metrica(dado[1], dado[2], descricao))
 	return painel
 
@@ -185,25 +198,36 @@ func _montar_placar(partida: Dictionary) -> void:
 
 
 func _rever_animacao() -> void:
-	_tempo = 0.0 if _animar else Efeito.DURACAO
+	_tempo = 0.0 if _animar else _duracao
 	_animacao(_tempo)
 	set_process(_animar)
 
 
 func _process(delta: float) -> void:
-	_tempo = minf(_tempo + delta, Efeito.DURACAO)
+	_tempo = minf(_tempo + delta, _duracao)
 	_animacao(_tempo)
-	if _tempo >= Efeito.DURACAO:
+	if _tempo >= _duracao:
 		set_process(false)
 
 
 func _animacao(tempo: float) -> void:
 	_efeito.exibir(tempo)
-	_paisagem.scale = Vector2.ONE * (1.045 - 0.02 * Efeito.fase(tempo, 0.0, Efeito.DURACAO))
-	_titulo_e_vencedor.modulate.a = Efeito.fase(tempo, 0.67, 1.4)
-	_resumo.modulate.a = Efeito.fase(tempo, 1.11, 1.7)
-	_acoes.modulate.a = Efeito.fase(tempo, 1.39, 1.92)
-	var liberar: bool = tempo >= 1.54
+	var avanco: float = Efeito.fase(tempo, 0.0, _duracao)
+	var liberar: bool
+	if _venceu:
+		_paisagem.scale = Vector2.ONE * (1.045 - 0.02 * avanco)
+		_titulo_e_vencedor.modulate.a = Efeito.fase(tempo, 0.67, 1.4)
+		_resumo.modulate.a = Efeito.fase(tempo, 1.11, 1.7)
+		_acoes.modulate.a = Efeito.fase(tempo, 1.39, 1.92)
+		liberar = tempo >= 1.54
+	else:
+		_paisagem.scale = Vector2.ONE * (1.016 + 0.026 * avanco)
+		var brilho: float = 1.0 - 0.12 * Efeito.fase(tempo, 0.7, 1.7)
+		_paisagem.self_modulate = Color(brilho, brilho, brilho)
+		_titulo_e_vencedor.modulate.a = Efeito.fase(tempo, 1.15, 1.79)
+		_resumo.modulate.a = Efeito.fase(tempo, 1.6, 2.18)
+		_acoes.modulate.a = Efeito.fase(tempo, 1.94, 2.45)
+		liberar = tempo >= 2.18
 	if liberar != _acoes_liberadas:
 		_acoes_liberadas = liberar
 		for botao: Button in _acoes.get_children():
@@ -249,6 +273,21 @@ static func _nome_time(nome: String, time: int, alinhamento: HorizontalAlignment
 	rotulo.tooltip_text = nome
 	rotulo.mouse_filter = Control.MOUSE_FILTER_PASS
 	return rotulo
+
+
+func _identificar_time(nome: String, time: int, alinhamento: HorizontalAlignment) -> Control:
+	var rotulo: Label = _nome_time(nome, time, alinhamento)
+	if _venceu:
+		return rotulo
+	var bloco: VBoxContainer = VBoxContainer.new()
+	bloco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bloco.add_theme_constant_override("separation", 1)
+	bloco.add_child(rotulo)
+	var papel: String = "Sua equipe" if time == _time_do_jogador else "Equipe vencedora"
+	var descricao: Label = Tema.texto(papel, 11, Tema.SUAVE)
+	descricao.horizontal_alignment = alinhamento
+	bloco.add_child(descricao)
+	return bloco
 
 
 static func _metrica(icone: String, titulo: String, valor: String) -> PanelContainer:

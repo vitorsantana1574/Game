@@ -8,7 +8,7 @@ const PlacarTransmissao = preload("res://ui/partida/placar_transmissao.gd")
 const GraficoOuro = preload("res://ui/partida/grafico_ouro.gd")
 const PlacarSuperior = preload("res://ui/partida/placar_superior.gd")
 const LancesTransmissao = preload("res://ui/partida/lances_transmissao.gd")
-const TelaVitoria = preload("res://ui/partida/tela_vitoria.gd")
+const TelaResultado = preload("res://ui/partida/tela_resultado.gd")
 const SEDE: String = "res://ui/telas/sede_carreira.tscn"
 const GRAUS: Array[float] = [1.0, 1.0, 2.0, 4.0]
 
@@ -30,8 +30,7 @@ var _placar_individual: PlacarTransmissao
 var _grafico_ouro: GraficoOuro
 var _vantagem: Label
 var _quadro_painel: int = -1
-var _resultado: ScrollContainer
-var _vitoria: TelaVitoria
+var _resultado: TelaResultado
 var _cortina: ColorRect
 var _transicao: Tween
 var _hora: String
@@ -110,24 +109,17 @@ func _montar() -> void:
 	_placar_individual.fechar_pedido.connect(_alternar_placar)
 	_placar_individual.hide()
 	_montar_controles()
-	_resultado = ScrollContainer.new()
-	_resultado.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_resultado.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pagina.add_child(_resultado)
-
-	var time_do_jogador: int = 0 if _partida.get("lado_jogador", "azul") == "azul" else 1
-	if _partida.get("venceu", int(_partida["vencedor"]) == time_do_jogador):
-		_vitoria = TelaVitoria.new()
-		add_child(_vitoria)
-		_vitoria.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_vitoria.preparar(_partida, _mapa.animar)
-		_vitoria.rever_partida_pedido.connect(_recomecar)
-		_vitoria.voltar_sede_pedido.connect(_voltar)
-		_cortina = ColorRect.new()
-		_cortina.color = Color("#06101b00")
-		add_child(_cortina)
-		_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_cortina.hide()
+	_resultado = TelaResultado.new()
+	add_child(_resultado)
+	_resultado.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_resultado.preparar(_partida, _mapa.animar)
+	_resultado.rever_partida_pedido.connect(_recomecar)
+	_resultado.voltar_sede_pedido.connect(_voltar)
+	_cortina = ColorRect.new()
+	_cortina.color = Color("#06101b00")
+	add_child(_cortina)
+	_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cortina.hide()
 
 
 func _montar_bancada() -> void:
@@ -271,11 +263,11 @@ func _exibir_placar(abrir: bool) -> void:
 
 
 func _recomecar() -> void:
-	if _vitoria != null:
-		if _transicao != null:
-			_transicao.kill()
-		_cortina.hide()
-		_vitoria.sair()
+	if _transicao != null:
+		_transicao.kill()
+		_transicao = null
+	_cortina.hide()
+	_resultado.sair()
 	_margens.show()
 	_preparar_reproducao()
 	_pausado = false
@@ -288,8 +280,6 @@ func _recomecar() -> void:
 	_grafico_ouro.atualizar(0.0)
 	_ficha_inspecionada.hide()
 	_atualizar_placar()
-	_resultado.hide()
-	_normal.show()
 	_fim = false
 	_fim_em = 1.55
 	_mapa.atualizar(_reproducao.fichas_no_mapa(), 0.0, 0.0)
@@ -425,61 +415,24 @@ func _mostrar_resultado() -> void:
 	if _fim:
 		return
 	_fim = true
-	if _vitoria == null:
-		_mostrar_resultado_simples()
-		return
 	var foco: Control = get_viewport().gui_get_focus_owner()
 	if foco != null:
 		foco.release_focus()
 	if not _mapa.animar:
-		_abrir_vitoria()
+		_abrir_resultado()
 		return
 	_cortina.color.a = 0.0
 	_cortina.show()
 	_transicao = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_transicao.tween_property(_cortina, "color:a", 1.0, 0.36)
-	_transicao.tween_callback(_abrir_vitoria)
+	_transicao.tween_callback(_abrir_resultado)
 	_transicao.tween_property(_cortina, "color:a", 0.0, 0.36)
 	_transicao.tween_callback(_cortina.hide)
 
 
-func _abrir_vitoria() -> void:
+func _abrir_resultado() -> void:
 	_margens.hide()
-	_vitoria.entrar()
-
-
-func _mostrar_resultado_simples() -> void:
-	_normal.hide()
-	_resultado.show()
-	if _resultado.get_child_count() > 0:
-		return
-	var corpo: VBoxContainer = VBoxContainer.new()
-	corpo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	corpo.add_theme_constant_override("separation", 10)
-	_resultado.add_child(corpo)
-	var vencedor: int = _partida["vencedor"]
-	var placar: Dictionary = _partida["placar"]
-	corpo.add_child(Tema.texto("Vitória de %s" % _partida["times"][vencedor]["nome"], 32, Mapa.CORES[vencedor]))
-	corpo.add_child(Tema.texto("%s  ·  %d a %d em abates" % [_formatar_tempo(int(_partida["duracao"])),
-		placar["abates"][0], placar["abates"][1]], 18, Tema.SUAVE))
-	var botoes: HFlowContainer = HFlowContainer.new()
-	corpo.add_child(botoes)
-	botoes.add_child(Tema.botao("Rever partida", _recomecar))
-	botoes.add_child(Tema.botao("Voltar à sede", _voltar, true))
-	for i: int in range(2):
-		var painel: PanelContainer = PanelContainer.new()
-		painel.add_theme_stylebox_override("panel", Tema.caixa(Tema.PAINEL, Tema.BORDA, 12))
-		corpo.add_child(painel)
-		var time: VBoxContainer = VBoxContainer.new()
-		painel.add_child(time)
-		time.add_child(Tema.texto(str(_partida["times"][i]["nome"]), 21, Mapa.CORES[i]))
-		for ficha: Dictionary in _partida["jogadores"]:
-			if ficha["time"] == i:
-				var jogador: Label = Tema.texto("%s · %s     %d/%d/%d    %d CS    %s ouro" % [
-					ficha["apelido"], ficha["campeao_nome"], ficha["abates"], ficha["mortes"],
-					ficha["assistencias"], ficha["cs"], PlacarSuperior.formatar_ouro(ficha["ouro"])], 17)
-				jogador.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				time.add_child(jogador)
+	_resultado.entrar()
 
 
 func _voltar() -> void:
