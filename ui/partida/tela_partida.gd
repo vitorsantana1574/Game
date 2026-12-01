@@ -8,6 +8,7 @@ const PlacarTransmissao = preload("res://ui/partida/placar_transmissao.gd")
 const GraficoOuro = preload("res://ui/partida/grafico_ouro.gd")
 const PlacarSuperior = preload("res://ui/partida/placar_superior.gd")
 const LancesTransmissao = preload("res://ui/partida/lances_transmissao.gd")
+const TelaVitoria = preload("res://ui/partida/tela_vitoria.gd")
 const SEDE: String = "res://ui/telas/sede_carreira.tscn"
 const GRAUS: Array[float] = [1.0, 1.0, 2.0, 4.0]
 
@@ -30,6 +31,9 @@ var _grafico_ouro: GraficoOuro
 var _vantagem: Label
 var _quadro_painel: int = -1
 var _resultado: ScrollContainer
+var _vitoria: TelaVitoria
+var _cortina: ColorRect
+var _transicao: Tween
 var _hora: String
 var _ficha_inspecionada: Label
 var _ritmo: OptionButton
@@ -110,6 +114,20 @@ func _montar() -> void:
 	_resultado.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_resultado.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pagina.add_child(_resultado)
+
+	var time_do_jogador: int = 0 if _partida.get("lado_jogador", "azul") == "azul" else 1
+	if _partida.get("venceu", int(_partida["vencedor"]) == time_do_jogador):
+		_vitoria = TelaVitoria.new()
+		add_child(_vitoria)
+		_vitoria.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_vitoria.preparar(_partida, _mapa.animar)
+		_vitoria.rever_partida_pedido.connect(_recomecar)
+		_vitoria.voltar_sede_pedido.connect(_voltar)
+		_cortina = ColorRect.new()
+		_cortina.color = Color("#06101b00")
+		add_child(_cortina)
+		_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_cortina.hide()
 
 
 func _montar_bancada() -> void:
@@ -253,6 +271,12 @@ func _exibir_placar(abrir: bool) -> void:
 
 
 func _recomecar() -> void:
+	if _vitoria != null:
+		if _transicao != null:
+			_transicao.kill()
+		_cortina.hide()
+		_vitoria.sair()
+	_margens.show()
 	_preparar_reproducao()
 	_pausado = false
 	_pausa.text = "Pausar"
@@ -398,7 +422,33 @@ func _alternar_pausa() -> void:
 
 
 func _mostrar_resultado() -> void:
+	if _fim:
+		return
 	_fim = true
+	if _vitoria == null:
+		_mostrar_resultado_simples()
+		return
+	var foco: Control = get_viewport().gui_get_focus_owner()
+	if foco != null:
+		foco.release_focus()
+	if not _mapa.animar:
+		_abrir_vitoria()
+		return
+	_cortina.color.a = 0.0
+	_cortina.show()
+	_transicao = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_transicao.tween_property(_cortina, "color:a", 1.0, 0.36)
+	_transicao.tween_callback(_abrir_vitoria)
+	_transicao.tween_property(_cortina, "color:a", 0.0, 0.36)
+	_transicao.tween_callback(_cortina.hide)
+
+
+func _abrir_vitoria() -> void:
+	_margens.hide()
+	_vitoria.entrar()
+
+
+func _mostrar_resultado_simples() -> void:
 	_normal.hide()
 	_resultado.show()
 	if _resultado.get_child_count() > 0:

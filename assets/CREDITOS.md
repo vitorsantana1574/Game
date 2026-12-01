@@ -19,4 +19,6 @@
 | `sprites/transmissao/objetivos/*.webp` | Ícones de Hydra, Cérbero, torre caída e ouro, gerados com IA pelo ChatGPT e aprovados para o placar de Crystal Legends. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
 | `sprites/transmissao/itens/*.svg` | Pictogramas originais desenhados para o placar e a lista de lances. | Uso autorizado no MOBA Manager. |
 
-Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial e dos retratos das fichas e da transmissão, além dos ícones do placar, na página do jogo no itch.io.
+| `sprites/vitoria/*.webp` | Paisagem, brasão e quatro estilhaços da vitória, criados para Crystal Legends com geração de imagem do ChatGPT e aprovados pelo responsável. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
+
+Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial, dos retratos das fichas e da transmissão, dos ícones do placar e da arte da vitória na página do jogo no itch.io.

@@ -88,7 +88,8 @@ func receber(lances: Array[Dictionary], melhores: bool) -> void:
 			continue
 		var ao_vivo: bool = not melhores or lance.get("destaque", false)
 		var t: int = int(lance["t"])
-		if ao_vivo and t != _segundo:
+		# A conclusão entra em seguida ao último lance, mesmo quando os dois têm o mesmo horário.
+		if ao_vivo and (t != _segundo or lance["tipo"] == "vitoria"):
 			_arquivar_fila()
 			_segundo = t
 		var reacao: int = _expressao(lance)

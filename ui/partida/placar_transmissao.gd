@@ -25,7 +25,7 @@ var _detalhes_item: PanelContainer
 var _item_selecionado: Button
 
 
-func preparar(partida: Dictionary) -> void:
+func preparar(partida: Dictionary, titulo_painel: String = "Placar individual") -> void:
 	_atlas = Texturas.carregar("res://assets/sprites/campeoes/fichas_caldeira.webp")
 	add_theme_stylebox_override("panel", Tema.caixa(Color("#12212a"), Color("#657e88"), 9))
 	_corpo = VBoxContainer.new()
@@ -33,7 +33,7 @@ func preparar(partida: Dictionary) -> void:
 	add_child(_corpo)
 	var topo: HBoxContainer = HBoxContainer.new()
 	_corpo.add_child(topo)
-	topo.add_child(Tema.texto("Placar individual", 21))
+	topo.add_child(Tema.texto(titulo_painel, 21))
 	_relogio = Tema.texto("00:00", 16, Tema.DOURADO)
 	_relogio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(_relogio)
@@ -231,17 +231,21 @@ func _limpar_item() -> void:
 
 
 func _retrato(id: String, nome: String, cor: Color) -> Control:
+	var moldura: PanelContainer = PanelContainer.new()
+	moldura.add_theme_stylebox_override("panel", Tema.caixa(Color("#1b303b"), cor.darkened(0.45), 1))
+	moldura.tooltip_text = nome
 	var i: int = Fichas.RETRATOS.get(id, -1)
 	if i >= 0 and _atlas != null:
 		var recorte: AtlasTexture = AtlasTexture.new()
 		recorte.atlas = _atlas
 		recorte.filter_clip = true
 		recorte.region = Rect2(i * 96, 0, 96, 96)
-		var imagem: TextureRect = _imagem(recorte, 38)
-		return imagem
-	var sigla: Label = _valor(nome.left(2).to_upper(), 38, 16, cor)
-	sigla.custom_minimum_size.y = 38
-	return sigla
+		moldura.add_child(_imagem(recorte, 36))
+	else:
+		var sigla: Label = _valor(nome.left(2).to_upper(), 36, 16, cor)
+		sigla.custom_minimum_size.y = 36
+		moldura.add_child(sigla)
+	return moldura
 
 
 static func _coluna_rota() -> VBoxContainer:

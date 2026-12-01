@@ -94,7 +94,7 @@ func _montar_time(nome: String, time: int) -> BoxContainer:
 	var saldo: HBoxContainer = HBoxContainer.new()
 	saldo.alignment = BoxContainer.ALIGNMENT_BEGIN if time == 0 else BoxContainer.ALIGNMENT_END
 	identidade.add_child(saldo)
-	saldo.add_child(_arte("ouro", 20))
+	saldo.add_child(icone("ouro", 20))
 	var valor: Label = Tema.texto("0 ouro", 17, Tema.DOURADO)
 	saldo.add_child(valor)
 	_ouros.append(valor)
@@ -121,7 +121,7 @@ func _montar_objetivo(time: int, i: int) -> PanelContainer:
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_theme_constant_override("separation", 4)
 	cartao.add_child(linha)
-	var imagem: TextureRect = _arte(DESENHOS[i], 36)
+	var imagem: TextureRect = icone(DESENHOS[i], 36)
 	_artes.append(imagem)
 	linha.add_child(imagem)
 	var textos: VBoxContainer = VBoxContainer.new()
@@ -160,7 +160,7 @@ func dimensionar(largura: float) -> void:
 		_artes[i].custom_minimum_size = Vector2.ONE * (23 if compacto else 36)
 
 
-static func _arte(nome: String, lado: int) -> TextureRect:
+static func icone(nome: String, lado: int) -> TextureRect:
 	var imagem: TextureRect = TextureRect.new()
 	imagem.texture = Texturas.carregar(ARTE + nome + ".webp")
 	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
