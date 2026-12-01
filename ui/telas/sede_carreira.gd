@@ -5,6 +5,7 @@ const Ficha = preload("res://ui/componentes/ficha_ancorada.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const BandeiraNaSede = preload("res://ui/componentes/bandeira_na_sede.gd")
 const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
+const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
 const ARTE: String = "res://assets/sprites/sede/aurora.webp"
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
 const DRAFT: String = "res://ui/telas/tela_draft.tscn"
@@ -46,6 +47,7 @@ var _data: Label
 var _data_compacta: Label
 var _janela: Label
 var _dinheiro: Button
+var _proximo_jogo: Button
 var _botao_salvar: Button
 var _botao_menu: Button
 var _botoes: Dictionary = {}
@@ -67,6 +69,7 @@ var _fim: bool = false
 var _avancando: bool
 var _saindo: bool
 var _confirmacao: ConfirmationDialog
+var _nivel_tabela: String
 
 
 func _ready() -> void:
@@ -149,9 +152,12 @@ func _montar_cena() -> void:
 	_rotulo_equipe.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, Tema.BORDA, 6))
 
 	_topo = _barra()
+	var topo: VBoxContainer = VBoxContainer.new()
+	topo.add_theme_constant_override("separation", 4)
+	_topo.add_child(topo)
 	var cabecalho: HBoxContainer = HBoxContainer.new()
 	cabecalho.add_theme_constant_override("separation", 15)
-	_topo.add_child(cabecalho)
+	topo.add_child(cabecalho)
 	var identidade: VBoxContainer = VBoxContainer.new()
 	identidade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cabecalho.add_child(identidade)
@@ -165,6 +171,12 @@ func _montar_cena() -> void:
 	_data.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dinheiro = _botao(cabecalho, "", _abrir.bind("dinheiro"))
 	_dinheiro.add_theme_color_override("font_color", Tema.VERDE)
+	_proximo_jogo = _botao(topo, "", _abrir.bind("calendario"))
+	_proximo_jogo.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_proximo_jogo.custom_minimum_size.y = 31.0
+	_proximo_jogo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_proximo_jogo.add_theme_font_size_override("font_size", 15)
+	_proximo_jogo.hide()
 
 	_rodape = _barra()
 	var rodape: HBoxContainer = HBoxContainer.new()
@@ -209,7 +221,7 @@ func _posicionar() -> void:
 	_atualizar_rotulo_transferencias()
 	for botao: Button in [_dinheiro, _botao_salvar, _botao_menu]:
 		botao.add_theme_font_size_override("font_size", 16 if quadro.x < 540.0 else 20)
-	_topo.size = Vector2(quadro.x, 81.0)
+	_topo.size = Vector2(quadro.x, 109.0 if _proximo_jogo.visible else 81.0)
 	_rodape.size = Vector2(quadro.x, 59.0)
 	_posicionar_area()
 
@@ -258,6 +270,7 @@ func _atualizar_sede() -> void:
 	_data_compacta.tooltip_text = _data_compacta.text
 	_dinheiro.text = "Dinheiro   %s" % _reais(int(_resumo.get("dinheiro", 0)))
 	_atualizar_rotulo_transferencias()
+	_atualizar_compromisso(Jogo.proximo_compromisso())
 	for id: String in POSICOES:
 		var botao: Button = _botoes[id]
 		var titular: Dictionary = Jogo.detalhe_jogador(str(_titulares.get(id, "")))
@@ -276,6 +289,21 @@ func _atualizar_rotulo_transferencias() -> void:
 	_janela.add_theme_color_override("font_color", Tema.VERDE if abertas else AMBAR)
 
 
+func _atualizar_compromisso(compromisso: Dictionary) -> void:
+	_proximo_jogo.visible = not compromisso.is_empty() and not bool(_resumo.get("encerrada", false))
+	if not _proximo_jogo.visible:
+		_topo.size.y = 81.0
+		return
+	var hoje: bool = bool(compromisso.get("hoje", false))
+	var adversario: String = compromisso["adversario"]["nome"]
+	_proximo_jogo.text = "Jogo de hoje  ·  " + adversario if hoje else (
+		"Próximo jogo  ·  %s  ·  %s" % [adversario, _prazo_jogo(compromisso)])
+	_proximo_jogo.accessibility_name = _proximo_jogo.text
+	_proximo_jogo.tooltip_text = _proximo_jogo.text
+	_proximo_jogo.add_theme_color_override("font_color", AMBAR if hoje else Tema.VERDE)
+	_topo.size.y = 109.0
+
+
 func _janela_aberta() -> bool:
 	var data_atual: Dictionary = _resumo.get("data", {})
 	return bool(data_atual.get("janela_transferencias", false))
@@ -283,6 +311,7 @@ func _janela_aberta() -> bool:
 
 func _ligar_sinais() -> void:
 	Eventos.dia_avancou.connect(_dia_avancado)
+	Eventos.jogo_automatico.connect(_avisar_jogo_automatico)
 	Eventos.dinheiro_mudou.connect(func(_valor: int) -> void: _atualizar_sede())
 	Eventos.elenco_mudou.connect(_atualizar_sede)
 	Eventos.bandeira_mudou.connect(func(png: String) -> void:
@@ -357,6 +386,7 @@ func _abrir(id: String) -> void:
 	_id_pessoa = ""
 	_posicao_edicao = ""
 	_volta_perfil = ""
+	_ficha.abrir_mais_alto = id == "calendario"
 	_montar_ficha()
 	_ficha.abrir(_dinheiro if id == "dinheiro" else _botoes[id], _animar)
 	_ficha.ajustar_altura.call_deferred()
@@ -401,15 +431,194 @@ func _montar_ficha() -> void:
 
 func _calendario() -> void:
 	var dia: Dictionary = _resumo.get("data", {})
-	var corpo: VBoxContainer = _ficha.atualizar("Quadro da temporada", str(dia.get("texto", "")), false)
-	_texto(corpo, str(dia.get("fase_nome", "")), 19, Tema.SUAVE)
+	if _detalhe == "classificacao":
+		_mostrar_classificacao()
+		return
+	var compromisso: Dictionary = Jogo.proximo_compromisso()
+	if _detalhe == "lado" and _escolhe_lado(compromisso):
+		_mostrar_lados(compromisso)
+		return
+	_detalhe = ""
+	var hoje: bool = bool(compromisso.get("hoje", false))
+	var titulo: String = "Jogo de hoje" if hoje else str(dia.get("texto", ""))
+	var corpo: VBoxContainer = _ficha.atualizar("Quadro da temporada", titulo, false)
+	if not hoje:
+		_texto(corpo, str(dia.get("fase_nome", "")), 19, Tema.SUAVE)
+	_mostrar_compromisso(corpo, compromisso)
+	_botao(corpo, "Classificação da liga", _abrir_classificacao)
+	var liga: Dictionary = Jogo.estado_liga()
+	var ultimo: Dictionary = Classificacao.ultimo_resultado(liga)
+	if not ultimo.is_empty():
+		var texto: Label = _texto(corpo, Classificacao.resumo_jogo(ultimo), 16, Tema.VERDE)
+		texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.add_child(HSeparator.new())
 	_linha(corpo, "Dia de pagamento", _pagamento(Jogo.resumo_financeiro()))
 	_linha(corpo, "Transferências", "Abertas" if _janela_aberta() else "Fechadas")
 	_botao(corpo, "Avançar dia", _avancar, true)
 	_botao(corpo, "Avançar até o próximo evento", _avancar.bind(true))
 
 
+func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void:
+	if compromisso.is_empty():
+		_texto(corpo, "Sem jogo oficial marcado.", 16, Tema.SUAVE)
+		return
+	var hoje: bool = bool(compromisso.get("hoje", false))
+	var rival: Dictionary = compromisso["adversario"]
+	if not hoje:
+		corpo.add_child(HSeparator.new())
+		_texto(corpo, "Próximo jogo", 17, Tema.VERDE)
+	_texto(corpo, rival["nome"], 24).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var tipo: String = str(compromisso["tipo"])
+	var fase: String = "Rodada %d" % int(compromisso.get("rodada", 0)) if tipo == "liga" else tipo.capitalize()
+	var competicao: String = "Liga %s · %s" % [str(compromisso["liga"]).capitalize(), fase]
+	if hoje:
+		competicao += " · " + str(compromisso["formato"])
+	_texto(corpo, competicao, 16, Tema.SUAVE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var data: Dictionary = Calendario.data(int(compromisso["dia"]))
+	var data_legivel: String = data["texto"] if hoje else "%s · %s" % [data["texto"], _prazo_jogo(compromisso)]
+	_texto(corpo, data_legivel, 16, Tema.SUAVE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not hoje:
+		return
+	if compromisso.has("serie"):
+		var serie: Dictionary = compromisso["serie"]
+		_texto(corpo, "Jogo %d da série · %d a %d" % [compromisso["jogo_da_serie"],
+			serie["vitorias"]["a"], serie["vitorias"]["b"]], 16)
+	if not _escolhe_lado(compromisso):
+		_texto(corpo, "O rival tem a primeira escolha.", 15, Tema.SUAVE)
+	var rotulo: String = "Retomar draft" if _pode_retomar_draft(true) else "Ir ao draft"
+	var acoes: HBoxContainer = HBoxContainer.new()
+	acoes.add_theme_constant_override("separation", 8)
+	corpo.add_child(acoes)
+	var manual: Button = _botao(acoes, rotulo, _preparar_draft_oficial, true)
+	var automatico: Button = _botao(acoes, "Jogar no automático", _pedir_automatico.bind(compromisso))
+	for botao: Button in [manual, automatico]:
+		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		botao.add_theme_font_size_override("font_size", 16)
+
+
+func _abrir_classificacao() -> void:
+	_nivel_tabela = str(Jogo.estado_liga().get("nivel", "regional"))
+	_navegar("classificacao")
+
+
+func _mostrar_classificacao() -> void:
+	var liga: Dictionary = Jogo.estado_liga(_nivel_tabela)
+	var titulo: String = "Liga %s" % _nivel_tabela.capitalize()
+	var corpo: VBoxContainer = _ficha.atualizar("Classificação", titulo, true)
+	var abas: HBoxContainer = HBoxContainer.new()
+	corpo.add_child(abas)
+	for nivel: String in ["regional", "nacional"]:
+		var botao: Button = _botao(abas, nivel.capitalize(), _trocar_classificacao.bind(nivel), nivel == _nivel_tabela)
+		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		botao.disabled = nivel == _nivel_tabela
+	if liga.is_empty():
+		_texto(corpo, "Classificação indisponível.", 16, Tema.SUAVE)
+		return
+	var fase: String = {"pontos": "Fase de pontos", "playoffs": "Playoffs", "encerrada": "Etapa encerrada"}.get(liga["fase"], "")
+	_texto(corpo, "Ano %d · Etapa %d · %s" % [liga["ano"], liga["etapa"], fase], 16, Tema.SUAVE)
+	var tabela: GridContainer = Classificacao.new()
+	corpo.add_child(tabela)
+	tabela.apresentar(liga)
+	var ultimo: Dictionary = Classificacao.ultimo_resultado(liga)
+	if not ultimo.is_empty():
+		_texto(corpo, Classificacao.resumo_jogo(ultimo), 16, Tema.VERDE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _trocar_classificacao(nivel: String) -> void:
+	_nivel_tabela = nivel
+	_navegar("classificacao")
+
+
+func _preparar_draft_oficial() -> void:
+	var compromisso: Dictionary = Jogo.proximo_compromisso()
+	if not compromisso.get("hoje", false):
+		return
+	if _escolhe_lado(compromisso) and not _pode_retomar_draft(true) and _titulares.size() == POSICOES.size():
+		_navegar("lado")
+		return
+	_abrir_draft(true)
+
+
+func _mostrar_lados(compromisso: Dictionary) -> void:
+	var rival: Dictionary = compromisso["adversario"]
+	var corpo: VBoxContainer = _ficha.atualizar("Draft oficial", "Escolher lado", true)
+	_texto(corpo, rival["nome"], 19).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_botao(corpo, "Azul · primeira escolha", _abrir_draft.bind(true, true), true)
+	_botao(corpo, "Vermelho · segunda escolha", _abrir_draft.bind(true, false))
+
+
+func _pedir_automatico(compromisso: Dictionary) -> void:
+	if _fim or _saindo or _avancando:
+		return
+	if _titulares.size() < POSICOES.size():
+		_confirmar_compromisso("Jogar no automático?", "O técnico poderá completar a escalação. "
+			+ "Se faltar jogador, a liga registra W.O.", "Jogar", _jogar_automatico.bind(compromisso))
+		return
+	_jogar_automatico(compromisso)
+
+
+func _jogar_automatico(compromisso: Dictionary) -> void:
+	if _fim or _saindo or _avancando:
+		return
+	var atual: Dictionary = Jogo.proximo_compromisso()
+	if not atual.get("hoje", false) or atual["dia"] != compromisso["dia"] or atual.get("jogo_da_serie", 0) != compromisso.get("jogo_da_serie", 0):
+		return
+	_avancando = true
+	var resultado: Dictionary = Jogo.jogar_compromisso_automatico()
+	_avancando = false
+	if not resultado.get("ok", false):
+		_erro(resultado)
+		return
+	_atualizar_sede()
+	_abrir_classificacao()
+	_mostrar_aviso("O técnico jogou no automático. %s." % ("Vitória" if resultado.get("venceu", false) else "Derrota"))
+
+
+func _avisar_jogo_automatico(_jogo: Dictionary) -> void:
+	_avisos_dia.append("O técnico jogou no automático. Confira o resultado na classificação.")
+
+
+func _confirmar_compromisso(titulo: String, texto: String, acao: String, executar: Callable) -> void:
+	if is_instance_valid(_confirmacao):
+		return
+	_confirmacao = ConfirmationDialog.new()
+	_confirmacao.title = titulo
+	_confirmacao.dialog_text = texto
+	_confirmacao.exclusive = true
+	_confirmacao.get_ok_button().text = acao
+	_confirmacao.get_cancel_button().text = "Cancelar"
+	_confirmacao.confirmed.connect(func() -> void:
+		_fechar_confirmacao()
+		executar.call())
+	_confirmacao.canceled.connect(_fechar_confirmacao)
+	add_child(_confirmacao)
+	_confirmacao.popup_centered()
+	_confirmacao.get_cancel_button().grab_focus()
+
+
+static func _prazo_jogo(compromisso: Dictionary) -> String:
+	if compromisso.get("hoje", false):
+		return "Hoje"
+	var dias: int = int(compromisso["dias_ate"])
+	return "Amanhã" if dias == 1 else "Em %d dias" % dias
+
+
+static func _escolhe_lado(compromisso: Dictionary) -> bool:
+	return bool(compromisso.get("hoje", false)) and compromisso.get("escolhe_lado", "") == "jogador"
+
+
 func _avancar(ate_evento: bool = false) -> void:
+	if _avancando or _fim or _saindo or is_instance_valid(_confirmacao):
+		return
+	if Jogo.proximo_compromisso().get("hoje", false):
+		_confirmar_compromisso("Avançar sem jogar?", "O técnico joga no automático. "
+			+ "Se faltar jogador para completar a escalação, a liga registra W.O.",
+			"Avançar", _executar_avanco.bind(false))
+		return
+	_executar_avanco(ate_evento)
+
+
+func _executar_avanco(ate_evento: bool) -> void:
 	if _avancando or _fim or _saindo:
 		return
 	_avancando = true
@@ -422,7 +631,10 @@ func _avancar(ate_evento: bool = false) -> void:
 	if not Jogo.estado_draft().is_empty():
 		Jogo.encerrar_draft()
 	_atualizar_apos_avanco()
-	if not _fim and _ficha.visible and _alvo == "calendario":
+	if not _fim and Jogo.proximo_compromisso().get("hoje", false):
+		_abrir("calendario")
+		return
+	if not _fim and _ficha.visible and _alvo == "calendario" and _detalhe.is_empty():
 		var acao: Control = _ficha.corpo.get_child(-1 if ate_evento else -2)
 		acao.grab_focus()
 
@@ -839,30 +1051,39 @@ func _tecnico() -> void:
 
 func _mesa_corpo(titulo: String) -> VBoxContainer:
 	var corpo: VBoxContainer = _ficha.atualizar("Mesa de reunião", titulo, false)
-	_botao(corpo, "Draft de treino", _abrir_draft, true)
+	if Jogo.proximo_compromisso().get("hoje", false):
+		_botao(corpo, "Jogo de hoje", _abrir.bind("calendario"), true)
+	else:
+		_botao(corpo, "Draft de treino", _abrir_draft, true)
 	return corpo
 
 
-func _abrir_draft() -> void:
+func _abrir_draft(oficial: bool = false, primeira_escolha: bool = true) -> void:
 	if _saindo or _fim:
 		return
-	var draft: Dictionary = Jogo.estado_draft()
-	if not draft.is_empty():
-		var lado: String = str(draft["lado_jogador"])
-		var jogadores: Dictionary = draft["times"][lado]["jogadores"]
-		for posicao: String in POSICOES:
-			if jogadores[posicao]["id"] == _titulares.get(posicao, ""):
-				continue
-			Jogo.encerrar_draft()
-			draft = {}
-			break
-	if draft.is_empty():
-		var resultado: Dictionary = Jogo.iniciar_draft()
+	var compromisso: Dictionary = Jogo.proximo_compromisso()
+	if oficial != bool(compromisso.get("hoje", false)):
+		_abrir("calendario")
+		return
+	if not _pode_retomar_draft(oficial):
+		var resultado: Dictionary = Jogo.iniciar_draft({"primeira_escolha": primeira_escolha})
 		if not bool(resultado.get("ok", false)):
 			_erro(resultado)
 			return
 	_saindo = true
 	get_tree().change_scene_to_file.call_deferred(DRAFT)
+
+
+func _pode_retomar_draft(oficial: bool) -> bool:
+	var draft: Dictionary = Jogo.estado_draft()
+	if draft.is_empty() or bool(draft.get("oficial", false)) != oficial:
+		return false
+	var lado: String = str(draft["lado_jogador"])
+	var jogadores: Dictionary = draft["times"][lado]["jogadores"]
+	for posicao: String in POSICOES:
+		if jogadores[posicao]["id"] != _titulares.get(posicao, ""):
+			return false
+	return true
 
 
 func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary) -> void:

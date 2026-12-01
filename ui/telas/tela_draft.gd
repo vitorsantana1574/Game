@@ -113,7 +113,8 @@ func _montar() -> void:
 	voltar.accessibility_name = "Voltar à sede"
 	voltar.tooltip_text = voltar.accessibility_name
 	topo.add_child(voltar)
-	var marca: Label = Tema.texto("MOBA MANAGER  ·  Draft de treino", 15, Tema.CIANO)
+	var tipo_draft: String = "Draft oficial" if _estado.get("oficial", false) else "Draft de treino"
+	var marca: Label = Tema.texto("MOBA MANAGER  ·  " + tipo_draft, 15, Tema.CIANO)
 	marca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	marca.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	topo.add_child(marca)
@@ -812,6 +813,8 @@ func _jogar_partida() -> void:
 		_ocupado = false
 		_mostrar_erros(resultado)
 		return
+	if _estado.get("oficial", false):
+		Jogo.encerrar_draft()
 	_saindo = true
 	get_tree().change_scene_to_file.call_deferred(PARTIDA)
 

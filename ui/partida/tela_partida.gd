@@ -80,6 +80,8 @@ func _montar() -> void:
 	topo.add_child(titulo)
 	if _partida.get("treino", false):
 		topo.add_child(Tema.texto("Partida de treino", 16, Tema.SUAVE))
+	elif _partida.get("oficial", false):
+		topo.add_child(Tema.texto("Partida oficial", 16, Tema.SUAVE))
 	_normal = VBoxContainer.new()
 	_normal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_normal.add_theme_constant_override("separation", 10)

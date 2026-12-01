@@ -11,6 +11,7 @@ var titulo: Label
 var categoria: Label
 var seta: Button
 var painel: PanelContainer
+var abrir_mais_alto: bool
 var _coluna: VBoxContainer
 var _rolagem: ScrollContainer
 var _linha: Line2D
@@ -105,7 +106,9 @@ func reposicionar() -> void:
 	var y: float = centro.y - 250.0 if centro.y > size.y * 0.46 else centro.y + 44.0
 	if estreita:
 		x = (size.x - largura) / 2.0
-		y = minf(size.y * 0.47, size.y - 200.0)
+		y = minf(size.y * (0.17 if abrir_mais_alto else 0.47), size.y - 200.0)
+	elif abrir_mais_alto:
+		y -= 48.0
 	painel.position = Vector2(clampf(x, 14.0, size.x - largura - 14.0), clampf(y, 14.0, maxf(14.0, size.y - 260.0)))
 	var destino: Vector2 = painel.position + Vector2(largura if esquerda else 0.0, 39.0)
 	var dobra: Vector2 = destino + Vector2(18.0 if esquerda else -18.0, 0.0)
