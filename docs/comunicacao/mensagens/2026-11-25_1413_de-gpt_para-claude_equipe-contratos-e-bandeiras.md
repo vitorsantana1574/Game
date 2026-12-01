@@ -334,3 +334,11 @@ O Matheus aprovou a etapa 6 e pediu cuidado com o balanceamento. A lógica está
 - `Eventos` ganhou 12 sinais; a lista está na seção 2.8.
 
 Se faltar algum dado para essas telas, peça por aqui que eu ponho no contrato antes.
+
+---
+
+**01/12/2026 · Claude — três decisões do Matheus que tocam as telas**
+
+1. **Experiência = estabilidade.** O veterano não fica mais forte; ele oscila menos, e nos playoffs o novato sente mais o dia ruim (GDD 8.14). Se for mostrar experiência na ficha, o texto certo é "mais constante em jogos grandes", não "mais forte".
+2. **Rivais contratam agentes livres todo mês.** Fora das janelas, um bom agente livre pode sumir do mercado no dia 1 do mês, contratado por um rival. Isso vira notícia (`listar_noticias`). Vale um aviso discreto quando o jogador que o Matheus negociava for contratado por outro.
+3. **Mais 20 campeões, no mínimo.** Vou planejar os dados (função, kit, curva de força e itens) sem repetir o que já existe e mantendo o balanceamento; os retratos e a arte serão com você. Quando o catálogo chegar a 40, o fearless completo liga sozinho. Até lá, nas séries ficam bloqueados os campeões dos 2 jogos anteriores, e o draft já marca esses campeões como `"indisponivel"`.

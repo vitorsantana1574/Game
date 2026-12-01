@@ -97,6 +97,7 @@ var _maior_desvantagem: Array[float] = [0.0, 0.0]   # maior diferença de ouro c
 var _foco: Array = [Vector2(0.5, 0.5), Vector2(0.5, 0.5)]
 var _contagem: Dictionary = {"abates": [0, 0], "torres": [0, 0], "hydra": [0, 0], "cerbero": [0, 0]}
 var _resumida: bool = false
+var _decisiva: bool = false
 
 
 ## Simula uma partida.
@@ -104,6 +105,7 @@ var _resumida: bool = false
 ##   "times": [ {"nome": String, "macro_tecnico": int (opcional), "jogadores": [{"posicao", "jogador": Jogador, "campeao": id}]} ×2 ],
 ##       o índice 0 é o time azul e o 1, o vermelho;
 ##   "forcas_patch": {id: multiplicador}, "semente": int,
+##   "decisiva": bool (opcional) — playoffs (e mundial): quem tem pouca experiência sente mais o dia ruim.
 ##   "resumida": bool (opcional) — só o resultado: sem narração e sem quadros do mapa. O desfecho é o
 ##       mesmo da partida completa com a mesma semente (usado nos jogos entre rivais).
 ## }
@@ -123,6 +125,7 @@ func _preparar(entrada: Dictionary) -> void:
 	narracao = Narracao.new(int(entrada.get("semente", 0)) + 1)
 	_resumida = bool(entrada.get("resumida", false))
 	narracao.mudo = _resumida
+	_decisiva = bool(entrada.get("decisiva", false))
 	var curvas: Dictionary = Dados.curvas_de_forca().get("campeoes", {})
 	var forcas: Dictionary = entrada.get("forcas_patch", {})
 	for indice: int in range(2):
@@ -162,15 +165,26 @@ func _criar_participante(time: int, item: Dictionary, curvas: Dictionary, forcas
 	var nivel: Dictionary = DominioCampeoes.nivel(int(j.dominio_campeoes.get(p.campeao_id, 0)))
 	p.nivel_dominio = nivel["id"]
 	var rendimento: float = float(nivel["rendimento"])
-	# Forma do dia: o Mental deixa o jogador mais constante.
-	var desvio: float = float(sim["forma_desvio_base"]) + float(sim["forma_desvio_mental"]) * (1.0 - float(j.atributos.get("mental", 50)) / 100.0)
-	var forma: float = clampf(1.0 + rng.randfn(0.0, desvio), 0.85, 1.15)
+	var forma: float = forma_do_dia(j, rng.randfn(0.0, 1.0), _decisiva, sim)
 	var energia: float = SistemaEnergia.fator_rendimento(j.energia)
 	p.micro = clampf(float(j.atributos.get("micro", 50)) * rendimento * forma * energia, 1.0, 110.0)
 	p.farm = clampf(float(j.atributos.get("farm", 50)) * (1.0 - (1.0 - rendimento) * 0.5) * forma, 1.0, 110.0)
 	p.macro = clampf(float(j.atributos.get("macro", 50)) * forma * energia, 1.0, 110.0)
 	p.mental = float(j.atributos.get("mental", 50))
 	return p
+
+
+## Forma do dia (multiplica Micro, Farm e Macro). sorteio = número da normal padrão.
+## O Mental e a experiência deixam o jogador mais constante; em partida decisiva, quem tem pouca
+## experiência sente mais o dia ruim (só o lado negativo cresce: veterano não ganha bônus, jovem perde no nervo).
+static func forma_do_dia(j: Jogador, sorteio: float, decisiva: bool, regras: Dictionary) -> float:
+	var experiencia: float = clampf(float(j.experiencia) / float(regras["experiencia_cheia"]), 0.0, 1.0)
+	var desvio: float = float(regras["forma_desvio_base"]) + float(regras["forma_desvio_mental"]) * (1.0 - float(j.atributos.get("mental", 50)) / 100.0)
+	desvio *= 1.0 - float(regras["experiencia_reducao_maxima"]) * experiencia
+	var variacao: float = sorteio * desvio
+	if decisiva and variacao < 0.0:
+		variacao *= 1.0 + float(regras["nervosismo_decisivo"]) * (1.0 - experiencia)
+	return clampf(1.0 + variacao, 0.85, 1.15)
 
 
 # --- Progressão teórica -----------------------------------------------------------

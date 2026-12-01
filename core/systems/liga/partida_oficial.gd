@@ -48,7 +48,7 @@ static func jogar(carreira: Carreira, time_a: Organizacao, time_b: Organizacao, 
 	var draft: Draft = Draft.criar(azul_draft, vermelho_draft, carreira.forcas_patch, semente, bloqueios)
 	draft.avancar_ia()
 	var partida: Dictionary = SimuladorPartida.simular({"times": times_para_simulacao(draft), "forcas_patch": carreira.forcas_patch,
-		"semente": semente, "resumida": true})
+		"semente": semente, "resumida": true, "decisiva": playoff})
 	var resultado: Dictionary = resultado_de(partida, draft)
 	aplicar_ao_elenco(draft.times["azul"]["jogadores"], draft.posicoes["azul"], playoff)
 	aplicar_ao_elenco(draft.times["vermelho"]["jogadores"], draft.posicoes["vermelho"], playoff)

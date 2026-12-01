@@ -176,6 +176,10 @@
 		"chance_roubo_base": 0.12,
 		"forma_desvio_base": 0.02,
 		"forma_desvio_mental": 0.06,
+		"_comentario_experiencia": "Experiência não deixa ninguém mais forte: deixa mais estável (GDD 8.14, decidido em 01/12). A oscilação da forma do dia cai até 'experiencia_reducao_maxima' com a experiência cheia ('experiencia_cheia' pontos). Em partida decisiva (playoffs; mundial depois), o dia ruim de quem tem pouca experiência pesa mais: o lado negativo da forma cresce até 'nervosismo_decisivo'. Sem experiência e com Mental 50, isso dá cerca de 1% a menos em média numa final; com experiência cheia, nada.",
+		"experiencia_cheia": 120,
+		"experiencia_reducao_maxima": 0.4,
+		"nervosismo_decisivo": 0.6,
 		"quadro_a_cada": 5,
 		"energia_sem_perda": 70,
 		"energia_perda_maxima": 0.15

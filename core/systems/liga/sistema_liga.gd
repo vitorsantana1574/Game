@@ -224,12 +224,20 @@ static func escolhe_lado_na_serie(serie: Dictionary) -> String:
 	return serie["melhor"] if jogo % 2 == 0 else outro
 
 
+## Quantos jogos anteriores da série o fearless bloqueia. Com o catálogo pequeno (30 campeões), o completo
+## não fecha numa MD5 (no jogo 5 sobrariam 10 campeões antes dos banimentos): valem só os últimos jogos.
+## A partir de "fearless_completo_a_partir_de" campeões, bloqueia a série inteira.
+static func jogos_bloqueados_no_fearless() -> int:
+	var regra: Dictionary = Dados.draft()
+	if Draft.ids_campeoes().size() >= int(regra["fearless_completo_a_partir_de"]):
+		return 99
+	return int(regra["fearless_jogos_anteriores"])
+
+
 ## Campeões que um time não pode usar no próximo jogo da série (fearless).
-## Com só 30 campeões, o fearless completo não fecha numa MD5 (no jogo 5 sobrariam 10 campeões antes dos
-## banimentos), então vale o dos últimos jogos: "fearless_jogos_anteriores" em data/config/draft.json.
 static func usados_na_serie(serie: Dictionary, id: String) -> Array[String]:
 	var lista: Array[String] = []
-	var janela: int = int(Dados.draft().get("fearless_jogos_anteriores", 99))
+	var janela: int = jogos_bloqueados_no_fearless()
 	var jogos: Array = serie["jogos"]
 	for indice: int in range(maxi(0, jogos.size() - janela), jogos.size()):
 		var resultado: Dictionary = jogos[indice]

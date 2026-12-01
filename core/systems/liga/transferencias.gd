@@ -69,11 +69,28 @@ static func salario_minimo_para_mudar(jogador: Jogador) -> int:
 	return int(ceil(jogador.contrato.salario * (1.0 + float(regras()["aumento_minimo_para_mudar"])) / 100.0) * 100)
 
 
-## Salário que o jogador exige para assinar com `destino` (reputação conta), arredondado.
+## Contrato que um time rival oferece: a multa do perfil dele e o salário que o jogador exige para essa
+## proposta (multa alta encarece, reputação conta, quem já tem contrato quer aumento). Repete a conta porque a
+## multa acompanha o salário.
+static func contrato_para(jogador: Jogador, destino: Organizacao, meses: int, renovacao: bool = false, margem: float = 1.0) -> Dictionary:
+	var multa_meses: int = int(GestaoRivais.perfil(destino)["multa_meses"]) if not destino.eh_jogador() \
+		else int(Dados.contratos().get("multa_padrao_meses", 12))
+	var minimo: int = 0 if renovacao else salario_minimo_para_mudar(jogador)
+	var salario: int = maxi(jogador.salario_pedido, minimo)
+	var proposta: Dictionary = {}
+	for volta: int in range(3):
+		proposta = Negociacao.normalizar({"salario": salario, "duracao_meses": meses, "multa_rescisoria": salario * multa_meses,
+			"clausula_titular": true}, jogador)
+		var exigencia: float = Negociacao.exigencia_mensal(jogador, proposta, destino.reputacao, renovacao, minimo) * margem
+		salario = int(ceil(exigencia / 100.0) * 100)
+	proposta["salario"] = salario
+	proposta["multa_rescisoria"] = salario * multa_meses
+	return proposta
+
+
+## Salário que o jogador exige para assinar com `destino`.
 static func salario_exigido(jogador: Jogador, destino: Organizacao) -> int:
-	var proposta: Dictionary = Negociacao.normalizar({}, jogador)
-	var exigencia: float = Negociacao.exigencia_mensal(jogador, proposta, destino.reputacao, false, salario_minimo_para_mudar(jogador))
-	return int(ceil(exigencia / 100.0) * 100)
+	return int(contrato_para(jogador, destino, 24 if jogador.idade <= 24 else 12)["salario"])
 
 
 # --- Execução --------------------------------------------------------------------------
@@ -135,6 +152,38 @@ static func processar_dia(carreira: Carreira) -> Array[Dictionary]:
 		if not proposta.is_empty():
 			novas.append(proposta)
 	return novas
+
+
+## Todo dia 1, fora das janelas: o rival com dinheiro e espaço na folha olha os agentes livres e contrata
+## se aparecer alguém bem melhor que o titular (no máximo um por fase do calendário).
+static func busca_mensal(carreira: Carreira, time: Organizacao) -> void:
+	var r: Dictionary = regras()
+	if Calendario.janela_aberta(carreira.dia):
+		return
+	var fase: String = "%d:%s" % [Calendario.ano(carreira.dia), Calendario.fase_do_dia(carreira.dia)["id"]]
+	if time.janela_atual != fase:
+		time.janela_atual = fase
+		time.contratacoes_janela = 0
+	if time.contratacoes_janela >= int(r["contratacoes_fora_da_janela"]):
+		return
+	var nivel: String = carreira.liga_do_time(time.id)
+	if time.folha_mensal() >= GestaoRivais.teto_folha(time, nivel):
+		return
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([carreira.semente, carreira.dia, time.id, "busca_mensal"])
+	if rng.randf() >= float(r["chance_mensal"]) + float(r["chance_pressao"]) * pressao(time):
+		return
+	var carencia: Dictionary = posicao_carente(carreira, time)
+	if carencia["posicao"] == "":
+		return
+	var candidatos: Array[Dictionary] = _candidatos(carreira, time, carencia["posicao"], float(carencia["atual"]),
+		true, float(r["melhora_minima_mensal"]))
+	for indice: int in range(mini(int(r["tentativas_por_vez"]), candidatos.size())):
+		if _tentar(carreira, time, candidatos[indice], rng).get("feito", false):
+			time.contratacoes_janela += 1
+			_ajustar_elenco(carreira, time)
+			GestaoRivais.escolher_titulares(time)
+			return
 
 
 ## Folha bem acima do teto e caixa curto (por exemplo, depois de cair de liga): no fim da janela, se ninguém
@@ -247,8 +296,11 @@ static func _sem_jogador_da_posicao(time: Organizacao, posicao: String) -> bool:
 
 ## Candidatos para a posição, do mais para o menos interessante: melhora sobre o titular (com bônus pelo
 ## potencial dos jovens, como o olheiro enxerga) dividida pelo custo (taxa e salário).
-static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, atual: float) -> Array[Dictionary]:
+static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, atual: float,
+		so_agentes_livres: bool = false, melhora_minima: float = -1.0) -> Array[Dictionary]:
 	var r: Dictionary = regras()
+	if melhora_minima < 0.0:
+		melhora_minima = float(r["melhora_minima"])
 	var olheiro: int = int(time.tecnico.atributos.get("olheiro", 0)) if time.tecnico else 0
 	var nivel: String = carreira.liga_do_time(time.id)
 	var teto: int = GestaoRivais.teto_folha(time, nivel)
@@ -258,9 +310,10 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 	var substituido: Jogador = time.jogador_por_id(str(time.titulares.get(posicao, "")))
 	var folha_livre: int = time.folha_mensal() - (substituido.contrato.salario if substituido and substituido.contrato else 0)
 	var fontes: Array = [[null, carreira.mercado]]
-	for outro: Organizacao in carreira.todas_organizacoes():
-		if outro != time:
-			fontes.append([outro, outro.elenco])
+	if not so_agentes_livres:
+		for outro: Organizacao in carreira.todas_organizacoes():
+			if outro != time:
+				fontes.append([outro, outro.elenco])
 	for fonte: Array in fontes:
 		var vendedor: Organizacao = fonte[0]
 		for jogador: Jogador in fonte[1]:
@@ -270,7 +323,7 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 			if jogador.idade <= int(r["idade_jovem"]):
 				var potencial: int = ConhecimentoOlheiro.potencial_estimado(olheiro, time.id, jogador)
 				nota_nivel += float(r["peso_potencial_jovem"]) * maxf(0.0, float(potencial) - jogador.nivel_geral(posicao))
-			if nota_nivel < float(r["melhora_minima"]) and atual >= 1.0:
+			if nota_nivel < melhora_minima and atual >= 1.0:
 				continue
 			var salario: int = salario_exigido(jogador, time)
 			if folha_livre + salario > teto:
@@ -291,10 +344,8 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 static func _tentar(carreira: Carreira, time: Organizacao, alvo: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var jogador: Jogador = alvo["jogador"]
 	var vendedor: Organizacao = alvo["vendedor"]
-	var perfil_time: Dictionary = GestaoRivais.perfil(time)
-	var salario: int = alvo["salario"]
-	var proposta_contrato: Dictionary = {"salario": salario, "duracao_meses": 24 if jogador.idade <= 24 else 12,
-		"multa_rescisoria": salario * int(perfil_time["multa_meses"]), "clausula_titular": true}
+	var proposta_contrato: Dictionary = contrato_para(jogador, time, 24 if jogador.idade <= 24 else 12)
+	var salario: int = int(proposta_contrato["salario"])
 	if vendedor != null and vendedor.eh_jogador():
 		return {"proposta": criar_proposta(carreira, time, jogador, alvo["taxa"], salario, rng)}
 	var avaliacao: Dictionary = Negociacao.avaliar(jogador, proposta_contrato, time.reputacao, false, salario_minimo_para_mudar(jogador))
@@ -329,8 +380,7 @@ static func _vender_ou_dispensar(carreira: Carreira, time: Organizacao, jogador:
 		var folha_livre: int = comprador.folha_mensal() - (substituido.contrato.salario if substituido and substituido.contrato else 0)
 		if folha_livre + salario > GestaoRivais.teto_folha(comprador, carreira.liga_do_time(comprador.id)) or preco > orcamento(comprador):
 			continue
-		var contrato: Dictionary = {"salario": salario, "duracao_meses": 12, "clausula_titular": true,
-			"multa_rescisoria": salario * int(GestaoRivais.perfil(comprador)["multa_meses"])}
+		var contrato: Dictionary = contrato_para(jogador, comprador, 12)
 		if Negociacao.avaliar(jogador, contrato, comprador.reputacao, false, salario_minimo_para_mudar(jogador))["aceita"]:
 			transferir(carreira, jogador, time, comprador, preco, contrato)
 			_ajustar_elenco(carreira, comprador)
@@ -391,7 +441,10 @@ static func criar_proposta(carreira: Carreira, time: Organizacao, jogador: Jogad
 
 ## O jogador (atleta) aceita ir para o rival com o salário oferecido? Pesa a reputação do rival e a lealdade.
 static func atleta_aceita(jogador: Jogador, time: Organizacao, salario: int) -> bool:
-	var proposta: Dictionary = {"salario": salario, "duracao_meses": 12, "multa_rescisoria": salario * 12}
+	var proposta: Dictionary = contrato_para(jogador, time, 12)
+	var meses_de_multa: float = float(proposta["multa_rescisoria"]) / maxf(1.0, float(proposta["salario"]))
+	proposta["salario"] = salario
+	proposta["multa_rescisoria"] = roundi(salario * meses_de_multa)
 	if not Negociacao.avaliar(jogador, proposta, time.reputacao, false, salario_minimo_para_mudar(jogador))["aceita"]:
 		return false
 	if jogador.contrato == null:
@@ -405,9 +458,9 @@ static func concluir_proposta(carreira: Carreira, proposta: Dictionary) -> bool:
 	var jogador: Jogador = carreira.organizacao.jogador_por_id(proposta["jogador_id"])
 	if time == null or jogador == null:
 		return false
-	var perfil_time: Dictionary = GestaoRivais.perfil(time)
-	var contrato: Dictionary = {"salario": int(proposta["salario"]), "duracao_meses": 24 if jogador.idade <= 24 else 12,
-		"multa_rescisoria": int(proposta["salario"]) * int(perfil_time["multa_meses"]), "clausula_titular": true}
+	var contrato: Dictionary = contrato_para(jogador, time, 24 if jogador.idade <= 24 else 12)
+	contrato["salario"] = maxi(int(contrato["salario"]), int(proposta["salario"]))
+	contrato["multa_rescisoria"] = int(contrato["salario"]) * int(GestaoRivais.perfil(time)["multa_meses"])
 	transferir(carreira, jogador, carreira.organizacao, time, int(proposta["valor"]), contrato)
 	carreira.registrar_lancamento("Venda de %s para %s" % [jogador.apelido, time.nome], int(proposta["valor"]), "transferencia")
 	time.contratacoes_janela += 1

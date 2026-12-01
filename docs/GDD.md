@@ -581,7 +581,10 @@ Fase de banimentos e escolhas antes de cada partida.
 
 - Numa série de playoff, o campeão que um time já usou não pode ser usado de novo **por esse time** nos jogos seguintes.
 - Valoriza jogadores com lista de campeões grande.
-- **Ajuste provisório (01/12, aguardando o dono):** com só 30 campeões, o fearless completo não fecha numa MD5. No jogo 5, cada time teria 10 campeões livres antes dos 10 banimentos. Por isso, o bloqueio vale para os campeões usados **nos 2 jogos anteriores** da série (`fearless_jogos_anteriores` em `data/config/draft.json`). Quando o catálogo crescer, dá para voltar ao fearless completo.
+- **Decidido em 01/12:** com 30 campeões, o fearless completo não fecha numa MD5 (no jogo 5, cada time teria só 10 campeões livres antes dos 10 banimentos). Por isso:
+  - **Até lá:** o bloqueio vale para os campeões usados **nos 2 jogos anteriores** da série.
+  - **O dono decidiu criar pelo menos mais 20 campeões**, planejados para não repetir o que já existe e mantendo o balanceamento.
+  - **Quando o catálogo chegar a 40**, o fearless completo liga sozinho (`fearless_completo_a_partir_de` em `data/config/draft.json`).
 
 ### 8.5 Campeões no jogo
 
@@ -850,6 +853,9 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 - **Renovação:** a 90 dias do fim, o rival oferece o salário pedido (os ricos, um pouco mais) a quem quer manter. Quem não renova vai para o mercado de agentes livres.
 - **Mercado entre temporadas:**
   - Os rivais se reforçam por vontade própria nas janelas de fim de temporada e de pré-temporada. Na pausa do meio do ano, só quem ficou sem jogador numa posição vai ao mercado.
+  - **Busca mensal (aprovada em 01/12):** fora das janelas, todo dia 1, o rival com dinheiro e espaço na folha olha só os agentes livres. Assim ele não deixa para o gestor, sozinho, os bons que aparecem no meio da etapa.
+    - Ele só contrata quem melhora o titular em pelo menos 6 pontos, no máximo um por fase do calendário.
+    - Comprar jogador de outro time continua só nas janelas, para todos.
   - Em cada dia de ação da janela, o time só tenta com uma chance que cresce com a cobrança da diretoria, a posição vazia e o perfil rico.
   - O alvo é a posição mais fraca, e só vale contratar quem melhora o titular em pelo menos 4 pontos (sem compras sem sentido).
   - Procuram em agentes livres e nos outros times, inclusive o seu, pesando melhora, taxa e salário.
@@ -880,7 +886,7 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 |---|---|---|
 | Força média dos titulares, regional | 42 no início, depois entre 44 e 48 | 52, depois entre 51 e 55 |
 | Força média dos titulares, nacional | 56 no início, depois entre 56 e 60 | 66, depois entre 63 e 65 |
-| Títulos da nacional | ricos 7 de 12, estáveis 5 | ricos 5, estáveis 3 (de 8) |
+| Títulos da nacional | ricos 7 de 12, estáveis 5 (com a busca mensal: ricos e estáveis empatados nas duas ligas somadas, 11 a 11) | ricos 5, estáveis 3 (de 8) |
 | Títulos da regional | estáveis 7, modestos 4, ricos 1 | estáveis 4, modestos 4 |
 | Transferências entre times | cerca de 6 por ano, mais cerca de 20 contratações de agentes livres | parecido |
 | Times que ficaram com caixa negativo | nenhum | nenhum |
@@ -896,7 +902,13 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
   - **A idade cobra seu preço:** a partir de ~27 anos, os atributos começam a cair devagar, com o **Micro (reflexo) caindo primeiro** e o **Macro durando mais**.
   - **Jovens** têm potencial, **evoluem mais rápido nos treinos** e pedem salários menores.
   - Resultado: o veterano é a peça segura para o jogo decisivo; o jovem é o investimento que pode virar craque.
-- **Ganho de experiência:** sobe com partidas jogadas, mais em playoffs e no mundial. Provisório (01/12): +1 por partida oficial da liga, +2 nos playoffs (mundial a definir). O bônus de ~4% em jogos decisivos ainda não entrou na simulação.
+- **Como a experiência pesa (decidido em 01/12): estabilidade, não bônus.** O veterano não fica mais forte; ele oscila menos.
+  - A "forma do dia" de cada jogador varia menos quanto mais experiência ele tem (até 40% menos com experiência cheia, 120 pontos). O Mental também estabiliza, como antes.
+  - Em partida decisiva (playoffs; mundial depois), o dia ruim de quem tem pouca experiência pesa mais. Só o lado negativo cresce: o veterano não ganha nada a mais, o novato perde no nervo.
+  - Na prática, numa final, um jogador sem experiência rende cerca de 1% a menos em média e oscila bem mais. Com experiência cheia, rende o que vale e quase nunca tem um dia muito ruim.
+  - O jovem continua com o reflexo no auge e o teto mais alto: ganha no duelo direto, o veterano é a aposta segura. A queda do reflexo com a idade fica na evolução (ver 8.13).
+  - Ficou de fora, por ora: a pressão de estar perdendo durante a partida (a forma é sorteada no começo).
+- **Ganho de experiência:** +1 por partida oficial da liga, +2 nos playoffs (mundial a definir).
 
 ## 9. Camada de negócio (Fase 2)
 

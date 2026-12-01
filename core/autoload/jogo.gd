@@ -431,7 +431,9 @@ func simular_partida_do_draft(opcoes: Dictionary = {}) -> Dictionary:
 				"campeao": draft_atual.posicoes[lado][posicao]})
 		times.append({"nome": time["nome"], "macro_tecnico": _macro_tecnico_de(time), "jogadores": jogadores})
 	var semente: int = int(opcoes.get("semente", hash("%d:partida:%d:%d" % [carreira.semente, carreira.dia, randi()])))
-	var partida: Dictionary = SimuladorPartida.simular({"times": times, "forcas_patch": carreira.forcas_patch, "semente": semente})
+	var decisiva: bool = _draft_oficial and GestaoLiga.compromisso_pendente(carreira).has("serie")
+	var partida: Dictionary = SimuladorPartida.simular({"times": times, "forcas_patch": carreira.forcas_patch, "semente": semente,
+		"decisiva": decisiva})
 	partida["lado_jogador"] = _lado_jogador
 	partida["venceu"] = Draft.LADOS[int(partida["vencedor"])] == _lado_jogador
 	partida["treino"] = not _draft_oficial

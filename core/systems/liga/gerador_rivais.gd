@@ -69,6 +69,13 @@ static func criar_time(carreira: Carreira, modelo: Dictionary, nivel: String, ge
 	time.tecnico = criar_tecnico(carreira, time, rng)
 	var receita: int = GestaoRivais.receita_mensal(time, nivel)
 	var teto: int = roundi(receita * float(perfil["folha_maxima"]))
+	# Titulares assinaram quando valiam menos: se a folha passar do teto, os contratos atuais são mais baratos.
+	if time.folha_mensal() > teto:
+		var dos_jogadores: int = time.folha_mensal() - time.tecnico.contrato.salario
+		var fator: float = float(teto - time.tecnico.contrato.salario) / float(maxi(1, dos_jogadores))
+		for jogador: Jogador in time.elenco:
+			jogador.contrato.salario = int(floor(jogador.contrato.salario * fator / 100.0) * 100)
+			jogador.contrato.multa_rescisoria = jogador.contrato.salario * int(perfil["multa_meses"])
 	# Reservas só enquanto couberem no teto de folha do perfil.
 	for indice: int in range(int(forca["reservas"][time.perfil])):
 		var posicao: String = Jogador.POSICOES[rng.randi() % Jogador.POSICOES.size()]

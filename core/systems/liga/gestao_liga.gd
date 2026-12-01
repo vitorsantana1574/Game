@@ -53,6 +53,7 @@ static func _envelhecer_todos(carreira: Carreira) -> void:
 static func _processar_mes(carreira: Carreira) -> void:
 	for time: Organizacao in carreira.rivais.values():
 		GestaoRivais.processar_mes(carreira, time)
+		Transferencias.busca_mensal(carreira, time)
 	for jogador: Jogador in carreira.organizacao.elenco:
 		SistemaEvolucao.evoluir_mes(jogador, carreira.organizacao.tecnico)
 		jogador.salario_pedido = GeradorJogadores.calcular_salario_pedido(jogador)

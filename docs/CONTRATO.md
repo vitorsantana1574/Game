@@ -700,11 +700,13 @@ Um **time** dentro de outros formatos é `{"id", "nome", "sigla", "cor", "eh_jog
 
 | Função | O que faz |
 |---|---|
-| `Jogo.iniciar_draft()` + `simular_partida_do_draft()` | Em dia de jogo, jogam o jogo oficial (seção 2.6). Numa série, chame de novo para cada jogo até alguém vencer 3. **Entre os jogos da série você pode trocar titulares** (`definir_titulares`) |
+| `Jogo.iniciar_draft()` + `simular_partida_do_draft()` | Em dia de jogo, jogam o jogo oficial (seção 2.6). Fearless: até o catálogo ter 40 campeões, bloqueia os campeões dos 2 jogos anteriores da série; depois, os da série inteira. Numa série, chame de novo para cada jogo até alguém vencer 3. **Entre os jogos da série você pode trocar titulares** (`definir_titulares`) |
 | `Jogo.jogar_compromisso_automatico()` | O técnico joga o compromisso de hoje (numa série, só o próximo jogo). `{"ok": true, "jogo": jogo ou série, "venceu": bool}` |
 | `Jogo.avancar_dia()` | Se você passar de um dia de jogo sem jogar, o técnico joga no automático (sinal `jogo_automatico`). Sem 5 jogadores, derrota por W.O. |
 | `Jogo.responder_proposta(id, acao)` | `"aceitar"`, `"recusar"` ou `"igualar"` (sobe o salário do seu jogador ao oferecido para segurá-lo). Proposta **pela multa** não pode ser recusada: aceitar ou igualar. Retorno `{"ok": true, "resultado": "vendido" \| "ficou" \| "recusada", "mensagem"}` |
 | `Jogo.propor_compra(jogador_id, valor, proposta)` | Compra de jogador de rival, só com a janela aberta. `valor` vai para o time (pagar a multa obriga o time a aceitar); `proposta` é o contrato oferecido ao jogador (mesmo formato de `fazer_proposta`). Para mudar de time, o jogador quer ganhar mais do que já ganha (`salario_minimo`). Retorno `{"ok": true, "aceita": bool, "etapa": "clube" \| "jogador", "mensagem", "dica_salario"}`; erros em `"janela"`, `"elenco"`, `"dinheiro"`, `"jogador"`, `"proposta"` |
+
+Fora das janelas, os rivais também contratam agentes livres (busca mensal, no máximo um por fase), como você pode fazer a qualquer dia. Comprar jogador de outro time é só com a janela aberta.
 
 Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fica com a decisão do jogador, que vai se o salário oferecido compensar e a lealdade estiver baixa. Depois de uma proposta, o mesmo jogador fica 180 dias sem ser procurado. Receber proposta sobe um pouco o ego do jogador (GDD 6.5).
 
@@ -730,6 +732,8 @@ Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fi
 `avancar_ate_evento()` também para em `dia_de_jogo`, `proposta_recebida`, `jogador_vendido`, `etapa_encerrada`, `liga_mudou` e `jogo_automatico`.
 
 ### Evolução dos jogadores
+
+**Experiência** não deixa o jogador mais forte: deixa mais estável. A forma do dia oscila menos, e nos playoffs o dia ruim de quem tem pouca experiência pesa mais (GDD 8.14). O campo `experiencia` da ficha sobe +1 por partida oficial da liga e +2 nos playoffs.
 
 Todo mês, todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem ou caem: jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. Enquanto a agenda não existe, o seu time treina no plano padrão do seu técnico, o mesmo dos rivais. O `salario_pedido` acompanha a evolução. No dia 1 de cada ano todo mundo faz aniversário. Agentes livres veteranos podem se aposentar no fim da temporada.
 

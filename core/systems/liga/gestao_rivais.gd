@@ -104,15 +104,14 @@ static func _renovar_contratos(carreira: Carreira, time: Organizacao, nivel: Str
 			continue
 		if not quer_manter(time, jogador):
 			continue
-		var salario: int = maxi(jogador.salario_pedido, jogador.contrato.salario)
-		salario = int(ceil(salario * (1.08 if time.perfil == "rico" else 1.03) / 100.0) * 100)
+		var meses: int = 24 if jogador.idade <= 25 else 12
+		var proposta: Dictionary = Transferencias.contrato_para(jogador, time, meses, true, 1.08 if time.perfil == "rico" else 1.03)
+		var salario: int = int(proposta["salario"])
 		var folha_nova: int = time.folha_mensal() - jogador.contrato.salario + salario
 		var limite: float = teto_folha(time, nivel) * (1.15 if time.eh_titular(jogador.id) else 1.0)
 		if folha_nova > limite:
 			continue
-		var meses: int = 24 if jogador.idade <= 25 else 12
-		var proposta: Dictionary = {"salario": salario, "duracao_meses": meses,
-			"multa_rescisoria": salario * int(perfil(time)["multa_meses"]), "clausula_titular": time.eh_titular(jogador.id)}
+		proposta["clausula_titular"] = time.eh_titular(jogador.id)
 		var avaliacao: Dictionary = Negociacao.avaliar(jogador, proposta, time.reputacao, true)
 		if avaliacao["aceita"]:
 			var inicio: int = jogador.contrato.dia_fim + 1
@@ -158,9 +157,7 @@ static func cobrir_vagas(carreira: Carreira, time: Organizacao) -> void:
 			return a.nivel_geral() / maxf(1.0, a.salario_pedido) > b.nivel_geral() / maxf(1.0, b.salario_pedido))
 		var contratado: bool = false
 		for jogador: Jogador in opcoes.slice(0, 6):
-			var salario: int = int(ceil(jogador.salario_pedido * 1.05 / 100.0) * 100)
-			var proposta: Dictionary = {"salario": salario, "duracao_meses": 12, "clausula_titular": true,
-				"multa_rescisoria": salario * int(perfil(time)["multa_meses"])}
+			var proposta: Dictionary = Transferencias.contrato_para(jogador, time, 12, false, 1.05)
 			if Negociacao.avaliar(jogador, proposta, time.reputacao)["aceita"]:
 				Transferencias.transferir(carreira, jogador, null, time, 0, proposta)
 				contratado = true

@@ -179,7 +179,11 @@ func teste_fearless_da_serie() -> void:
 			campeoes.append("c%d_%d" % [jogo, i])
 		serie["jogos"].append({"vencedor": "x", "azul": "x", "abates": {}, "duracao": 1, "campeoes": {"x": campeoes, "y": []}})
 	var bloqueados: Array[String] = SistemaLiga.usados_na_serie(serie, "x")
-	var janela: int = int(Dados.draft()["fearless_jogos_anteriores"])
+	var janela: int = SistemaLiga.jogos_bloqueados_no_fearless()
+	if Draft.ids_campeoes().size() < int(Dados.draft()["fearless_completo_a_partir_de"]):
+		executor.igual(janela, int(Dados.draft()["fearless_jogos_anteriores"]), "catálogo pequeno: fearless dos últimos jogos")
+	else:
+		executor.verificar(janela >= 5, "catálogo grande: fearless da série inteira")
 	executor.igual(bloqueados.size(), 5 * mini(3, janela), "bloqueia os campeões dos últimos jogos da série")
 	executor.verificar(not bloqueados.has("c0_0") or janela >= 3, "o primeiro jogo já não bloqueia com janela de 2")
 
@@ -382,6 +386,7 @@ func teste_propostas_pelo_seu_jogador() -> void:
 	var meu: Jogador = c.organizacao.jogador_por_id(str(c.organizacao.titulares["meio"]))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	c.bloqueios_proposta.clear()
+	meu.contrato.multa_rescisoria = roundi(Transferencias.valor_mercado(meu, c.dia) * 1.5)
 	var proposta: Dictionary = Transferencias.criar_proposta(c, rico, meu, 1000, meu.contrato.salario * 2, rng)
 	executor.verificar(not proposta.is_empty() and c.propostas.size() == 1, "proposta registrada")
 	executor.verificar(bool(proposta["pela_multa"]), "time rico com caixa paga a multa")
@@ -411,6 +416,12 @@ func teste_rival_com_vaga_contrata_na_janela() -> void:
 		if jogador.posicao_principal == "suporte":
 			GestaoRivais.liberar_jogador(c, time, jogador, "dispensado")
 	time.dinheiro = 300000
+	var g: GeradorJogadores = GeradorJogadores.new(91, c.contador_jogadores)
+	var opcao: Jogador = g.gerar({"posicao": "suporte", "qualidade": 50, "idade": 23})
+	opcao.ego = 0
+	opcao.salario_pedido = 1000
+	c.mercado.append(opcao)
+	c.contador_jogadores = g.contador()
 	var contratou: bool = false
 	for tentativa: int in range(12):
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -436,3 +447,60 @@ func teste_save_preserva_a_liga() -> void:
 	executor.igual(depois["jogos"], antes["jogos"], "jogos iguais depois de carregar")
 	executor.igual(Jogo.carreira.rivais[rival_id].elenco.size(), elenco_antes, "elenco do rival preservado")
 	executor.igual(Jogo.carreira.rivais.size(), 15, "15 rivais depois de carregar")
+
+
+func teste_experiencia_da_estabilidade() -> void:
+	var regras: Dictionary = Dados.partida()["simulacao"]
+	var g: GeradorJogadores = GeradorJogadores.new(3, 0)
+	var novato: Jogador = g.gerar({"posicao": "meio", "qualidade": 55})
+	var veterano: Jogador = g.gerar({"posicao": "meio", "qualidade": 55})
+	novato.atributos["mental"] = 50
+	veterano.atributos["mental"] = 50
+	novato.experiencia = 0
+	veterano.experiencia = 999
+	var ruim_novato: float = SimuladorPartida.forma_do_dia(novato, -2.0, false, regras)
+	var ruim_veterano: float = SimuladorPartida.forma_do_dia(veterano, -2.0, false, regras)
+	executor.verificar(ruim_veterano > ruim_novato, "no mesmo dia ruim, o veterano cai menos")
+	var bom_novato: float = SimuladorPartida.forma_do_dia(novato, 2.0, false, regras)
+	var bom_veterano: float = SimuladorPartida.forma_do_dia(veterano, 2.0, false, regras)
+	executor.verificar(bom_novato > bom_veterano, "e no dia bom, o novato rende mais: experiência é estabilidade, não bônus")
+	executor.verificar(SimuladorPartida.forma_do_dia(novato, -2.0, true, regras) < ruim_novato, "em jogo decisivo, o dia ruim do novato pesa mais")
+	executor.verificar(is_equal_approx(SimuladorPartida.forma_do_dia(veterano, -2.0, true, regras), ruim_veterano), "o veterano não sente o jogo decisivo")
+	executor.verificar(is_equal_approx(SimuladorPartida.forma_do_dia(novato, 2.0, true, regras), bom_novato), "o dia bom não muda no jogo decisivo")
+	# Em média, numa final, o novato perde pouco (o GDD limita o efeito da experiência a uns 4%).
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 11
+	var soma: float = 0.0
+	for i: int in range(4000):
+		soma += SimuladorPartida.forma_do_dia(novato, rng.randfn(0.0, 1.0), true, regras)
+	var media: float = soma / 4000.0
+	executor.verificar(media < 1.0 and media > 0.96, "na final, o novato rende %.1f%% a menos em média" % ((1.0 - media) * 100.0))
+
+
+func teste_rival_busca_agente_livre_todo_mes() -> void:
+	var c: Carreira = Jogo.carreira
+	var time: Organizacao = _rival("modesto", "regional")
+	time.dinheiro = 500000
+	time.ultima_posicao = 8
+	time.etapas_ruins = 1
+	var g: GeradorJogadores = GeradorJogadores.new(77, c.contador_jogadores)
+	var craques: Array[Jogador] = []
+	for posicao: String in Jogador.POSICOES:
+		var craque: Jogador = g.gerar({"posicao": posicao, "qualidade": 75, "idade": 24})
+		craque.ego = 0
+		craque.salario_pedido = 500
+		c.mercado.append(craque)
+		craques.append(craque)
+	c.contador_jogadores = g.contador()
+	var contratou: bool = false
+	for dia: int in [61, 91, 121, 241, 271]:
+		c.dia = dia
+		Transferencias.busca_mensal(c, time)
+		if craques.any(func(j: Jogador) -> bool: return time.jogador_por_id(j.id) != null):
+			contratou = true
+			break
+	executor.verificar(contratou, "fora da janela, o rival com dinheiro contrata um agente livre bem melhor")
+	var no_mes: int = time.elenco.filter(func(j: Jogador) -> bool: return craques.has(j)).size()
+	executor.igual(no_mes, 1, "no máximo um por fase do calendário")
+	c.dia = 1
+

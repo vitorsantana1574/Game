@@ -54,8 +54,9 @@
 		"peso_meta_qualidade_alta": 1.0,
 		"peso_negar_rival": 0.6
 	},
-	"_comentario_fearless": "Draft fearless nas séries (GDD 8.4): um time não pode repetir campeões que usou nos últimos 'fearless_jogos_anteriores' jogos da série. Com 30 campeões, o fearless completo não fecha numa MD5; ao crescer o catálogo, dá para subir este número.",
+	"_comentario_fearless": "Draft fearless nas séries (GDD 8.4): um time não pode repetir campeões que já usou na série. Com menos de 'fearless_completo_a_partir_de' campeões no catálogo, o fearless completo não fecha numa MD5, e o bloqueio vale só para os últimos 'fearless_jogos_anteriores' jogos. Quando o catálogo chegar lá (o dono decidiu criar pelo menos mais 20 campeões), o completo liga sozinho.",
 	"fearless_jogos_anteriores": 2,
+	"fearless_completo_a_partir_de": 40,
 	"olheiro": {
 		"_comentario": "O que um time sabe dos jogadores adversários (vale para o jogador e para os rivais). Com olheiro do técnico a partir de 'revela_favoritos', conhece os campeões Main e Mono (GDD 8.7). Sem isso, só sabe o que viu em partidas oficiais: cada partida com um campeão sobe a maestria que ele supõe. O resto é a 'maestria_suposta'. O erro ao avaliar o potencial de quem quer contratar vai de 'erro_potencial_maximo' (olheiro 0) a 'erro_potencial_minimo' (olheiro 100).",
 		"revela_favoritos": 60,
