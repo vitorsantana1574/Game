@@ -4,8 +4,7 @@ signal fechar_pedido
 
 const Tema = preload("res://ui/temas/tema_draft.gd")
 const Mapa = preload("res://ui/partida/mapa_caldeira.gd")
-const Fichas = preload("res://ui/partida/fichas_combate.gd")
-const Texturas = preload("res://ui/componentes/texturas_webp.gd")
+const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
 const Icones = preload("res://ui/partida/icones_transmissao.gd")
 const Item = preload("res://ui/partida/botao_item_placar.gd")
 const PlacarSuperior = preload("res://ui/partida/placar_superior.gd")
@@ -15,7 +14,6 @@ const TITULOS: Array[String] = ["A/M/A", "Farm", "Ouro"]
 const LARGURAS: Array[int] = [63, 46, 67]
 const LARGURA_ITENS: int = 153
 
-var _atlas: Texture2D
 var _linhas: Dictionary = {}
 var _colunas: Array[Control] = []
 var _corpo: VBoxContainer
@@ -26,7 +24,6 @@ var _item_selecionado: Button
 
 
 func preparar(partida: Dictionary, titulo_painel: String = "Placar individual") -> void:
-	_atlas = Texturas.carregar("res://assets/sprites/campeoes/fichas_caldeira.webp")
 	add_theme_stylebox_override("panel", Tema.caixa(Color("#12212a"), Color("#657e88"), 9))
 	_corpo = VBoxContainer.new()
 	_corpo.add_theme_constant_override("separation", 5)
@@ -234,12 +231,12 @@ func _retrato(id: String, nome: String, cor: Color) -> Control:
 	var moldura: PanelContainer = PanelContainer.new()
 	moldura.add_theme_stylebox_override("panel", Tema.caixa(Color("#1b303b"), cor.darkened(0.45), 1))
 	moldura.tooltip_text = nome
-	var i: int = Fichas.RETRATOS.get(id, -1)
-	if i >= 0 and _atlas != null:
+	var icone: Texture2D = Retratos.icone(id)
+	if icone != null:
 		var recorte: AtlasTexture = AtlasTexture.new()
-		recorte.atlas = _atlas
+		recorte.atlas = icone
 		recorte.filter_clip = true
-		recorte.region = Rect2(i * 96, 0, 96, 96)
+		recorte.region = Retratos.regiao_icone()
 		moldura.add_child(_imagem(recorte, 36))
 	else:
 		var sigla: Label = _valor(nome.left(2).to_upper(), 36, 16, cor)

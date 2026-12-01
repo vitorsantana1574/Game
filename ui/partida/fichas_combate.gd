@@ -3,8 +3,7 @@ extends Control
 
 signal selecao_alterada
 
-const Texturas = preload("res://ui/componentes/texturas_webp.gd")
-const RETRATOS: Dictionary = {"eirafim": 0, "marulva": 1, "luminela": 2, "ravineo": 3, "veluria": 4, "clavento": 5}
+const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
 const CORES: Array[Color] = [Color("#86e9ff"), Color("#ffac92")]
 const FUNDO: Color = Color("#0c1721")
 const QUEDA: float = 0.52
@@ -12,7 +11,7 @@ const RETORNO: float = 0.68
 const RAIO: float = 17.5
 
 var animar: bool = true
-var _atlas: Texture2D
+var _icones: Dictionary[String, Texture2D] = {}
 var _fichas: Dictionary = {}
 var _quedas: Dictionary = {}
 var _retornos: Dictionary = {}
@@ -23,7 +22,14 @@ var _ultima_ficha: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	_atlas = Texturas.carregar("res://assets/sprites/campeoes/fichas_caldeira.webp")
+
+
+func preparar_retratos(jogadores: Array) -> void:
+	_icones.clear()
+	for jogador: Dictionary in jogadores:
+		var id: String = jogador["campeao"]
+		if not _icones.has(id):
+			_icones[id] = Retratos.icone(id)
 
 
 func reiniciar() -> void:
@@ -135,12 +141,11 @@ func _desenhar_ficha(ficha: Dictionary, ponto: Vector2, raio: float, opacidade: 
 	var cor: Color = Color("#c6d2db") if caida else CORES[ficha["time"]]
 	draw_circle(ponto + Vector2(1.5, 3.0), raio + 2.5, Color("#071019a0") * Color(1, 1, 1, opacidade), true, -1.0, true)
 	draw_circle(ponto, raio + 1.5, Color(FUNDO, 0.95 * opacidade), true, -1.0, true)
-	var indice: int = RETRATOS.get(ficha["campeao"], -1)
-	if indice >= 0 and _atlas != null:
+	var icone: Texture2D = _icones.get(ficha["campeao"])
+	if icone != null:
 		var interno: float = raio - 1.1
-		var recorte: Rect2 = Rect2(indice * 96, 96 if caida else 0, 96, 96)
-		draw_texture_rect_region(_atlas, Rect2(ponto - Vector2.ONE * interno, Vector2.ONE * interno * 2.0),
-			recorte, Color(1, 1, 1, opacidade))
+		draw_texture_rect_region(icone, Rect2(ponto - Vector2.ONE * interno, Vector2.ONE * interno * 2.0),
+			Retratos.regiao_icone(caida), Color(1, 1, 1, opacidade), false, true)
 	else:
 		var fonte: Font = get_theme_default_font()
 		var sigla: String = ficha["sigla"]

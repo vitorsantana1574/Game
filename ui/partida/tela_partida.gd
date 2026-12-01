@@ -102,6 +102,7 @@ func _montar() -> void:
 		_mapa.animar = bool(prefs.get_value("abertura", "animacao", true))
 	_montar_bancada()
 	_corpo.add_child(_mapa)
+	_mapa.preparar_retratos(_partida["jogadores"])
 	_montar_painel_direito()
 	_placar_individual = PlacarTransmissao.new()
 	_campo.add_child(_placar_individual)

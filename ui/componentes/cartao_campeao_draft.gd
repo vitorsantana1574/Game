@@ -1,7 +1,7 @@
 extends Button
 
 const Tema = preload("res://ui/temas/tema_draft.gd")
-const Texturas = preload("res://ui/componentes/texturas_webp.gd")
+const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
 const ONDA = preload("res://ui/componentes/onda_escolha_draft.gdshader")
 const DURACAO_ESCOLHA: float = 0.62
 const CLASSES: Dictionary = {
@@ -91,14 +91,12 @@ func configurar(campeao: Dictionary, dados: Dictionary, em_foco: bool, rota: Str
 	if _campeao.is_empty():
 		_campeao = campeao
 		_cor_classe = CLASSES.get(campeao.get("classe"), Tema.SUAVE)
-		var caminho: String = "res://assets/sprites/campeoes/%s.webp" % campeao["id"]
-		if ResourceLoader.exists(caminho) or FileAccess.file_exists(caminho):
-			var retrato: Texture2D = Texturas.carregar(caminho)
-			if retrato != null:
-				_tem_retrato = true
-				_material.set_shader_parameter("retrato", retrato)
-				_material.set_shader_parameter("proporcao_retrato", float(retrato.get_width()) / retrato.get_height())
-				_material.set_shader_parameter("tem_retrato", true)
+		var retrato: Texture2D = Retratos.carta(campeao["id"])
+		if retrato != null:
+			_tem_retrato = true
+			_material.set_shader_parameter("retrato", retrato)
+			_material.set_shader_parameter("proporcao_retrato", float(retrato.get_width()) / retrato.get_height())
+			_material.set_shader_parameter("tem_retrato", true)
 		var nome: String = str(campeao["nome"])
 		_sigla.text = nome.left(2).to_upper()
 		_nome.text = nome

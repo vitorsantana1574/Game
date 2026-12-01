@@ -1,6 +1,6 @@
 # Retratos de campeões em Crystal Legends
 
-Padrão de apresentação registrado em 01/12/2026. A mesma pintura serve como fonte para três recortes, cada um preparado para o tamanho em que aparece. O teste usou Prismora, Kordume e Dorsálio. As artes e a tela de sumário continuam em avaliação.
+Padrão de apresentação registrado em 01/12/2026. A mesma pintura serve como fonte para três recortes, cada um preparado para o tamanho em que aparece. Os 30 campeões estão no draft, na Caldeira e nos placares. A inspeção do campeão no draft carrega o retrato de sumário ao abrir a ficha e o libera ao fechá-la.
 
 ## Tamanhos, recortes e usos
 
@@ -17,7 +17,7 @@ Os limites referem-se aos pixels **da área que desenha o retrato**, já com a e
 1. Guarde a pintura original em alta resolução como matriz. Gere cada WebP diretamente dessa matriz, com redução de alta qualidade (por exemplo, Lanczos). Prepare o recorte antes de reduzir. Use transparência nas fichas e preserve a proporção dos retratos maiores.
 2. Centre o detalhe que sobrevive no menor ícone. Em Prismora, use o rosto e a luz da lente. Em Kordume, as presas e a faixa vermelha são mais legíveis que a quilha inteira. Em Dorsálio, as costelas claras precisam continuar separadas da carapaça escura, com os olhos visíveis quando o tamanho permitir. Em 19 px, avalie se a ficha é reconhecível pela forma e pelo contraste.
 3. Use filtragem linear para essas pinturas na Godot. Para atlas, limite a amostragem à região do ícone (`AtlasTexture.filter_clip` ou `clip_uv` no desenho manual). Se houver grande redução ou cintilação no movimento, compare mipmaps em Compatibility. O carregador atual decodifica WebP em `ImageTexture`; mipmaps exigem geração explícita nesse caminho. Confira também nitidez quando a câmera muda de zoom, borda do círculo, estado abatido, legibilidade do nome e proporção do rosto.
-4. Mantenha os identificadores do catálogo. Use `assets/sprites/campeoes/<id>.webp` para a carta (caminho já consultado pelo draft). Para integração futura, reserve `assets/sprites/campeoes/icones/<id>.webp` para os estados da ficha e `assets/sprites/campeoes/sumario/<id>.webp` para a arte grande. Carregue por demanda pelo `id`. Preserve os seis retratos e o atlas atuais durante a migração. O vínculo entre campeão e arte pertence à apresentação.
+4. Mantenha os identificadores do catálogo. [O carregador de retratos](../../ui/componentes/retratos_campeoes.gd) consulta `assets/sprites/campeoes/<id>.webp` para a carta, `assets/sprites/campeoes/icones/<id>.webp` para os estados da ficha e `assets/sprites/campeoes/sumario/<id>.webp` para a arte grande. Carregue por demanda pelo `id`. O vínculo entre campeão e arte pertence à apresentação.
 
 ## Medições
 

@@ -89,6 +89,10 @@ func _ready() -> void:
 	_dimensionar()
 
 
+func preparar_retratos(jogadores: Array) -> void:
+	_fichas.preparar_retratos(jogadores)
+
+
 func inicializar(mapa: Dictionary) -> void:
 	geometria.configurar(mapa)
 	for chave: String in _efeitos.keys():

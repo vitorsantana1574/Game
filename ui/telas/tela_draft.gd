@@ -4,6 +4,7 @@ const Tema = preload("res://ui/temas/tema_draft.gd")
 const Cartao = preload("res://ui/componentes/cartao_campeao_draft.gd")
 const Lado = preload("res://ui/componentes/lado_draft.gd")
 const Texturas = preload("res://ui/componentes/texturas_webp.gd")
+const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const PARTIDA: String = "res://ui/partida/tela_partida.tscn"
 const SEDE: String = "res://ui/telas/sede_carreira.tscn"
@@ -40,6 +41,7 @@ var _ficha: PanelContainer
 var _ficha_corpo: VBoxContainer
 var _ficha_rolagem: ScrollContainer
 var _ficha_titulo: Label
+var _arte_ficha: TextureRect
 var _botao_ficha: Button
 var _linha: Line2D
 var _confirmacao: ConfirmationDialog
@@ -455,6 +457,7 @@ func _inspecionar(id: String, lado: String) -> void:
 	_origem = _cartoes[id] if lado.is_empty() else _lados[lado].destino(id)
 	_atualizar_cartoes()
 	_apagar_filhos(_ficha_corpo)
+	_arte_ficha = null
 	var ficha: Dictionary = _campeoes_draft[id]
 	var campeao: Dictionary = _catalogo[id]
 	_ficha_titulo.text = str(campeao["nome"])
@@ -466,6 +469,14 @@ func _inspecionar(id: String, lado: String) -> void:
 		posicoes, campeao.get("curva_nome", "")], 15, Tema.CIANO)
 	resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ficha_corpo.add_child(resumo)
+	var arte: Texture2D = Retratos.sumario(id)
+	if arte != null:
+		_arte_ficha = TextureRect.new()
+		_arte_ficha.texture = arte
+		_arte_ficha.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_arte_ficha.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_arte_ficha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ficha_corpo.add_child(_arte_ficha)
 	_ficha_corpo.add_child(HSeparator.new())
 	_ficha_corpo.add_child(Tema.texto("Conhecimento do campeão", 17))
 	_barras_conhecimento(ficha.get("dominio", {}), campeao.get("posicoes", []))
@@ -552,6 +563,10 @@ func _posicionar_ficha() -> void:
 	var y: float = maxf(12.0, quadro.y - altura - 12.0)
 	if not _compacto:
 		y = minf(y, maxf(112.0, catalogo.position.y + 76.0))
+	if is_instance_valid(_arte_ficha):
+		var bordas: float = _ficha.get_theme_stylebox("panel").get_minimum_size().x
+		var espaco_da_ficha: float = altura - 165.0
+		_arte_ficha.custom_minimum_size.y = maxf(0.0, minf(largura - bordas - 14.0, espaco_da_ficha))
 	_ficha_rolagem.custom_minimum_size.y = maxf(30.0, minf(_ficha_corpo.get_combined_minimum_size().y + 2.0, altura - 103.0))
 	_ficha.position = Vector2(x, y)
 	_ficha.size = Vector2(largura, 0)
@@ -569,6 +584,8 @@ func _fechar_ficha(restaurar: bool = false) -> void:
 	if not is_instance_valid(_ficha):
 		return
 	_ficha.hide()
+	_apagar_filhos(_ficha_corpo)
+	_arte_ficha = null
 	_linha.clear_points()
 	_inspecionado = ""
 	if restaurar and is_instance_valid(_origem) and _origem.is_visible_in_tree():
