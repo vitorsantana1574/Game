@@ -953,7 +953,7 @@ Detalhes: **[A DEFINIR]**
 - [x] Contratação do elenco, técnico, contratos e economia (salários, verba, empréstimo)
 - [x] Calendário do ano (dias de jogo das etapas e do mundial)
 - [ ] Agenda semanal, treino e ego (energia nas partidas já existe)
-- [x] Campeões fictícios (30, catálogo e laboratório de equilíbrio)
+- [x] Campeões fictícios (50, catálogo e laboratório de equilíbrio)
 - [x] Draft (sistema, IA e patch escondido; tela com o GPT)
 - [x] Simulação de partida (lógica e narração; tela com o GPT)
 - [x] Liga: times rivais, rodadas, tabela, playoffs, acesso e rebaixamento (lógica; telas com o GPT)
