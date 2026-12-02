@@ -24,7 +24,7 @@ Para a parcela de vida máxima inimiga, usei a vida do lutador de referência do
 |---|---:|---:|---:|
 | Orvante | 64% | 133 (133) | 180 (179) |
 | Bruméria | 68% | 139 (129) | 218 (224) |
-| Dorsálio | 75% | 157 (150) | 239 (225) |
+| Dorsálio | 62% | kit revisto em 02/12 | — |
 | Calzugo | 65% | 131 (135) | 185 (181) |
 | Vedrassa | 62% | 126 (124) | 188 (186) |
 | Ravíneo | 85% | 492 (495) | 628 (640) |
@@ -368,72 +368,106 @@ A tabela usa dano bruto num alvo sem atributos de itens. No nível 3 entram as d
 
 ### Dorsálio, o demolidor de costelas
 
+> Kit revisto pelo Claude em 02/12/2026, com autorização do dono: o dano pela vida do alvo saiu (o laboratório não conseguia equilibrá-lo e ele ficava em 43%), e entraram rachaduras que abrem a defesa do rival para a equipe e um atordoamento em área na especial.
+
 ```json
 {
   "id": "dorsalio",
   "nome": "Dorsálio",
   "titulo": "o demolidor de costelas",
   "classe": "tanque",
-  "posicoes": ["topo"],
-  "tema": "Um trabalhador de mina costeira maneja um aríete com costelas de cerâmica articuladas. Ele abre fendas estreitas para ninguém precisar escavar parede inteira.",
+  "posicoes": [
+    "topo"
+  ],
+  "tema": "Um trabalhador de mina costeira maneja um aríete com costelas de cerâmica articuladas. Ele não derruba a parede inteira: abre rachaduras no ponto certo para o resto da equipe passar.",
   "curva_de_forca": "constante",
   "dificuldade": 1,
   "dependencia_macro": 1,
   "recurso": {
     "tipo": "nenhum",
-    "maximo": [0, 0],
-    "regeneracao_5s": [0, 0]
+    "maximo": [
+      0,
+      0
+    ],
+    "regeneracao_5s": [
+      0,
+      0
+    ]
   },
   "atributos": {
-    "vida": [680, 109.18],
-    "armadura": [40, 4.95],
-    "resistencia_magica": [31, 2.02],
-    "dano_fisico": [58, 3.54],
-    "velocidade_ataque": [0.62, 2.5],
+    "vida": [
+      680,
+      109.18
+    ],
+    "armadura": [
+      40,
+      4.95
+    ],
+    "resistencia_magica": [
+      31,
+      2.02
+    ],
+    "dano_fisico": [
+      58,
+      3.54
+    ],
+    "velocidade_ataque": [
+      0.62,
+      2.5
+    ],
     "alcance": 125,
     "velocidade_movimento": 335
   },
   "passiva": {
-    "nome": "Chão de volta",
-    "descricao": "Dorsálio ganha fôlego se encarar o mesmo oponente de frente.",
-    "efeito": "Acertar duas habilidades no mesmo campeão em até 10 s recupera 5% da própria vida máxima ao longo de 3 s. Intervalo de 16 s. Cura afetada por anticura e não se acumula."
+    "nome": "Escora rachada",
+    "descricao": "Cada golpe de Dorsálio deixa a defesa do rival mais fina para a equipe toda.",
+    "efeito": "Cada habilidade que acerta um campeão abre uma rachadura nele por 4 s, até 3: cada rachadura tira 6% da armadura e da resistência mágica dele contra todos. Na terceira rachadura, o campeão fica atordoado por 0,5 s e as rachaduras se desfazem. O atordoamento tem intervalo de 12 s por campeão."
   },
   "habilidades": [
     {
       "posicao": 1,
       "nome": "Fenda estreita",
-      "descricao": "Enfia a cabeça do aríete numa linha curta.",
+      "descricao": "Enfia a cabeça do aríete numa linha curta e trava o passo de quem estiver na frente.",
       "narracao": "{campeao} abre uma fenda na linha de frente!",
       "tipo_dano": "magico",
       "alvo": "linha",
       "dano": {
-        "base": [10, 1.08],
+        "base": [
+          22,
+          2.4
+        ],
         "proporcoes": {
           "dano_fisico_bonus": 0.0,
           "poder_magico": 0.0,
-          "vida_maxima_alvo_pct": 0.018,
+          "vida_maxima_alvo_pct": 0,
           "vida_perdida_alvo_pct": 0,
-          "vida_maxima_propria_pct": 0.00782
+          "vida_maxima_propria_pct": 0.012
         }
       },
       "custo": 0,
       "recarga": 9.2,
       "efeitos": [
-        "Alcance 360, largura 75",
+        "Alcance 400, largura 75",
         "Atinge só o primeiro campeão na linha",
-        "O dano percentual se aplica a campeões. Em monstros, vale apenas o dano base e suas proporções de atributos"
+        "Lentidão de 25% por 1 s"
       ],
-      "tags": ["antitanque"]
+      "tags": [
+        "controle",
+        "rachadura"
+      ]
     },
     {
       "posicao": 2,
       "nome": "Trava de pedreira",
-      "descricao": "Abre as costelas do aríete para amortecer o próximo impacto.",
+      "descricao": "Abre as costelas do aríete para amortecer os próximos impactos.",
       "narracao": "{campeao} ancora o aríete e absorve o impacto!",
       "tipo_dano": "magico",
       "alvo": "si_mesmo",
       "dano": {
-        "base": [0, 0.0],
+        "base": [
+          0,
+          0.0
+        ],
         "proporcoes": {
           "dano_fisico_bonus": 0.0,
           "poder_magico": 0.0,
@@ -443,65 +477,81 @@ A tabela usa dano bruto num alvo sem atributos de itens. No nível 3 entram as d
         }
       },
       "custo": 0,
-      "recarga": 9.2,
-      "efeitos": ["Escudo em si de 2% da própria vida máxima por 2 s"],
-      "tags": ["escudo", "vida_propria"]
+      "recarga": 11.5,
+      "efeitos": [
+        "Escudo em si de 7% da própria vida máxima por 2,5 s",
+        "Enquanto o escudo durar, o próximo ataque básico de Dorsálio abre uma rachadura no alvo"
+      ],
+      "tags": [
+        "escudo",
+        "vida_propria",
+        "rachadura"
+      ]
     },
     {
       "posicao": 3,
       "especial": true,
       "nome": "Quebra da galeria",
-      "descricao": "Quebra a escora à frente do rival e abre espaço para dar mais um passo.",
-      "narracao": "{campeao} derruba a escora diante de {alvo}!",
+      "descricao": "Derruba a galeria à frente e prende quem estiver embaixo.",
+      "narracao": "{campeao} derruba a galeria em cima de {alvo}!",
       "tipo_dano": "magico",
-      "alvo": "unico",
+      "alvo": "area",
       "dano": {
-        "base": [9.9, 1.13],
+        "base": [
+          20,
+          2.2
+        ],
         "proporcoes": {
           "dano_fisico_bonus": 0.0,
           "poder_magico": 0.0,
-          "vida_maxima_alvo_pct": 0.018,
+          "vida_maxima_alvo_pct": 0,
           "vida_perdida_alvo_pct": 0,
-          "vida_maxima_propria_pct": 0.00826
+          "vida_maxima_propria_pct": 0.01
         }
       },
       "custo": 0,
       "recarga": 80.5,
       "efeitos": [
-        "Alcance 285",
-        "Lentidão de 30% por 2 s",
-        "O dano percentual se aplica a campeões",
+        "Alcance 450: retângulo 450 × 220 à frente",
+        "Aviso de 0,5 s antes de desabar",
+        "Atordoa por 0,9 s",
+        "Abre 2 rachaduras em cada campeão atingido",
         "Disponível a partir do nível 6."
       ],
-      "tags": ["antitanque", "controle"]
+      "tags": [
+        "controle",
+        "area",
+        "engaje",
+        "rachadura"
+      ]
     }
   ],
   "build_recomendada": [
     "Grevas de Ferro",
     "Coração do Titã",
     "Armadura Viva de Cristal",
-    "Escudo do Guardião",
-    "Manto dos Ventos Gélidos"
+    "Medalhão dos Eternos",
+    "Escudo do Guardião"
   ],
   "itens_alternativos": [
     {
       "item": "Égide de Aço",
-      "quando": "contra cura sustentada de rivais que atacam a linha de frente",
-      "substitui": "Manto dos Ventos Gélidos"
+      "quando": "contra atiradores de ataques básicos",
+      "substitui": "Escudo do Guardião"
     },
     {
       "item": "Couraça do Gigante de Pedra",
       "quando": "contra crítico sem ameaça mágica relevante",
-      "substitui": "Escudo do Guardião"
+      "substitui": "Armadura Viva de Cristal"
     },
     {
-      "item": "Medalhão dos Eternos",
-      "quando": "quando é mais importante proteger o time da abertura",
-      "substitui": "Armadura Viva de Cristal"
+      "item": "Manto dos Ventos Gélidos",
+      "quando": "contra dano misto em lutas longas",
+      "substitui": "Medalhão dos Eternos"
     }
   ],
-  "forte_contra": "Linha de frente de vida alta que aceita trocas prolongadas no corpo a corpo.",
-  "fraco_contra": "Atiradores de alcance longo e equipes que recusam contato direto."
+  "forte_contra": "Linhas de frente que dependem de armadura e resistência: as rachaduras abrem caminho para a equipe.",
+  "fraco_contra": "Atiradores de alcance longo e equipes que recusam contato direto; sozinho, causa pouco dano."
 }
 ```
 

@@ -673,6 +673,16 @@ class Luta:
                     u.invocacoes.append({"fim": t + pas["duracao"], "proximo": t + pas["intervalo"], "intervalo": pas["intervalo"],
                                          "valor": valor, "tipo": d["tipo"], "raio": 0, "x": u.x, "y": u.y, "passiva": True})
                     u.passiva_disparos += 1
+        if pas.get("tipo") == "rachaduras":  # Dorsálio: tira armadura e RM do alvo; na 3ª, atordoa
+            n, ate = u.pontos.get(alvo, (0, -1.0))
+            n = min(pas["maximo"], (n if ate >= t else 0) + h["mecanica"].get("rachaduras", 1))
+            alvo.exposto = (max(pas["pct"] * n, alvo.exposto[0] if alvo.exposto[1] > t else 0.0), t + pas["duracao"])
+            if n >= pas["maximo"] and u.eco_bloqueio.get(alvo, -1.0) <= t:
+                self.atordoar(u, alvo, pas["atordoamento"])
+                u.eco_bloqueio[alvo] = t + pas["recarga_por_alvo"]
+                u.passiva_disparos += 1
+                n = 0
+            u.pontos[alvo] = (n, t + pas["duracao"])
         if pas.get("tipo") == "silencio_por_ecos":  # Dóbrio
             n, ate = u.ecos.get(alvo, (0, -1.0))
             n = (n if ate >= t else 0) + 1
