@@ -147,7 +147,7 @@ Com essa divisão:
 ## 4. Próximos passos
 
 1. **Dono:** aprova ou muda as vagas acima.
-2. **GPT:** escreve as 20 propostas no formato do guia (seção 6), com nomes e temas novos dentro da identidade de ofícios.
+2. ~~GPT: escreve as 20 propostas~~ — **feito pelo Claude a pedido do dono (02/12)**: [proposta do lote 2](../propostas/campeoes_lote2.md), aguardando aprovação.
 3. **Claude:**
    - converte para `data/campeoes/` e roda o laboratório 5x5 com os 50;
    - ajusta os campeões da tabela de força acima e propõe 2 ou 3 itens novos se o catálogo pedir;

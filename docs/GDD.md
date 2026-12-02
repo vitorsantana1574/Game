@@ -584,6 +584,7 @@ Fase de banimentos e escolhas antes de cada partida.
 - **Decidido em 01/12:** com 30 campeões, o fearless completo não fecha numa MD5 (no jogo 5, cada time teria só 10 campeões livres antes dos 10 banimentos). Por isso:
   - **Até lá:** o bloqueio vale para os campeões usados **nos 2 jogos anteriores** da série.
   - **O dono decidiu criar pelo menos mais 20 campeões**, planejados para não repetir o que já existe e mantendo o balanceamento.
+  - 02/12: o dono pediu ao Claude a proposta dos 20 (fichas completas: habilidades, posições, atributos e foco de cada um). Está em `docs/propostas/campeoes_lote2.md`, aguardando aprovação antes da conversão e do laboratório.
   - **Quando o catálogo chegar a 40**, o fearless completo liga sozinho (`fearless_completo_a_partir_de` em `data/config/draft.json`).
 
 ### 8.5 Campeões no jogo
