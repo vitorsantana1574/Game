@@ -1,124 +1,174 @@
-# Proposta: agenda semanal, treino e ego
+# Proposta: agenda semanal, treino e ego (revisão 2)
 
-> **Situação:** proposta para aprovação do dono do projeto, escrita pelo Claude em 02/12/2026. Completa as seções 6.1, 6.5 e 6.6 do GDD com regras e números. Os números são ponto de partida: depois da aprovação, eu os ajusto no simulador de temporadas até baterem com as metas da seção 9.
+> **Situação:** segunda versão, escrita pelo Claude em 02/12/2026 com as respostas do dono do projeto à primeira. Completa as seções 6.1, 6.5 e 6.6 do GDD. Os números foram testados num modelo de balanceamento (`tools/prototipos/simulador_agenda.py`): uma temporada de liga com um jogo por semana e três MD5 no fim, simulada 300 vezes para cada plano. Depois da aprovação, a calibração final é feita no simulador de temporadas do jogo.
 
-## 1. O que muda para quem joga
+**O que mudou desde a primeira versão, a pedido do dono:**
+- **Dois turnos por dia** (manhã e tarde).
+- **Relaxar é pago:** hidromassagem, passeio, spa. O descanso continua de graça e passa a ser necessário (seção 4).
+- **Indisposições e lesões leves:** dão motivo para descansar e para ter reservas (seção 4.3).
+- **Reservas vão aos dias de jogo oficial**, para entrar se alguém passar mal (seção 2.2).
+- **Maestria:** sobe com treino e jogo, se desgasta até 60 sem uso, e o título muda (seção 3.3).
+- **Ego cresce com o tamanho do palco:** devagar na regional e rápido no mundial, para os custos iniciais caberem no caixa (seção 5.2).
+- **Mais formas de subir a satisfação** (seção 5.4), e quem está muito insatisfeito se recusa a treinar.
 
-Hoje o elenco treina sozinho, no plano automático do técnico, e todo dia é descanso. Com esta proposta, o gestor passa a decidir:
+## 1. A ideia
 
-1. **o que cada jogador faz em cada dia da semana**: treinar, descansar ou relaxar;
-2. **em que cada um melhora**: Micro, Farm, Macro, Mental, Resistência ou domínio de campeões;
-3. **quanto cansa o elenco**: a energia gasta no treino aparece nas MD5 e no mundial;
-4. **como lida com as pessoas**: conversas, promessas e capitão, porque treino pesado e banco irritam, principalmente quem tem ego alto.
+Não existe agenda perfeita:
+- treinar mais faz evoluir mais rápido, mas cansa, irrita e aumenta a chance de alguém ficar de fora;
+- descansar não custa nada, mas não ensina nada;
+- relaxar recupera mais e deixa o elenco feliz, mas custa dinheiro;
+- repetir um treino rende cada vez menos;
+- o plano bom para um jovem de Resistência alta é ruim para um veterano de Resistência baixa.
 
-A ideia central: **não existe agenda perfeita.** Treinar mais faz o time evoluir mais rápido, mas cansa e irrita. Treinar uma coisa só rende cada vez menos. E o melhor plano para um jovem de potencial é diferente do melhor plano para um veterano.
+## 2. Agenda
 
-## 2. Agenda semanal
+### 2.1 A semana
 
-- A semana tem 7 dias, e cada jogador faz **uma atividade por dia**.
-- O gestor monta um **modelo de semana** que se repete sozinho até ser trocado. Pode montar um modelo para o time inteiro e mudar dias de jogadores específicos.
-- **Dia de jogo oficial** ocupa o dia de quem joga, sem treino. Os reservas que não jogam fazem a atividade marcada.
-- **Modelos prontos**, para quem não quer montar tudo:
+- Cada jogador tem **dois turnos por dia** (manhã e tarde), sete dias por semana. Cada turno recebe uma atividade.
+- O gestor monta um **modelo de semana** que se repete sozinho. Pode montar um modelo para o time e mudar turnos de jogadores específicos.
+- Toda noite há recuperação de energia, qualquer que tenha sido o dia.
+- **Modelos prontos:**
 
-| Modelo | Semana | Para quê |
+| Modelo | Turnos de segunda a sábado (12) | Para quê |
 |---|---|---|
-| Leve | 3 treinos, 2 relaxar, 2 descanso | Semana de playoff, elenco cansado, satisfação baixa |
-| Equilibrado | 5 treinos variados, 1 relaxar, 1 descanso | Padrão. Rende o mesmo que o plano automático de hoje |
-| Intenso | 6 treinos, 1 descanso | Pré-temporada e pausas. Evolui mais, cansa e irrita |
-| Do técnico | O técnico decide pelo foco de cada jogador | Quem prefere delegar. Quanto melhor o técnico, melhor o plano |
+| Leve | 5 treinos, 5 descansos, 2 relaxar | Semana de playoff, elenco cansado ou irritado |
+| Equilibrado | 8 treinos, 3 descansos, 1 relaxar | O padrão: rende o mesmo que o treino automático de hoje |
+| Intenso | 10 treinos, 2 descansos | Pré-temporada e pausas: rende uns 25% a mais, cansa e irrita |
+| Do técnico | O técnico decide por jogador | Para delegar. Quanto melhor o técnico, melhor o plano |
 
-- **Os rivais** continuam no plano do técnico deles. Isso mantém o equilíbrio já calibrado e a simulação rápida.
+- **Os rivais** continuam no plano automático do técnico deles, que equivale ao Equilibrado. Assim, o equilíbrio da liga calibrado até aqui continua valendo.
+- **Dois turnos não quebram o jogo:** o dia continua sendo processado uma vez, só que com duas atividades. O custo fica na tela, que mostra uma grade de 7 dias por 2 turnos para cada jogador. Por isso os modelos prontos e a cópia de um jogador para outro são importantes.
+
+### 2.2 Dia de jogo oficial: os reservas vão junto
+
+- No dia de um jogo oficial, **titulares e reservas ficam concentrados** e ninguém treina.
+- Os reservas assistem ao jogo, o que vale meio turno de análise, e não gastam energia.
+- **Se um titular ficar indisposto** no dia (seção 4.3), o reserva da posição entra.
+- **Sem reserva da posição**, entra o melhor reserva disponível, com a penalidade de jogar fora da posição.
+- **Sem cinco jogadores disponíveis**, o time perde por W.O.
+- **Entre os jogos de uma MD3 ou MD5**, o gestor pode trocar titulares por reservas. Isso dá o rodízio que a seção 6.1 do GDD pede para o mundial.
 
 ## 3. Modalidades
 
-Os ganhos abaixo são por sessão (um dia). Eles passam pelos mesmos fatores da evolução de hoje: idade, distância até o potencial, valor atual do atributo e qualidade do técnico. Ou seja, o jovem de potencial ganha bem mais do que o veterano com a mesma sessão.
+Ganhos brutos por turno. Eles passam pelos fatores que já existem: idade, distância até o potencial, valor atual do atributo e qualidade do técnico. O jovem de potencial ganha muito mais do que o veterano com o mesmo turno.
 
-| Modalidade | Ganhos por sessão | Energia | Observações |
+| Atividade | Ganhos por turno | Energia por turno (Resistência 50) | Dinheiro |
 |---|---|---|---|
-| **X1 entre jogadores** | Micro 0,045 · Farm 0,025 · domínio: campeão principal +1,2, secundário +0,6 | −8 | A única que treina campeão. O gestor escolhe até 2 campeões. |
-| **Treino puro de farm** | Farm 0,06 | −5 | Não treina campeão. Para o suporte quase não rende, e a tela avisa. |
-| **Análise de partidas** | Macro 0,05 · Mental 0,01 | −3 | Treino de cabeça: cansa pouco. |
-| **Partida interna titulares × reservas** | Macro 0,075 · Micro 0,02 | −6 (todos os 10) | Exige 10 jogadores. É o treino de Macro mais forte. Ver 3.2. |
-| **Dia de relaxar** | Mental 0,01 · Resistência 0,01 · satisfação +1,5 | recupera 130% de um descanso | De graça. |
-| **Acompanhamento psicológico** | Mental 0,03 · Resistência 0,02 · ego −0,5 | recupera como descanso | R$ 250 por sessão. Na Fase 2, o psicólogo contratado deixa de cobrar por sessão. |
-| **Descanso** | nada | recupera 100% | — |
+| **X1 entre jogadores** | Micro 0,024 · Farm 0,014 · maestria: principal +0,7, secundário +0,35 | −6 | — |
+| **Treino puro de farm** | Farm 0,032 | −4 | — |
+| **Análise de partidas** | Macro 0,026 · Mental 0,006 | −2 | — |
+| **Partida interna titulares × reservas** | Macro 0,040 · Micro 0,010 | −5 (todos os 10) | — |
+| **Descanso** | nada | +3 | grátis |
+| **Relaxar** (hidromassagem, passeio, spa) | Mental 0,004 · Resistência 0,004 · satisfação +0,8 (até +3 por semana) | +4,5 | R$ 60 por jogador |
+| **Acompanhamento psicológico** | Mental 0,016 · Resistência 0,010 · ego −0,3 | +3 | R$ 150 por jogador |
 
-### 3.1 Regras que impedem uma modalidade de dominar
+**Observações:**
+- O farm puro para o suporte quase não rende, e a tela avisa.
+- A partida interna exige 10 jogadores. Um reserva que vence o titular da posição em duas internas seguidas gera o aviso "está pedindo vaga". Recusar a vaga a ele duas vezes conta como banco prolongado (−3 de satisfação).
+- O custo de energia do treino segue a Resistência, como o das partidas: Resistência alta gasta menos.
 
-- **Monotonia:** a partir da 4ª sessão da mesma modalidade na semana, cada sessão extra rende 60% da anterior. Variar compensa.
-- **Energia baixa rende menos:** treino com energia abaixo de 50 rende metade e conta em dobro para a carga (ver 5.1).
-- **Atributo alto sobe devagar e jovem sobe rápido:** isso já existe na evolução de hoje e continua igual.
-- **Partida oficial também ensina:** cada jogo oficial vale meia sessão de análise para quem joga. O banco não ganha isso.
-- **A queda com a idade continua:** a partir de 27 anos o Micro cai, depois o Farm, a Resistência, o Macro e o Mental (GDD 8.14). Treinar desacelera a queda, mas não a apaga.
+### 3.1 O que impede uma modalidade de dominar
 
-**Medida de referência:** o modelo Equilibrado dá, por mês, perto do que o plano automático dá hoje (cerca de 1,3 ponto bruto somando os atributos, antes dos fatores). A meta da calibração é:
-- uma agenda bem pensada para cada jogador rende até **20% a mais** que o plano automático;
-- o modelo Intenso rende cerca de **15% a mais**, mas o elenco chega cansado e irritado.
+- **Monotonia:** a partir do 6º turno da mesma modalidade na semana, cada turno rende metade.
+- **Energia baixa:** treino com energia abaixo de 50 rende metade.
+- **Insatisfação:** abaixo de 25, o jogador treina com 70% de rendimento; abaixo de 10, se recusa a treinar (os turnos de treino viram descanso).
+- **Jogo oficial ensina:** cada jogo vale meio turno de análise para quem está concentrado.
 
-### 3.2 Partida interna titulares × reservas
+### 3.2 Resultado no modelo (Resistência 50, uma temporada)
 
-- É simulada de forma resumida, como as partidas entre rivais, e o resultado aparece no resumo da semana.
-- O reserva que vence o duelo da posição dele ganha **satisfação +2**.
-- Se um reserva vencer o titular da posição em **duas internas seguidas**, o gestor recebe um aviso: "X está pedindo vaga". Recusar a vaga a ele duas vezes conta como banco prolongado (−3 de satisfação a mais).
-- Não dá experiência: experiência continua vindo só de jogo oficial (GDD 8.14).
+| Plano | Evolução (automático de hoje = 1,00) | Energia nos jogos da liga | Energia nas MD5 | Dias fora por indisposição | Satisfação no fim (ego baixo / alto) | Custo por jogador |
+|---|---|---|---|---|---|---|
+| Equilibrado | 1,04 | 95 | 76 | 2 | 71 / 71 | R$ 256/mês |
+| Leve | 0,68 | 100 | 95 | 2 | 77 / 77 | R$ 512/mês |
+| Intenso | 1,24 | 69 | 50 | 10 | 45 / **37** | — |
+| Intenso compensado (relaxar 1×/semana + confraternização mensal) | 1,26 | 72 | 53 | 9 | 58 / 50 | R$ 480/mês |
+| Sem descanso nenhum | 0,86 | 41 | 26 | 20 | 31 / **17** | — |
+| Só X1 | 0,56 | 50 | 34 | 8 | 53 / 49 | — |
 
-### 3.3 Domínio de campeões
+**Como ler:**
+- **Equilibrado** é a referência: não cansa, quase ninguém fica de fora e rende o mesmo que o treino de hoje.
+- **Intenso** rende bem mais, mas o time chega às MD5 com metade da energia, perde jogadores para indisposições e o ego alto fica insatisfeito (abaixo de 40 em uns 3 meses). Compensado com relaxar e confraternização, continua rendendo e a satisfação se segura, mas passa a custar dinheiro. **Essa é a escolha de gestão que o jogo pede.**
+- **Sem descanso** rende menos que o Equilibrado: o jogador cansado treina pela metade e fica muito de fora. **Por isso o descanso é necessário, e não um desperdício.**
+- **Só X1** é a pior escolha, por causa da monotonia e da energia.
+- Com **Resistência 30**, o Intenso rende só 0,74 (o jogador vive cansado). Com **Resistência 80**, rende 1,25 e cansa pouco. Conhecer o elenco faz diferença.
+- O resto do ganho de um bom gestor vem de **direcionar** o treino: Micro para quem precisa de Micro, Macro para quem precisa de Macro. Isso o modelo não mostra, porque ele soma os atributos. No jogo, o peso de cada atributo por posição já faz esse direcionamento valer mais, e a meta continua sendo até 20% acima do automático com uma agenda boa e equilibrada.
 
-- O X1 sobe a maestria do campeão principal (+1,2 por sessão) e do secundário (+0,6). O ganho diminui perto do topo: multiplica por (100 − maestria) / 60, com no mínimo 0,2.
-- **Escala:** levar um campeão de Conhecido (41) a Main (80) leva cerca de 40 sessões de X1 com ele como principal, umas 8 semanas de foco. Chegar a Mono (95) leva bem mais.
-- Jogar o campeão em partida oficial dá +0,5.
-- **Desgaste (opcional, ver decisões):** o Main ou Mono que fica 60 dias sem jogar nem treinar perde 1 ponto por semana até 80.
-- **Patch novo** é o momento de treinar: a força escondida dos campeões muda, e quem treina o campeão certo primeiro sai na frente.
+### 3.3 Maestria com campeões
+
+**Faixas (já existem):** desconhecido até 40 · Conhecido 41 a 79 · Main 80 a 94 · Mono 95 a 100.
+
+**Hoje a maestria não muda nunca:** não sobe nem cai. A proposta:
+
+- **Sobe com X1:** +0,7 por turno no campeão principal e +0,35 no secundário, multiplicado por (100 − maestria) / 60, entre 0,2 e 1,2. Sobe rápido no começo e devagar perto do topo.
+- **Sobe jogando:** +0,5 por jogo oficial com o campeão.
+- **Meio caminho andado: sim.** Começar de um campeão que o jogador já conhece encurta muito o caminho. Por exemplo, com o campeão como principal em 3 turnos de X1 por semana:
+  - de 60 (Conhecido) até Main (80): cerca de 4 meses; com 6 turnos de X1 por semana, uns 2 meses;
+  - de 15 (desconhecido) até Main: mais que o dobro do tempo;
+  - de Main até Mono (95): muito lento, de propósito. Mono continua raro.
+- **Segundo favorito: sim.** É exatamente o uso pensado: manter o favorito com um turno de X1 de vez em quando e treinar outro como principal até virar Main.
+- **Desgaste:** campeão Main ou Mono que fica 45 dias sem jogo oficial e sem X1 (como principal ou secundário) perde 1 ponto por semana até chegar a 60. **O título muda junto:** Mono vira Main, Main vira Conhecido. Manter vários Mains exige reservar turnos de X1 para eles, e esse é o custo de ter um leque grande.
+- **O jogador gosta de treinar o próprio favorito:** X1 com o favorito como principal dá satisfação +0,3 por turno, até +1 por semana.
 
 ## 4. Energia
 
-A energia já existe nas partidas (GDD 6.1). A agenda acrescenta o custo do treino e muda a recuperação:
+### 4.1 Recuperação
 
-- **A recuperação diária depende do dia:** 100% num dia de descanso, 130% num dia de relaxar, 50% num dia de treino. Hoje ela é 6 + 8 × Resistência/100 por dia, ou 10 para Resistência 50.
-- **O custo do treino segue a Resistência,** como o das partidas: Resistência alta gasta menos.
-- **Exemplos para Resistência 50, ao longo de uma semana de liga com o jogo oficial:**
-  - Equilibrado: sobra energia (cerca de +14 por semana), então o jogador fica perto de 100 e o modelo não pesa na liga.
-  - Intenso: perde de 5 a 12 por semana, conforme as modalidades. Com muito X1, em umas 3 semanas joga abaixo de 70, e o Micro e o Macro começam a cair.
-  - Leve: recupera rápido (cerca de +35 por semana). Quem sai cansado de uma MD5 volta ao normal em poucos dias. É o modelo das semanas de playoff e do mundial.
+- **Toda noite:** 2 + 3 × Resistência/100, mais 7% do que falta para chegar a 100. Quem está cansado dorme melhor. Assim, a energia não despenca até zero: ela se acomoda num nível que depende do plano e da Resistência.
+- **Turno de descanso:** +3. **Turno de relaxar:** +4,5. Os dois um pouco mais para Resistência alta.
+- **Partida oficial:** 12 por jogo (já existe). Uma MD5 tem de 3 a 5 jogos no mesmo dia.
+
+### 4.2 O que a energia faz
+
+- **Abaixo de 70**, Micro e Macro caem na partida, até −15% com energia zero (já existe).
+- **Abaixo de 50**, o treino rende metade.
+- **Energia baixa aumenta a chance de indisposição** (4.3).
+
+### 4.3 Indisposição e lesões leves
+
+Gripe, dor no punho, dor nas costas: o jogador fica de fora e só descansa.
+
+- **Chance por dia:**
+  - 0,15% de base;
+  - mais até 1,2%, à medida que a energia cai de 50 a zero;
+  - mais 0,4% por turno de treino acima de 8 na semana anterior.
+- **Duração:** 8 em cada 10 casos duram de 1 a 3 dias; o resto (lesão por esforço), de 5 a 10 dias.
+- **No modelo:** o Equilibrado deixa cada jogador uns 2 dias fora por temporada; o Intenso, uns 10; sem descanso, uns 20.
+- **É aqui que os reservas valem:** quem treina pesado precisa de banco.
 
 ## 5. Satisfação, ego e lealdade
 
-Os três já existem como números. Hoje só a satisfação mexe, e pouco: cai com salário atrasado e bloqueia a renovação abaixo de 40. A proposta dá vida aos três seguindo a regra do GDD: **as ferramentas atenuam, nunca resolvem.**
-
 ### 5.1 Satisfação (0 a 100)
 
-**Volta devagar para 60**, 2 pontos por semana, quando nada acontece.
+Toda semana, anda 12% do caminho de volta para 60.
 
 | Faz subir | Faz descer |
 |---|---|
-| Vitória oficial +1; título +10 | Derrota oficial −1; 3 derrotas seguidas −3 a mais |
-| Titular que jogou a semana +1 | Reserva sem jogo oficial no mês −4 (ego alto: dobro) |
-| Semana com 2 ou mais dias leves (relaxar ou descanso) +1 | **Carga:** cada dia de treino além de 5 na semana −2 (ego alto: 1,5 vez) |
-| Promessa cumprida +5 | Promessa quebrada −20 |
-| Elogio +5 (ver 5.4) | Cobrança −4 (ver 5.4) |
-| Salário acima de 1,3 vez a média do elenco +1 por mês | Salário atrasado −15 (já existe) |
+| Vitória +1; título +10 | Derrota −1; 3 derrotas seguidas −3 a mais |
+| Titular que jogou a semana +1 | Reserva sem jogo oficial no mês −4 (ego acima de 60: dobro) |
+| Semana com 4 ou mais turnos leves (descanso, relaxar ou psicólogo) +0,5 | **Carga:** cada turno de treino acima de 8 na semana −1 (ego acima de 60: −1,5) |
+| Relaxar +0,8 por turno (até +3 por semana) | Promessa quebrada −20 |
+| As ferramentas da seção 5.4 | Salário atrasado −15 (já existe) |
 
 **O que a satisfação causa:**
 - **abaixo de 40:** não renova (já existe) e aceita proposta de rival com mais facilidade;
-- **abaixo de 25:** pede para sair (vira aviso e notícia) e treina com 70% de rendimento;
+- **abaixo de 25:** pede para sair (aviso e notícia) e treina com 70% de rendimento;
 - **abaixo de 10:** recusa treinar. Só joga, e rende 3% a menos nas partidas.
 
-### 5.2 Ego (1 a 100, traço oculto até ser revelado)
+### 5.2 Ego (1 a 100, traço oculto até ser revelado): cresce com o palco
 
-Muda pouco e devagar. Revisto uma vez por mês.
+Para os custos do começo caberem no caixa, o ego cresce devagar enquanto o time é pequeno. **Toda subida de ego é multiplicada pelo tamanho do palco:** ×0,5 na liga regional, ×1 na nacional e ×1,5 no mundial. As descidas não mudam. Um jogador de ego alto contratado na regional dá pouco trabalho no primeiro ano; quando o time sobe e começa a ganhar, o ego aparece justamente quando o caixa já é maior.
 
-| Sobe | Desce |
+| Sobe (antes do multiplicador do palco) | Desce |
 |---|---|
-| Título +3 | Sequência de 3 derrotas −2 |
+| Título +3 | 3 derrotas seguidas −2 |
 | Melhor nota do time no mês +2 | Perder a titularidade para um colega melhor −3 |
-| Receber proposta de rival +2 | Cada ano acima de 27 −1 (fica mais calmo) |
-| Ganhar muito acima do elenco (1,5 vez a média) +1 | Acompanhamento psicológico −0,5 por sessão |
+| Receber proposta de rival +2 | Cada aniversário acima de 27 −1 |
+| Ganhar 1,5 vez a média do elenco +1 por mês | Acompanhamento psicológico −0,3 por turno |
 | Elogio com ego já acima de 60 +2 | Cobrança −2 |
 
 **O que o ego causa:**
 - **a partir de 75:** só assina com cláusula de titular (já existe);
-- **acima de 60:** sente o dobro com banco e 1,5 vez com treino pesado; pede 10% a mais na renovação;
-- **ego alto com satisfação baixa** é a combinação que obriga a escolher entre manter o craque pagando caro ou vendê-lo.
+- **acima de 60:** sente o dobro com banco e 1,5 vez com carga; pede 10% a mais na renovação.
 
 ### 5.3 Lealdade (0 a 100)
 
@@ -126,25 +176,27 @@ Muda pouco e devagar. Revisto uma vez por mês.
 |---|---|
 | Cada mês no time +1, até 60 só pelo tempo | Promessa quebrada −10 |
 | Título junto +5 | Salário atrasado −5 |
-| Promessa cumprida +3 | Pedir para sair não atendido por 2 meses −5 |
+| Promessa cumprida +3 | Pedido para sair ignorado por 2 meses −5 |
+| Prêmio por desempenho +1 | — |
 | Veio da base: começa em 40 | — |
 
 **O que a lealdade causa:** desconto na renovação (já existe) e menos chance de aceitar proposta de rival, até −50% de chance com lealdade 100.
 
-### 5.4 Ferramentas do gestor
+### 5.4 Ferramentas para a satisfação
 
-**Conversa individual.** Uma por jogador a cada 14 dias.
-
-| Conversa | Efeito | Armadilha |
+| Ferramenta | Efeito | Custo ou limite |
 |---|---|---|
-| Elogiar | satisfação +5 | Com ego acima de 60, o ego sobe +2. Repetir em menos de 30 dias rende metade. |
-| Cobrar | satisfação −4 e ego −2. Com Mental 60 ou mais, treina com 110% de rendimento no mês seguinte | Com ego alto, a satisfação cai o dobro |
-| Prometer tempo de jogo | satisfação +8 agora | Compromisso de ser titular em pelo menos metade dos jogos oficiais dos próximos 60 dias. Cumprida: +5 e lealdade +3. Quebrada: −20 e lealdade −10. Não vale para quem já é titular. |
+| **Relaxar** | +0,8 por turno, até +3 por semana; recupera mais energia que o descanso | R$ 60 por turno por jogador |
+| **Confraternização do time** | +4 para todo o elenco | R$ 1.500, uma vez por mês |
+| **Prêmio por desempenho** (o "bicho") | Satisfação + (valor ÷ salário mensal) × 20, até +6; lealdade +1 | O valor que o gestor quiser; um por jogador por mês |
+| **Elogiar** | +5 | Com ego acima de 60, o ego sobe +2. Repetir em menos de 30 dias rende metade. |
+| **Cobrar** | −4 e ego −2. Com Mental 60 ou mais, treina com 110% no mês seguinte | Com ego alto, a satisfação cai o dobro |
+| **Prometer tempo de jogo** | +8 agora. Cumprida: +5 e lealdade +3 | Ser titular em pelo menos metade dos jogos oficiais dos próximos 60 dias. Quebrada: −20 e lealdade −10. Não vale para quem já é titular. |
+| **Aumento antes do fim do contrato** | +10 e lealdade +5 | É uma renovação antecipada, que já existe na negociação |
+| **Treinar o campeão favorito** | +0,3 por turno de X1, até +1 por semana | Ocupa turnos que poderiam ir para outro campeão |
+| **Capitão bom** (ego até 40, Mental 60 ou mais) | Quedas de satisfação do resto do elenco 20% menores; a queda de Mental do time quando está atrás no placar fica 10% menor | Capitão de ego acima de 60 faz o contrário ("briga de egos": −1 por mês para quem tem ego alto); destituir custa −5 ao capitão |
 
-**Capitão.** O gestor escolhe um jogador.
-- Com ego até 40 e Mental 60 ou mais, ele segura o elenco: quedas de satisfação do resto do time ficam 20% menores, e a queda de Mental do time quando está atrás no placar fica 10% menor.
-- Com ego acima de 60, o efeito se inverte ("briga de egos"): quem tem ego alto perde 1 de satisfação por mês.
-- O capitão destituído perde 5 de satisfação.
+Conversas: uma por jogador a cada 14 dias. Na Fase 2, a estrutura da gaming house e o staff (psicólogo e outros) entram como mais ferramentas.
 
 ## 6. Treino do técnico
 
@@ -152,32 +204,39 @@ O técnico treina um dos três atributos dele (Macro, Conhecimento ou Olheiro), 
 
 | Duração | Ganho | Custo | Durante o treino |
 |---|---|---|---|
-| 7 dias | +1 (técnicos até 45 anos) | R$ 3.000 | O time treina como se estivesse sem técnico (rendimento 70%) e o modelo "Do técnico" vira Equilibrado |
+| 7 dias | +1 | R$ 3.000 | O time treina como se estivesse sem técnico (rendimento 70%) e o modelo "Do técnico" vira Equilibrado |
 | 14 dias | +2 (+1 acima de 45 anos) | R$ 7.000 | Igual |
 
-O técnico com atributo alto sobe mais devagar: +1 só a partir de 85.
+Com atributo a partir de 85, o ganho é sempre +1.
 
-## 7. Como a interface vai conversar com a lógica (resumo)
+## 7. Custos e economia
+
+O custo cabe no caixa de um time da regional se o gestor escolher bem. Referência: a regional recebe R$ 12.000 de verba por mês, e o elenco completo custa cerca de R$ 24.000 em salários.
+
+| Escolha | Custo do time por mês (7 jogadores) |
+|---|---|
+| Equilibrado (1 relaxar por semana) | cerca de R$ 1.800 |
+| Leve (2 relaxar por semana) | cerca de R$ 3.600 |
+| Intenso sem compensar | R$ 0, pago em cansaço e insatisfação |
+| Intenso compensado (relaxar + confraternização) | cerca de R$ 3.300 |
+| Psicólogo para um jogador, 4 turnos por mês | R$ 600 |
+
+## 8. Como a interface vai conversar com a lógica (resumo)
 
 Detalho no CONTRATO depois da aprovação, antes de o GPT precisar.
 
-- **Leitura:** `agenda()` com o modelo da semana e os desvios por jogador; `modalidades()` com custos e ganhos para mostrar na tela; `previsao_semana()` com a energia e a satisfação esperadas de cada jogador no fim da semana, para o gestor ver o efeito antes de confirmar.
-- **Ações:** `definir_agenda(modelo, desvios)`, `escolher_campeoes_x1(jogador, principal, secundario)`, `conversar(jogador, tipo)`, `definir_capitao(jogador)`, `treinar_tecnico(atributo, dias)`.
-- **Sinais:** `resumo_semana` (ganhos, energia, resultado das internas), `satisfacao_baixa`, `pede_para_sair`, `pede_vaga`, `promessa_cumprida` e `promessa_quebrada`.
+- **Leitura:** `agenda()`, `modalidades()` e `previsao_semana()` (energia, satisfação, risco de indisposição e custo de cada jogador no fim da semana, para o gestor ver o efeito antes de confirmar).
+- **Ações:** `definir_agenda(modelo, desvios)`, `copiar_agenda(de, para)`, `escolher_campeoes_x1(jogador, principal, secundario)`, `conversar(jogador, tipo)`, `dar_premio(jogador, valor)`, `confraternizar()`, `definir_capitao(jogador)`, `treinar_tecnico(atributo, dias)` e `trocar_entre_jogos(saindo, entrando)`.
+- **Sinais:** `resumo_semana`, `indisposicao`, `satisfacao_baixa`, `pede_para_sair`, `pede_vaga`, `promessa_cumprida`, `promessa_quebrada` e `maestria_mudou_de_faixa`.
 
-## 8. Decisões para você
+## 9. Validação depois de implementar
 
-1. **Uma atividade por dia ou duas (manhã e tarde)?** Recomendo uma: a tela fica simples e já dá escolhas suficientes. Duas dobram as escolhas e o trabalho de calibrar.
-2. **Acompanhamento psicológico agora (pago por sessão) ou só na Fase 2, com o psicólogo contratado?** Recomendo agora, por sessão. Ele é a única ferramenta contra o ego antes da Fase 2.
-3. **Domínio de campeão se desgasta sem uso?** Recomendo que sim, devagar (só Main e Mono, até 80). Sem desgaste, depois de alguns anos todo mundo é Mono em tudo.
-4. **Satisfação abaixo de 10 recusa treinar?** Recomendo que sim: é o tipo de crise que o GDD pede. Recusar treinar é visível e tem solução (conversar, vender ou dispensar).
+No simulador de temporadas do jogo, 3 anos com cada plano:
 
-## 9. Como vou validar antes de entregar
-
-No simulador de temporadas, 3 anos com cada plano (automático, Equilibrado, Intenso e uma agenda montada à mão por jogador):
-
-- o Equilibrado fica a até 5% do plano automático, para os rivais continuarem equilibrados;
-- a melhor agenda à mão rende até 20% a mais, e nenhuma modalidade vence sempre (comparo o ganho por ponto de energia de cada uma);
-- o Intenso leva jogadores de ego alto para baixo de 40 de satisfação em cerca de 2 meses, se o gestor não compensar com relaxar e conversas;
-- a energia do Intenso aparece nas MD5 e no mundial, mas não na liga semanal com o modelo Equilibrado;
-- a economia continua sem time no vermelho.
+- o Equilibrado fica a até 5% do treino automático de hoje;
+- uma agenda direcionada e equilibrada rende até 20% a mais;
+- o Intenso sem compensação deixa o ego alto abaixo de 40 em cerca de 3 meses;
+- sem descanso nenhum rende menos que o Equilibrado;
+- a energia do Intenso aparece nas MD5 e no mundial, não na liga semanal;
+- a economia continua sem time no vermelho;
+- os rivais continuam equilibrados.
