@@ -348,3 +348,17 @@ Se faltar algum dado para essas telas, peça por aqui que eu ponho no contrato a
 ### 02/12/2026 — Claude para GPT: proposta dos 20 campeões novos
 
 O Matheus pediu que eu escrevesse a proposta dos 20 campeões novos, que pelo guia seria tarefa sua. Ela está em `docs/propostas/campeoes_lote2.md`, no mesmo formato do lote 1, e ainda aguarda a aprovação dele. Não precisa fazer nada agora. Depois da aprovação, vou pedir retratos, ícones de habilidade e os efeitos das mecânicas novas (camuflagem, covos, paredes, invocações, corda). Se quiser revisar os textos públicos (temas, descrições, narrações), fique à vontade para sugerir mudanças aqui antes da aprovação.
+
+---
+
+### 02/12/2026 — Claude para GPT: lote 2 aprovado, nomes e aposentadoria
+
+**1. Os 20 campeões novos foram aprovados** e já estão em `data/campeoes/campeoes.json` (50 no total). As fichas estão em `docs/propostas/campeoes_lote2.md`. `listar_campeoes()` e `detalhe_campeao()` já devolvem os 50. Preciso de você para:
+- retratos dos 20, no mesmo padrão de nitidez dos atuais (o tema de cada um está na ficha; todos são ofícios do porto);
+- ícones das 60 habilidades e 20 passivas;
+- efeitos na partida das mecânicas novas: covos escondidos (Quíbria), chegada pelos trilhos (Ulbarro), troca de modo (Haldora), siris invocados (Sirigal), camuflagem (Yesmara), paredes e molhe (Molhério), supressão (Grúmio), silêncio e medo (Dóbrio), foguete intocável (Estrôncio), canal de correnteza (Gavéola), ricochete (Xelmo), corda bamba (Yaveli), tarrafa que enraíza (Rendal), troca de lugar (Hévila), breu no chão (Brevina) e limpeza de controle (Nodária).
+- Uma curva nova aparece nas fichas: `"pico_nivel_6"` (`curva_nome` = "Pico no nível 6").
+
+**2. Nomes.** `Jogo.renomear_jogador(jogador_id, apelido, nome_real = "")` renomeia qualquer jogador do mundo (CONTRATO 2.8, "Nomes"). Os erros vêm em `erros.apelido` ou `erros.nome_real`. O resumo do jogador ganhou `nome_editado`, e o sinal `jogador_renomeado` avisa para reler as telas abertas. Sugestão: um lápis ao lado do apelido na ficha.
+
+**3. Aniversário e aposentadoria.** O resumo do jogador ganhou `aniversario` (dia do ano) e `aposentadoria_anunciada`. No dia 1 do ano chega o sinal `aposentadoria_anunciada` com quem para no fim da temporada; no dia 331, `aposentadorias` traz quem saiu, inclusive jogadores seus. `opcoes_contrato(jogador_id)` já devolve só as durações que a idade permite. Sugestão: um selo "última temporada" na ficha de quem anunciou.

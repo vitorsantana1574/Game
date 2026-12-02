@@ -1,152 +1,252 @@
 {
+	"alamberio": {
+		"fim": 2.6,
+		"inicio": 0.684,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
 	"alvenora": {
-		"fim": 1.342,
-		"inicio": 1.214,
+		"fim": 1.379,
+		"inicio": 1.358,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"brevina": {
+		"fim": 2.6,
+		"inicio": 1.39,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"brumeria": {
-		"fim": 2.738,
-		"inicio": 0.464,
+		"fim": 2.0,
+		"inicio": 0.562,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"calzugo": {
-		"fim": 0.552,
-		"inicio": 2.0,
+		"fim": 0.604,
+		"inicio": 1.968,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"cintarro": {
-		"fim": 2.0,
-		"inicio": 1.342,
+		"fim": 1.792,
+		"inicio": 1.432,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"clavento": {
-		"fim": 0.3,
-		"inicio": 1.492,
+		"fim": 0.5,
+		"inicio": 1.554,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"dobrio": {
+		"fim": 0.67,
+		"inicio": 0.5,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"dorsalio": {
-		"fim": 2.0,
-		"inicio": 1.048,
+		"fim": 2.6,
+		"inicio": 1.15,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"eirafim": {
-		"fim": 1.258,
-		"inicio": 0.901,
+		"fim": 1.432,
+		"inicio": 0.862,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"estroncio": {
+		"fim": 1.687,
+		"inicio": 0.35,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"fulcrim": {
-		"fim": 1.551,
-		"inicio": 1.025,
+		"fim": 1.508,
+		"inicio": 0.924,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"fulgaveu": {
-		"fim": 1.564,
-		"inicio": 0.635,
+		"fim": 1.787,
+		"inicio": 0.615,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"gaveola": {
+		"fim": 1.106,
+		"inicio": 0.812,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"grumio": {
+		"fim": 0.846,
+		"inicio": 1.019,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"haldora": {
+		"fim": 0.364,
+		"inicio": 1.05,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"hevila": {
+		"fim": 0.594,
+		"inicio": 1.443,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"ilvara": {
+		"fim": 0.629,
+		"inicio": 1.056,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"iscavro": {
 		"fim": 0.5,
-		"inicio": 0.584,
+		"inicio": 0.517,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"jovelia": {
+		"fim": 0.527,
+		"inicio": 0.743,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"kordume": {
 		"fim": 0.5,
-		"inicio": 1.048,
+		"inicio": 1.061,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"luminela": {
-		"fim": 2.0,
-		"inicio": 1.356,
+		"fim": 1.726,
+		"inicio": 1.775,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"marulva": {
-		"fim": 2.124,
-		"inicio": 0.805,
+		"fim": 1.921,
+		"inicio": 0.776,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"mirfuso": {
-		"fim": 2.0,
-		"inicio": 1.387,
+		"fim": 1.649,
+		"inicio": 1.269,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"molherio": {
+		"fim": 1.585,
+		"inicio": 1.331,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"nalcora": {
-		"fim": 1.124,
-		"inicio": 0.753,
+		"fim": 0.919,
+		"inicio": 0.729,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"nodaria": {
+		"fim": 2.225,
+		"inicio": 1.885,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"ocravia": {
-		"fim": 1.856,
+		"fim": 2.0,
 		"inicio": 2.0,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"orvante": {
-		"fim": 0.33,
-		"inicio": 1.435,
+		"fim": 0.519,
+		"inicio": 1.52,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"perlivia": {
-		"fim": 1.267,
-		"inicio": 0.738,
+		"fim": 1.02,
+		"inicio": 0.718,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"prismora": {
 		"fim": 1.425,
-		"inicio": 0.61,
+		"inicio": 0.56,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"quibria": {
+		"fim": 1.025,
+		"inicio": 1.098,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"ravineo": {
-		"fim": 0.855,
-		"inicio": 1.19,
+		"fim": 0.695,
+		"inicio": 1.197,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"rendal": {
+		"fim": 0.67,
+		"inicio": 1.105,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"riscavela": {
-		"fim": 1.265,
-		"inicio": 1.02,
+		"fim": 1.334,
+		"inicio": 0.851,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"sirigal": {
+		"fim": 0.603,
+		"inicio": 0.396,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"suteria": {
-		"fim": 0.632,
-		"inicio": 1.31,
+		"fim": 0.506,
+		"inicio": 1.484,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"terralume": {
-		"fim": 0.5,
-		"inicio": 1.135,
+		"fim": 0.538,
+		"inicio": 1.12,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"tessari": {
-		"fim": 2.569,
-		"inicio": 0.916,
+		"fim": 1.871,
+		"inicio": 0.902,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"trevalio": {
 		"fim": 0.5,
-		"inicio": 1.166,
+		"inicio": 1.15,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"trisquilo": {
-		"fim": 0.776,
-		"inicio": 1.814,
+		"fim": 0.691,
+		"inicio": 1.7,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"ulbarro": {
+		"fim": 0.821,
+		"inicio": 1.826,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"vardilha": {
-		"fim": 1.041,
-		"inicio": 1.173,
+		"fim": 0.988,
+		"inicio": 1.253,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"vedrassa": {
-		"fim": 3.0,
-		"inicio": 0.3,
+		"fim": 1.936,
+		"inicio": 0.503,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"veluria": {
-		"fim": 0.876,
-		"inicio": 0.609,
+		"fim": 0.941,
+		"inicio": 0.63,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"xelmo": {
+		"fim": 1.272,
+		"inicio": 0.651,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"yaveli": {
+		"fim": 1.49,
+		"inicio": 0.864,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"yesmara": {
+		"fim": 0.35,
+		"inicio": 0.656,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	},
 	"zarcavil": {
-		"fim": 1.118,
-		"inicio": 0.981,
+		"fim": 1.355,
+		"inicio": 0.941,
+		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+	},
+	"zarpo": {
+		"fim": 0.452,
+		"inicio": 0.401,
 		"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 	}
 }

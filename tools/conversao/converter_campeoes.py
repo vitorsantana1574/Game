@@ -24,6 +24,8 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROPOSTA = os.path.join(RAIZ, "docs", "propostas", "campeoes.md")
+# Lote 2 (20 campeões, proposta do Claude aprovada pelo dono em 02/12). Lido depois do lote 1, no mesmo formato.
+PROPOSTAS = [PROPOSTA, os.path.join(RAIZ, "docs", "propostas", "campeoes_lote2.md")]
 SAIDA = os.path.join(RAIZ, "data", "campeoes", "campeoes.json")
 ITENS = json.load(open(os.path.join(RAIZ, "data", "itens", "itens.json"), encoding="utf-8"))
 ID_ITEM = {i["nome"]: i["id"] for i in ITENS["itens"] + ITENS["botas"]}
@@ -153,6 +155,44 @@ MANUAL_HABILIDADES = {
     ("trevalio", 1): {"marca": {"duracao": 4}},
     ("trevalio", 2): {"exige_marca": True, "consome_marca": True},
     ("zarcavil", 1): {"vida_maxima_alvo_uma_vez": True},
+    # --- Lote 2 (02/12). Mecânicas novas: enraizar, silencio, medo, supressao, intocavel, saltos, invoca,
+    # buff_va, buff_ricochete, buff_alcance, limpa_controle, tenacidade_aliados (ver laboratorio_campeoes.py).
+    ("quibria", 2): {"aviso": 1.0, "esquivavel": True, "raio": 110},  # covo: dispara se alguém pisar
+    ("ulbarro", 2): {"primeiro_alvo": True, "alvos": "um"},
+    ("ulbarro", 3): {"alcance": 400, "global": True},  # na luta, conta a chegada; o teleporte é decisão de mapa
+    ("haldora", 2): {"avanco": 300, "atordoamento": 0.3, "raio": 220},  # média dos dois modos (só o escafandro atordoa)
+    ("haldora", 3): {"alvos": "nenhum", "escudo": {"alvo": "si", "pct_vida": 0.08, "duracao": 3}, "transformacao": True},
+    ("alamberio", 2): {"centro": "si", "alvos": "area"},
+    ("alamberio", 3): {"alvos": "um"},
+    ("sirigal", 3): {"invoca": {"duracao": 12, "intervalo": 2.0, "fracao": 0.12, "raio": 180}},
+    ("yesmara", 3): {"intocavel_ao_lancar": 1.0},  # camuflagem em combate: ninguém a mira por um instante
+    ("molherio", 2): {"lentidao": {"forca": 0.5, "duracao": 1.0}, "terreno": True},
+    ("molherio", 3): {"atordoamento": 0.5, "aviso": 1.0, "esquivavel": True, "terreno": True},
+    ("grumio", 2): {"escudo": {"alvo": "si", "pct_vida": 0.04, "duracao": 2}, "proximo_ataque": {"janela": 3, "roubo_do_extra": 0},
+                    "furia_cheia": {"escudo_pct_vida": 0.08}},
+    ("grumio", 3): {"supressao": 1.25, "furia_cheia": {"supressao": 1.5}, "lentidao": {"forca": 0.3, "duracao": 1.0}},
+    ("dobrio", 2): {"medo": 0.75},
+    ("dobrio", 3): {"silencio": 1.25},
+    ("ilvara", 2): {"avanco": 250},
+    ("estroncio", 3): {"intocavel_ao_lancar": 1.0},
+    ("gaveola", 2): {"alcance": 700, "largura": 200, "velocidade_aliados": {"pct": 0.3, "duracao": 4}},
+    ("gaveola", 3): {"alcance": 300, "centro": "si", "raio": 300, "alvos": "area", "velocidade_aliados": {"pct": 0.35, "duracao": 4, "global": True}},
+    ("jovelia", 1): {"proximo_ataque": {"janela": 4, "roubo_do_extra": 0}, "alvos": "nenhum"},
+    ("jovelia", 3): {"buff_va": {"pct": 0.35, "duracao": 6}, "alvos": "nenhum"},
+    ("xelmo", 1): {"saltos": {"quantidade": 3, "raio": 350, "perda": 0.2}},
+    ("xelmo", 3): {"buff_ricochete": 6, "alvos": "nenhum"},
+    ("yaveli", 2): {"intocavel": 0.25},
+    ("yaveli", 3): {"buff_alcance": {"valor": 175, "duracao": 6}},
+    ("rendal", 1): {"enraizar": 1.0},
+    ("rendal", 2): {"avanco": 0, "recuo": 250},
+    ("rendal", 3): {"enraizar": 1.25, "enraizar_area": True},
+    ("hevila", 1): {"primeiro_alvo": True, "alvos": "um", "puxa": 300},
+    ("hevila", 2): {"escudo": {"alvo": "si", "pct_vida": 0.06, "duracao": 2.5}},
+    ("hevila", 3): {"atordoamento": 0.75, "raio": 250, "troca_de_lugar": True},
+    ("nodaria", 2): {"escudo": {"alvo": "aliado", "pct_vida": 0.06, "pm": 0.18, "teto_pct": 0.10, "duracao": 2}, "limpa_controle": True},
+    ("nodaria", 3): {"alcance": 600, "alvos": "nenhum", "tenacidade_aliados": {"pct": 0.40, "duracao": 5, "raio": 600,
+                                                               "escudo": {"pct_vida": 0.08, "pm": 0.20, "teto_pct": 0.12, "duracao": 2}}},
+    ("zarpo", 1): {"primeiro_alvo": True, "alvos": "um", "lentidao": {"forca": 0.3, "duracao": 1.0}},
 }
 
 
@@ -220,6 +260,37 @@ MANUAL_PASSIVAS = {
     "fulcrim": {"tipo": "dano_extra", "gatilho": "ataques_com_habilidade_em_recarga", "ataques": 2, "janela": 2.5, "recarga": 11,
                 "dano": {"tipo": "fisico", "base": [6.56, 1.08], "dano_fisico_bonus": 0.05104}},
     "trevalio": {"tipo": "escudo_proprio", "gatilho": "combo", "sequencia": [1, 2], "janela": 4, "pct_vida": 0.06, "duracao": 1.7, "recarga": 15},
+    # --- Lote 2 (02/12)
+    "quibria": {"tipo": "dano_extra", "gatilho": "alvo_lento", "habilidade": 1, "recarga": 10,
+                "dano": {"tipo": "magico", "base": [30, 4], "poder_magico": 0.12}},
+    "ulbarro": {"tipo": "reducao_dano", "gatilho": "isolado_dos_aliados", "distancia": 900, "pct": 0.08,
+                "contra_tropas": {"dano": [25, 3], "estruturas_pct": 0.15}, "escudo_ao_chegar_pct": 0.08},
+    "haldora": {"tipo": "furia", "ganho_ataque": 12, "ganho_recebido": 8, "perda_fora_combate": 10, "fora_combate": 4,
+                "barra_cheia": {"dois_modos": True}},
+    "alamberio": {"tipo": "dreno", "pct": 0.14, "pct_tropas": 0.05, "bonus_apos_curar": {"pct_vida": 0.10, "janela": 6, "dano": 0.15}},
+    "sirigal": {"tipo": "invocacao", "gatilho": "acertos_de_habilidade", "acertos": 3, "maximo": 2, "duracao": 6, "intervalo": 1.5,
+                "vida_pct": 0.12, "dano": {"tipo": "magico", "base": [8, 1.5], "poder_magico": 0.04}},
+    "yesmara": {"tipo": "dano_extra", "gatilho": "abertura", "habilidade": 1, "fora_combate": 5, "recarga": 10, "camuflagem": {"distancia": 400},
+                "dano": {"tipo": "fisico", "base": [35, 3], "dano_fisico_bonus": 0.25}},
+    "molherio": {"tipo": "resistencias_perto_de_parede", "raio": 300, "valor": [12, 0.8], "monstros": [20, 2]},
+    "grumio": {"tipo": "furia", "ganho_ataque": 12, "ganho_recebido": 8, "perda_fora_combate": 10, "fora_combate": 4, "barra_cheia": {}},
+    "dobrio": {"tipo": "silencio_por_ecos", "ecos": 3, "janela": 4, "duracao": 0.5, "recarga_por_alvo": 12},
+    "ilvara": {"tipo": "dano_extra", "gatilho": "pontos_mesmo_alvo", "pontos": 3, "janela": 4, "recarga": 8, "cura_pct_vida": 0.04,
+               "dano": {"tipo": "fisico", "base": [20, 4], "dano_fisico_bonus": 0.30}},
+    "estroncio": {"tipo": "dano_extra", "gatilho": "duas_habilidades_mesmo_alvo", "janela": 3, "recarga": 9,
+                  "dano": {"tipo": "magico", "base": [18, 4], "poder_magico": 0.14}},
+    "gaveola": {"tipo": "velocidade_aliados", "pct": 0.15, "duracao": 2, "dobro_para_objetivo": True},
+    "jovelia": {"tipo": "acumulo_va", "pct": 0.06, "maximo": 6, "duracao": 3,
+                "dano": {"tipo": "magico", "base": [4, 1], "dano_fisico_bonus": 0.06}},
+    "xelmo": {"tipo": "ricochete", "ataques_magicos": True, "poder_magico": 0.35, "a_cada": 3, "alvos": 2, "raio": 300, "fracao": 0.35},
+    "yaveli": {"tipo": "dano_perto", "distancia": 300, "pct": 0.12, "pontos": 4, "energia": 30},
+    "rendal": {"tipo": "enraizar_quem_chega", "distancia": 250, "duracao": 0.75, "recarga": 14},
+    "hevila": {"tipo": "escudo_aliado", "gatilho": "ao_controlar", "habilidades": [1, 3], "raio": 500, "pct_vida": 0.05, "duracao": 2, "recarga": 14},
+    "brevina": {"tipo": "vulnerabilidade", "gatilho": "duas_habilidades_mesmo_alvo", "janela": 5, "pct": 0.10, "lentidao": 0.15,
+                "duracao": 3, "recarga": 10},
+    "nodaria": {"tipo": "tenacidade_aura", "base": 0.10, "por_nivel": 0.01, "teto": 0.25, "raio": 500, "escudo_ao_limpar_pct": 0.03},
+    "zarpo": {"tipo": "dano_extra", "gatilho": "isolado", "habilidade": 1, "distancia": 600, "recarga": 10,
+              "dano": {"tipo": "fisico", "base": [30, 4], "dano_fisico_bonus": 0.20}},
 }
 
 
@@ -281,10 +352,25 @@ def dano_habilidade(d, nivel, e, vida_total):
     return v
 
 
-def combo_da_classe(classe, nivel, e):
+# Lutador, assassino e atirador de build mágica (lote 2: Alambério, Estrôncio, Xelmo): o combo da classe só conta o
+# dano físico bônus, então o poder mágico dos itens entra convertido. 90 de PM custam o mesmo que 60 de DF (Grimório
+# Cristalino × Lâmina Cristalina), daí 0,65.
+PM_COMO_DF = 0.65
+
+
+def build_magica(c):
+    df = pm = 0.0
+    for h in c["habilidades"]:
+        df += h["dano"]["proporcoes"].get("dano_fisico_bonus", 0)
+        pm += h["dano"]["proporcoes"].get("poder_magico", 0)
+    return c["classe"] in ("lutador", "assassino", "atirador") and pm > df
+
+
+def combo_da_classe(classe, nivel, e, magica=False):
     h = COMBATE["classes"][classe]["habilidades"]
     v = h["base"][0] + h["base"][1] * (nivel - 1)
-    v += h.get("proporcao_df_bonus", 0) * e["dano_fisico"] + h.get("proporcao_pm", 0) * e["poder_magico"] + h.get("proporcao_vida_bonus", 0) * e["vida"]
+    df = e["dano_fisico"] + (PM_COMO_DF * e["poder_magico"] if magica else 0)
+    v += h.get("proporcao_df_bonus", 0) * df + h.get("proporcao_pm", 0) * e["poder_magico"] + h.get("proporcao_vida_bonus", 0) * e["vida"]
     return v * 7 / h["recarga"]
 
 
@@ -307,7 +393,7 @@ def correcao_de_orcamento(c, orcamento):
         e = bonus_da_build(c, n_itens)
         atual = dano_continuo(c, nivel, e)
         if atual > 0:
-            fatores.append(orcamento * combo_da_classe(c["classe"], nivel, e) / atual)
+            fatores.append(orcamento * combo_da_classe(c["classe"], nivel, e, build_magica(c)) / atual)
     if not fatores:
         return 1.0
     return math.sqrt(fatores[0] * fatores[-1])
@@ -520,7 +606,7 @@ def condicao_do_texto(texto):
 
 
 def converter():
-    texto = open(PROPOSTA, encoding="utf-8").read()
+    texto = "\n".join(open(caminho, encoding="utf-8").read() for caminho in PROPOSTAS)
     fichas = [json.loads(b) for b in re.findall(r"```json\n(.*?)\n```", texto, re.S)]
     global ORCAMENTOS
     ORCAMENTOS = {nome: int(pct) / 100 for nome, pct in re.findall(r"^\| (\S+) \| (\d+)% \|", texto, re.M)}

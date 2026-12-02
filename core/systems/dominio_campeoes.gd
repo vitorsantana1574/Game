@@ -59,6 +59,16 @@ static func gerar(jogador: Jogador, semente: int) -> Dictionary:
 	return maestria
 
 
+## Campeões que entraram no catálogo depois que o jogador foi criado (lote 2, 02/12): entram como desconhecidos,
+## com maestria baixa e estável pelo id. Ele aprende jogando, como qualquer campeão fora da lista.
+static func completar(jogador: Jogador) -> void:
+	var maximo: int = int(regras()["maestria_desconhecido_maxima"])
+	for campeao: Dictionary in Dados.campeoes()["campeoes"]:
+		var id: String = campeao["id"]
+		if not jogador.dominio_campeoes.has(id):
+			jogador.dominio_campeoes[id] = absi(hash([jogador.id, id, "dominio"])) % (maximo + 1)
+
+
 ## Faixa de uma maestria: {"id", "nome", "rendimento"}. O rendimento já considera o ponto dentro da faixa.
 static func nivel(maestria: int) -> Dictionary:
 	var niveis: Array = regras()["niveis"]

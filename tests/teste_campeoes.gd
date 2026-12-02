@@ -9,19 +9,20 @@ const POSICOES: Array[String] = ["topo", "selva", "meio", "atirador", "suporte"]
 
 func teste_distribuicao_do_elenco() -> void:
 	var todos: Array[Dictionary] = Jogo.listar_campeoes()
-	executor.igual(todos.size(), 30, "30 campeões")
+	executor.igual(todos.size(), 50, "50 campeões (30 do lote 1 + 20 do lote 2)")
+	var por_classe: Dictionary = {"tanque": 8, "assassino": 8, "lutador": 9, "mago": 9, "suporte": 7, "atirador": 9}
 	for classe: String in CLASSES:
-		executor.igual(Jogo.listar_campeoes({"classe": classe}).size(), 5, "5 campeões de %s" % classe)
+		executor.igual(Jogo.listar_campeoes({"classe": classe}).size(), por_classe[classe], "%d campeões de %s" % [por_classe[classe], classe])
 	for posicao: String in POSICOES:
 		var principal: int = 0
 		for c: Dictionary in todos:
 			if c["posicao_principal"] == posicao:
 				principal += 1
-		executor.igual(principal, 6, "6 campeões com %s como posição principal" % posicao)
+		executor.igual(principal, 10, "10 campeões com %s como posição principal" % posicao)
 	var curvas: Dictionary = {}
 	for c: Dictionary in todos:
 		curvas[c["curva"]] = int(curvas.get(c["curva"], 0)) + 1
-	executor.igual(curvas, {"inicio": 10, "constante": 10, "fim": 10}, "10 campeões por curva de força")
+	executor.igual(curvas, {"inicio": 16, "constante": 15, "fim": 16, "pico_nivel_6": 3}, "curvas de força do catálogo com 50")
 
 
 func teste_ids_estaveis_e_unicos() -> void:

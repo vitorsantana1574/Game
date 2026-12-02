@@ -196,6 +196,8 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 	if jogador.dominio_campeoes.is_empty():
 		# Saves anteriores ao domínio: gera de forma estável a partir do id.
 		jogador.dominio_campeoes = DominioCampeoes.gerar(jogador, hash(jogador.id))
+	else:
+		DominioCampeoes.completar(jogador)
 	for id_campeao: String in dados.get("partidas_por_campeao", {}):
 		jogador.partidas_por_campeao[id_campeao] = int(dados["partidas_por_campeao"][id_campeao])
 	jogador.aparencia = int(dados["aparencia"]) if dados.has("aparencia") else aparencia_do_id(jogador.id)

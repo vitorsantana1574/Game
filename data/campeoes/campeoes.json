@@ -27,8 +27,8 @@
 			},
 			"atributos": {
 				"vida": [
-					845.7,
-					55.26
+					870.4,
+					69.3
 				],
 				"armadura": [
 					41,
@@ -72,8 +72,8 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							52.54,
-							7.821
+							55.65,
+							8.284
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -151,8 +151,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							23.18,
-							3.569
+							24.55,
+							3.78
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -237,8 +237,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.435,
-					"fim": 0.33,
+					"inicio": 1.52,
+					"fim": 0.519,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -276,8 +276,8 @@
 			},
 			"atributos": {
 				"vida": [
-					413.5,
-					206.08
+					455.0,
+					176.13
 				],
 				"armadura": [
 					36,
@@ -329,8 +329,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							6.48,
-							4.326
+							7.85,
+							5.24
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -412,8 +412,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							2.62,
-							1.891
+							3.18,
+							2.29
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -495,8 +495,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.464,
-					"fim": 2.738,
+					"inicio": 0.562,
+					"fim": 2.0,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -533,8 +533,8 @@
 			},
 			"atributos": {
 				"vida": [
-					696.1,
-					154.4
+					729.2,
+					176.05
 				],
 				"armadura": [
 					40,
@@ -578,8 +578,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							19.38,
-							3.077
+							21.26,
+							3.376
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -656,8 +656,8 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							8.82,
-							1.48
+							9.68,
+							1.624
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -742,8 +742,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.048,
-					"fim": 2.0,
+					"inicio": 1.15,
+					"fim": 2.6,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -780,8 +780,8 @@
 			},
 			"atributos": {
 				"vida": [
-					989.9,
-					71.64
+					982.0,
+					74.94
 				],
 				"armadura": [
 					40,
@@ -830,8 +830,8 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							88.54,
-							10.602
+							87.12,
+							10.432
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -917,8 +917,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							40.8,
-							4.75
+							40.15,
+							4.674
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -1006,8 +1006,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 2.0,
-					"fim": 0.552,
+					"inicio": 1.968,
+					"fim": 0.604,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -1044,8 +1044,8 @@
 			},
 			"atributos": {
 				"vida": [
-					365.3,
-					190.06
+					473.1,
+					152.68
 				],
 				"armadura": [
 					40,
@@ -1091,8 +1091,8 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							7.42,
-							2.082
+							12.43,
+							3.491
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -1178,8 +1178,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							3.36,
-							0.907
+							5.63,
+							1.522
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -1265,8 +1265,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.3,
-					"fim": 3.0,
+					"inicio": 0.503,
+					"fim": 1.936,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -1338,10 +1338,10 @@
 					"dano": {
 						"tipo": "fisico",
 						"base": [
-							124.95,
-							3.499
+							125.69,
+							3.519
 						],
-						"dano_fisico_bonus": 0.4312
+						"dano_fisico_bonus": 0.35051
 					}
 				}
 			},
@@ -1355,11 +1355,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							470.16,
-							13.163
+							472.92,
+							13.24
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 1.62214,
+							"dano_fisico_bonus": 1.31858,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1430,11 +1430,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							263.67,
-							7.408
+							265.22,
+							7.451
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.91378,
+							"dano_fisico_bonus": 0.74278,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1511,8 +1511,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.19,
-					"fim": 0.855,
+					"inicio": 1.197,
+					"fim": 0.695,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -1587,10 +1587,10 @@
 					"dano": {
 						"tipo": "fisico",
 						"base": [
-							28.33,
-							7.822
+							27.9,
+							7.702
 						],
-						"dano_fisico_bonus": 0.91749
+						"dano_fisico_bonus": 0.66821
 					}
 				}
 			},
@@ -1604,11 +1604,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							92.43,
-							24.159
+							91.02,
+							23.789
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 2.83761,
+							"dano_fisico_bonus": 2.06663,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1645,11 +1645,11 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							31.95,
-							8.803
+							31.46,
+							8.668
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 1.03464,
+							"dano_fisico_bonus": 0.75353,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1686,11 +1686,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							63.48,
-							16.625
+							62.51,
+							16.371
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 1.95244,
+							"dano_fisico_bonus": 1.42196,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0.068,
@@ -1769,8 +1769,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.916,
-					"fim": 2.569,
+					"inicio": 0.902,
+					"fim": 1.871,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -1842,10 +1842,10 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							49.61,
-							2.695
+							48.03,
+							2.609
 						],
-						"dano_fisico_bonus": 0.42724
+						"dano_fisico_bonus": 0.34932
 					},
 					"reinicia_ao_abater": true
 				}
@@ -1860,11 +1860,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							166.08,
-							9.044
+							160.79,
+							8.756
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 1.43033,
+							"dano_fisico_bonus": 1.16946,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1909,11 +1909,11 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							99.56,
-							5.503
+							96.39,
+							5.328
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.87193,
+							"dano_fisico_bonus": 0.71291,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -1960,11 +1960,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							82.23,
-							4.471
+							79.61,
+							4.329
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.70812,
+							"dano_fisico_bonus": 0.57897,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2053,8 +2053,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.753,
-					"fim": 1.124,
+					"inicio": 0.729,
+					"fim": 0.919,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -2140,8 +2140,8 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							48.83,
-							14.959
+							43.23,
+							13.243
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.46288,
@@ -2176,8 +2176,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							32.22,
-							10.153
+							28.52,
+							8.988
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.31403,
@@ -2217,8 +2217,8 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							29.43,
-							9.147
+							26.06,
+							8.097
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.28313,
@@ -2300,7 +2300,7 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.584,
+					"inicio": 0.517,
 					"fim": 0.5,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
@@ -2375,10 +2375,10 @@
 					"dano": {
 						"tipo": "fisico",
 						"base": [
-							86.13,
-							10.215
+							78.8,
+							9.346
 						],
-						"dano_fisico_bonus": 0.97258
+						"dano_fisico_bonus": 0.80189
 					}
 				}
 			},
@@ -2392,11 +2392,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							191.79,
-							22.719
+							175.48,
+							20.786
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 2.16476,
+							"dano_fisico_bonus": 1.78484,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2431,11 +2431,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							82.93,
-							9.95
+							75.87,
+							9.104
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.94692,
+							"dano_fisico_bonus": 0.78074,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2470,11 +2470,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							147.83,
-							17.633
+							135.25,
+							16.133
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 1.6775,
+							"dano_fisico_bonus": 1.3831,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2552,8 +2552,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.387,
-					"fim": 2.0,
+					"inicio": 1.269,
+					"fim": 1.649,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -2590,7 +2590,7 @@
 			},
 			"atributos": {
 				"vida": [
-					714.6,
+					719.0,
 					64.59
 				],
 				"armadura": [
@@ -2639,8 +2639,8 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							106.64,
-							6.35
+							107.97,
+							6.429
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.27741,
@@ -2718,8 +2718,8 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							59.36,
-							3.509
+							60.1,
+							3.552
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.15336,
@@ -2811,7 +2811,7 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.048,
+					"inicio": 1.061,
 					"fim": 0.5,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
@@ -2849,8 +2849,8 @@
 			},
 			"atributos": {
 				"vida": [
-					528.5,
-					173.26
+					518.9,
+					164.77
 				],
 				"armadura": [
 					33,
@@ -2895,11 +2895,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							18.69,
-							8.243
+							18.02,
+							7.946
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.86186,
+							"dano_fisico_bonus": 0.77948,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2933,11 +2933,11 @@
 					"alvo": "si_mesmo",
 					"dano": {
 						"base": [
-							10.58,
-							4.795
+							10.2,
+							4.622
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.5023,
+							"dano_fisico_bonus": 0.4543,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -2975,11 +2975,11 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							11.27,
-							5.361
+							10.86,
+							5.168
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.5601,
+							"dano_fisico_bonus": 0.50657,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -3064,8 +3064,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.805,
-					"fim": 2.124,
+					"inicio": 0.776,
+					"fim": 1.921,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -3103,8 +3103,8 @@
 			},
 			"atributos": {
 				"vida": [
-					844.5,
-					92.95
+					817.5,
+					87.71
 				],
 				"armadura": [
 					33,
@@ -3142,11 +3142,11 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							34.5,
-							6.111
+							32.33,
+							5.727
 						],
-						"dano_fisico_bonus": 0.1281,
-						"poder_magico": 0.06558
+						"dano_fisico_bonus": 0.11407,
+						"poder_magico": 0.0584
 					}
 				}
 			},
@@ -3160,12 +3160,12 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							73.49,
-							13.275
+							68.87,
+							12.441
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.27768,
-							"poder_magico": 0.14259,
+							"dano_fisico_bonus": 0.24727,
+							"poder_magico": 0.12697,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -3198,12 +3198,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							35.94,
-							6.344
+							33.68,
+							5.945
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.13332,
-							"poder_magico": 0.06826,
+							"dano_fisico_bonus": 0.11872,
+							"poder_magico": 0.06078,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -3237,12 +3237,12 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							44.44,
-							8.098
+							41.65,
+							7.589
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.16901,
-							"poder_magico": 0.0873,
+							"dano_fisico_bonus": 0.1505,
+							"poder_magico": 0.07774,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -3323,8 +3323,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.814,
-					"fim": 0.776,
+					"inicio": 1.7,
+					"fim": 0.691,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -3361,8 +3361,8 @@
 			},
 			"atributos": {
 				"vida": [
-					734.3,
-					93.92
+					758.9,
+					91.5
 				],
 				"armadura": [
 					35,
@@ -3405,11 +3405,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							101.14,
-							2.888
+							108.03,
+							3.085
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.43339,
+							"dano_fisico_bonus": 0.41132,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0.022,
 							"vida_perdida_alvo_pct": 0,
@@ -3442,11 +3442,11 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							35.4,
-							0.997
+							37.82,
+							1.065
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.15126,
+							"dano_fisico_bonus": 0.14356,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -3484,11 +3484,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							32.84,
-							0.94
+							35.08,
+							1.004
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.14053,
+							"dano_fisico_bonus": 0.13338,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0.022,
 							"vida_perdida_alvo_pct": 0,
@@ -3566,8 +3566,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.173,
-					"fim": 1.041,
+					"inicio": 1.253,
+					"fim": 0.988,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -3604,8 +3604,8 @@
 			},
 			"atributos": {
 				"vida": [
-					564.8,
-					133.01
+					552.4,
+					141.91
 				],
 				"armadura": [
 					33,
@@ -3657,11 +3657,11 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							21.09,
-							9.756
+							20.18,
+							9.334
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.55259,
+							"dano_fisico_bonus": 0.62902,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -3693,11 +3693,11 @@
 					"alvo": "si_mesmo",
 					"dano": {
 						"base": [
-							10.79,
-							4.513
+							10.33,
+							4.318
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.25571,
+							"dano_fisico_bonus": 0.29108,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -3733,11 +3733,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							12.61,
-							5.83
+							12.07,
+							5.578
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.32947,
+							"dano_fisico_bonus": 0.37504,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -3818,8 +3818,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.901,
-					"fim": 1.258,
+					"inicio": 0.862,
+					"fim": 1.432,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -3893,10 +3893,10 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							5.28,
-							10.802
+							5.46,
+							11.175
 						],
-						"poder_magico": 0.81156
+						"poder_magico": 0.87178
 					}
 				}
 			},
@@ -3910,12 +3910,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							11.21,
-							22.921
+							11.6,
+							23.711
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.72455,
+							"poder_magico": 1.85251,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -3950,12 +3950,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							8.53,
-							17.246
+							8.83,
+							17.841
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.29572,
+							"poder_magico": 1.39186,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -3993,12 +3993,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							7.7,
-							16.16
+							7.97,
+							16.718
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.21387,
+							"poder_magico": 1.30394,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4077,8 +4077,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.609,
-					"fim": 0.876,
+					"inicio": 0.63,
+					"fim": 0.941,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -4150,10 +4150,10 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							37.19,
-							13.297
+							39.68,
+							14.188
 						],
-						"poder_magico": 1.00272
+						"poder_magico": 0.89844
 					}
 				}
 			},
@@ -4167,12 +4167,12 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							129.97,
-							28.664
+							138.69,
+							30.586
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 2.85398,
+							"poder_magico": 2.55717,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4247,12 +4247,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							58.89,
-							21.051
+							62.84,
+							22.462
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.581,
+							"poder_magico": 1.41658,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4345,8 +4345,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.342,
-					"fim": 2.0,
+					"inicio": 1.432,
+					"fim": 1.792,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -4428,12 +4428,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							30.69,
-							27.167
+							29.86,
+							26.431
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 2.19005,
+							"poder_magico": 1.7631,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4467,12 +4467,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							19.42,
-							17.41
+							18.89,
+							16.938
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.40282,
+							"poder_magico": 1.12934,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4511,12 +4511,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							18.7,
-							16.632
+							18.19,
+							16.182
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.33935,
+							"poder_magico": 1.07824,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -4596,8 +4596,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.738,
-					"fim": 1.267,
+					"inicio": 0.718,
+					"fim": 1.02,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -4673,8 +4673,8 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							3.09,
-							12.845
+							2.84,
+							11.792
 						],
 						"poder_magico": 0.64765
 					}
@@ -4690,8 +4690,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							14.81,
-							31.408
+							13.6,
+							28.833
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -4738,8 +4738,8 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							4.64,
-							19.269
+							4.26,
+							17.69
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -4781,8 +4781,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							5.7,
-							23.278
+							5.24,
+							21.37
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
@@ -4879,7 +4879,7 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.61,
+					"inicio": 0.56,
 					"fim": 1.425,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
@@ -4963,12 +4963,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							20.43,
-							20.047
+							19.78,
+							19.416
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 2.32806,
+							"poder_magico": 2.66,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -5001,12 +5001,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							15.16,
-							14.856
+							14.69,
+							14.389
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 1.72142,
+							"poder_magico": 1.96686,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -5134,8 +5134,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.635,
-					"fim": 1.564,
+					"inicio": 0.615,
+					"fim": 1.787,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -5217,12 +5217,12 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							94.75,
-							11.451
+							107.34,
+							12.972
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.24329,
+							"poder_magico": 0.19478,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -5285,9 +5285,9 @@
 						"esquivavel": false,
 						"cura": {
 							"alvo": "aliado",
-							"pct_vida": 0.0596,
-							"pm": 0.0986,
-							"teto_pct": 0.1022
+							"pct_vida": 0.0675,
+							"pm": 0.0789,
+							"teto_pct": 0.1158
 						}
 					}
 				},
@@ -5331,9 +5331,9 @@
 						"nivel_minimo": 6,
 						"cura": {
 							"alvo": "aliado",
-							"pct_vida": 0.1022,
-							"pm": 0.1232,
-							"teto_pct": 0.1533,
+							"pct_vida": 0.1158,
+							"pm": 0.0987,
+							"teto_pct": 0.1736,
 							"pulsos": 2,
 							"intervalo": 1.1
 						}
@@ -5392,8 +5392,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.31,
-					"fim": 0.632,
+					"inicio": 1.484,
+					"fim": 0.506,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -5484,12 +5484,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							31.65,
-							15.033
+							35.4,
+							16.816
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.48076,
+							"poder_magico": 0.49401,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -5555,9 +5555,9 @@
 						"esquivavel": false,
 						"escudo": {
 							"alvo": "aliado",
-							"pct_vida": 0.0552,
-							"pm": 0.314,
-							"teto_pct": 0.1105,
+							"pct_vida": 0.0618,
+							"pm": 0.3227,
+							"teto_pct": 0.1236,
 							"duracao": 2.5
 						}
 					}
@@ -5602,9 +5602,9 @@
 						"nivel_minimo": 6,
 						"escudo": {
 							"alvo": "aliado",
-							"pct_vida": 0.1105,
-							"pm": 0.2791,
-							"teto_pct": 0.142,
+							"pct_vida": 0.1236,
+							"pm": 0.2868,
+							"teto_pct": 0.1589,
 							"duracao": 2.5
 						}
 					}
@@ -5662,8 +5662,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.214,
-					"fim": 1.342,
+					"inicio": 1.358,
+					"fim": 1.379,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -5744,12 +5744,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							87.27,
-							12.066
+							114.24,
+							15.794
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.68504,
+							"poder_magico": 0.59119,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -5813,9 +5813,9 @@
 						"esquivavel": false,
 						"escudo": {
 							"alvo": "aliado",
-							"pct_vida": 0.0617,
-							"pm": 0.338,
-							"teto_pct": 0.1058,
+							"pct_vida": 0.0808,
+							"pm": 0.2917,
+							"teto_pct": 0.1384,
 							"duracao": 2
 						}
 					}
@@ -5863,9 +5863,9 @@
 						"nivel_minimo": 6,
 						"cura": {
 							"alvo": "aliado",
-							"pct_vida": 0.0793,
-							"pm": 0.312,
-							"teto_pct": 0.1058
+							"pct_vida": 0.1038,
+							"pm": 0.2693,
+							"teto_pct": 0.1384
 						}
 					}
 				}
@@ -5922,8 +5922,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.356,
-					"fim": 2.0,
+					"inicio": 1.775,
+					"fim": 1.726,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -6009,12 +6009,12 @@
 					"alvo": "cone",
 					"dano": {
 						"base": [
-							120.63,
-							8.578
+							125.64,
+							8.934
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.06263,
+							"poder_magico": 0.10438,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -6090,12 +6090,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							51.98,
-							3.67
+							54.14,
+							3.823
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.02696,
+							"poder_magico": 0.04493,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -6186,8 +6186,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.492,
-					"fim": 0.3,
+					"inicio": 1.554,
+					"fim": 0.5,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -6274,7 +6274,7 @@
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.0,
-							"poder_magico": 0.81748,
+							"poder_magico": 0.8809,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -6338,7 +6338,7 @@
 						"escudo": {
 							"alvo": "aliado",
 							"pct_vida": 0.104,
-							"pm": 0.4102,
+							"pm": 0.442,
 							"teto_pct": 0.182,
 							"duracao": 2.4
 						}
@@ -6447,7 +6447,7 @@
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
 					"inicio": 2.0,
-					"fim": 1.856,
+					"fim": 2.0,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -6496,12 +6496,12 @@
 					1.45
 				],
 				"dano_fisico": [
-					74.4,
-					1.688
+					73.42,
+					1.816
 				],
 				"velocidade_ataque": [
 					0.672,
-					1.228
+					1.322
 				],
 				"alcance": 650,
 				"velocidade_movimento": 325
@@ -6521,10 +6521,10 @@
 					"dano": {
 						"tipo": "fisico",
 						"base": [
-							17.34,
-							4.53
+							17.11,
+							4.47
 						],
-						"dano_fisico_bonus": 0.17632
+						"dano_fisico_bonus": 0.18972
 					}
 				}
 			},
@@ -6538,11 +6538,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							23.95,
-							6.267
+							23.63,
+							6.185
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.24349,
+							"dano_fisico_bonus": 0.26199,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -6615,11 +6615,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							17.62,
-							4.665
+							17.38,
+							4.603
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.18188,
+							"dano_fisico_bonus": 0.1957,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -6702,8 +6702,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.135,
-					"fim": 0.5,
+					"inicio": 1.12,
+					"fim": 0.538,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -6752,12 +6752,12 @@
 					1.31
 				],
 				"dano_fisico": [
-					67.69,
-					3.354
+					64.93,
+					4.065
 				],
 				"velocidade_ataque": [
 					0.7,
-					2.543
+					3.083
 				],
 				"alcance": 540,
 				"velocidade_movimento": 330
@@ -6786,11 +6786,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							31.11,
-							3.054
+							29.84,
+							2.929
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.29331,
+							"dano_fisico_bonus": 0.35548,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0.02,
 							"vida_perdida_alvo_pct": 0,
@@ -6823,11 +6823,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							14.65,
-							1.407
+							14.05,
+							1.349
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.13427,
+							"dano_fisico_bonus": 0.16274,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -6865,11 +6865,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							14.75,
-							1.54
+							14.15,
+							1.477
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.14818,
+							"dano_fisico_bonus": 0.17959,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -6948,8 +6948,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 0.981,
-					"fim": 1.118,
+					"inicio": 0.941,
+					"fim": 1.355,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -6998,12 +6998,12 @@
 					1.43
 				],
 				"dano_fisico": [
-					68.03,
-					4.25
+					56.76,
+					4.482
 				],
 				"velocidade_ataque": [
 					0.672,
-					3.108
+					3.278
 				],
 				"alcance": 560,
 				"velocidade_movimento": 330
@@ -7032,11 +7032,11 @@
 					"dano": {
 						"tipo": "magico",
 						"base": [
-							5.08,
-							2.464
+							4.24,
+							2.056
 						],
-						"dano_fisico_bonus": 0.13291,
-						"poder_magico": 0.09909
+						"dano_fisico_bonus": 0.14016,
+						"poder_magico": 0.10449
 					}
 				}
 			},
@@ -7050,12 +7050,12 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							3.84,
-							6.174
+							3.2,
+							5.151
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.3309,
-							"poder_magico": 0.2478,
+							"dano_fisico_bonus": 0.34895,
+							"poder_magico": 0.26132,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -7093,12 +7093,12 @@
 					"alvo": "area",
 					"dano": {
 						"base": [
-							5.74,
-							2.884
+							4.79,
+							2.406
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.15432,
-							"poder_magico": 0.11573,
+							"dano_fisico_bonus": 0.16273,
+							"poder_magico": 0.12205,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -7134,12 +7134,12 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							3.84,
-							1.867
+							3.2,
+							1.557
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.10048,
-							"poder_magico": 0.07491,
+							"dano_fisico_bonus": 0.10596,
+							"poder_magico": 0.079,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
 							"vida_maxima_propria_pct": 0.0
@@ -7224,8 +7224,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.02,
-					"fim": 1.265,
+					"inicio": 0.851,
+					"fim": 1.334,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -7274,12 +7274,12 @@
 					1.17
 				],
 				"dano_fisico": [
-					76.62,
-					4.048
+					69.07,
+					3.936
 				],
 				"velocidade_ataque": [
 					0.728,
-					3.246
+					3.156
 				],
 				"alcance": 525,
 				"velocidade_movimento": 335
@@ -7297,10 +7297,10 @@
 					"dano": {
 						"tipo": "fisico",
 						"base": [
-							16.29,
-							1.676
+							14.68,
+							1.511
 						],
-						"dano_fisico_bonus": 0.11985
+						"dano_fisico_bonus": 0.11652
 					}
 				}
 			},
@@ -7314,11 +7314,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							65.5,
-							6.379
+							59.04,
+							5.75
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.4579,
+							"dano_fisico_bonus": 0.44521,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -7350,11 +7350,11 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							28.07,
-							2.762
+							25.31,
+							2.49
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.19726,
+							"dano_fisico_bonus": 0.19179,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -7392,11 +7392,11 @@
 					"alvo": "unico",
 					"dano": {
 						"base": [
-							7.79,
-							0.799
+							7.02,
+							0.721
 						],
 						"proporcoes": {
-							"dano_fisico_bonus": 0.05732,
+							"dano_fisico_bonus": 0.05574,
 							"poder_magico": 0.0,
 							"vida_maxima_alvo_pct": 0,
 							"vida_perdida_alvo_pct": 0,
@@ -7478,8 +7478,8 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.025,
-					"fim": 1.551,
+					"inicio": 0.924,
+					"fim": 1.508,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
 			],
@@ -7529,7 +7529,7 @@
 					1.3
 				],
 				"dano_fisico": [
-					83.14,
+					81.99,
 					1.489
 				],
 				"velocidade_ataque": [
@@ -7566,8 +7566,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							46.3,
-							7.103
+							45.67,
+							7.006
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.24368,
@@ -7607,8 +7607,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							11.94,
-							2.095
+							11.78,
+							2.067
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.04188,
@@ -7649,8 +7649,8 @@
 					"alvo": "linha",
 					"dano": {
 						"base": [
-							23.51,
-							3.615
+							23.18,
+							3.565
 						],
 						"proporcoes": {
 							"dano_fisico_bonus": 0.1325,
@@ -7739,7 +7739,7 @@
 				},
 				{
 					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
-					"inicio": 1.166,
+					"inicio": 1.15,
 					"fim": 0.5,
 					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
 				}
@@ -7750,6 +7750,5072 @@
 				"asas_do_vento_veloz",
 				"arco_do_juizo_final",
 				"escudo_do_guardiao"
+			]
+		},
+		{
+			"id": "quibria",
+			"nome": "Quíbria",
+			"titulo": "a pescadora de covos",
+			"classe": "mago",
+			"posicoes": [
+				"topo",
+				"meio"
+			],
+			"tema": "Pescadora dos baixios do porto, Quíbria espalha covos de vime e arame pela rota e vive de quem pisa sem olhar. Usa chapéu de aba larga encharcado e carrega a vara de arpão atravessada nas costas; os covos piscam uma luz verde fraca antes de fechar.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					420,
+					28
+				],
+				"regeneracao_5s": [
+					25,
+					1.7
+				]
+			},
+			"atributos": {
+				"vida": [
+					576,
+					81.09
+				],
+				"armadura": [
+					28,
+					3.52
+				],
+				"resistencia_magica": [
+					32,
+					1.14
+				],
+				"dano_fisico": [
+					55.1,
+					2.64
+				],
+				"velocidade_ataque": [
+					0.655,
+					2.3
+				],
+				"alcance": 500,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Isca no fundo",
+				"descricao": "Quem pisa num covo vira alvo fácil para o arpão.",
+				"efeito": "Inimigos que acionam um Covo de malha ficam iscados por 4 s. O próximo Arpão de vara que atingir um campeão iscado causa 30 (+4 por nível) + 12% PM de dano mágico adicional e consome a isca. Cada campeão só pode ser iscado a cada 10 s.",
+				"mecanica": {
+					"tipo": "dano_extra",
+					"gatilho": "alvo_lento",
+					"habilidade": 1,
+					"recarga": 10,
+					"dano": {
+						"tipo": "magico",
+						"base": [
+							25.96,
+							19.51
+						],
+						"poder_magico": 0.54641
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Arpão de vara",
+					"descricao": "Lança o arpão em linha reta e cobra a troca.",
+					"narracao": "{campeao} fisga de longe com o arpão!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							60.58,
+							22.438
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 1.13834,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 32,
+					"recarga": 6.5,
+					"efeitos": [
+						"Alcance 850, largura 60",
+						"Para no primeiro campeão atingido"
+					],
+					"tags": [
+						"precisao",
+						"troca"
+					],
+					"mecanica": {
+						"alcance": 850,
+						"largura": 60,
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Covo de malha",
+					"descricao": "Esconde um covo no chão; quem pisa fica preso na malha.",
+					"narracao": "{campeao} arma um covo na rota!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							34.62,
+							12.683
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.63747,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 34,
+					"recarga": 8,
+					"efeitos": [
+						"Arma um covo a até 525 que fica escondido por 40 s; até 3 covos ao mesmo tempo",
+						"O primeiro campeão que pisar num covo (raio 75) recebe o dano, fica revelado por 3 s e sofre lentidão de 40% por 1,5 s",
+						"O covo leva 1 s para armar e é destruído por sentinelas de revelação"
+					],
+					"tags": [
+						"armadilha",
+						"controle",
+						"visao"
+					],
+					"mecanica": {
+						"alcance": 525,
+						"raio": 110,
+						"lentidao": {
+							"forca": 0.4,
+							"duracao": 1.5
+						},
+						"alvos": "area",
+						"esquivavel": true,
+						"aviso": 1.0
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Puxada de rede",
+					"descricao": "Fecha a rede sobre uma área e arrasta tudo para o meio, covos inclusive.",
+					"narracao": "{campeao} puxa a rede e arrasta todo mundo!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							47.1,
+							17.019
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.82615,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 58,
+					"recarga": 75,
+					"efeitos": [
+						"Área de raio 260 a até 600",
+						"Aviso de 0,6 s antes de fechar",
+						"Puxa os inimigos atingidos 120 para o centro e aciona na hora todos os covos dentro da área",
+						"Lentidão de 30% por 1,5 s",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"controle",
+						"area",
+						"armadilha"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"raio": 260,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.5
+						},
+						"aviso": 0.6,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas Arcanas",
+				"Orbe da Tempestade",
+				"Tocha do Tormento",
+				"Coroa da Hydra",
+				"Cajado do Abismo"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Foice da Lua Negra",
+					"quando": "quando o selva rival visita o topo com frequência e é preciso aguentar a emboscada",
+					"substitui": "Coroa da Hydra",
+					"item_id": "foice_da_lua_negra",
+					"substitui_id": "coroa_da_hydra",
+					"condicao": "situacional"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra topo de ataques físicos que insiste em encostar",
+					"substitui": "Botas Arcanas",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_arcanas",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Véu Celestial",
+					"quando": "contra explosão mágica no meio",
+					"substitui": "Tocha do Tormento",
+					"item_id": "veu_celestial",
+					"substitui_id": "tocha_do_tormento",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Lutadores e tanques corpo a corpo sem avanço, que precisam encostar para trocar e acabam pisando nos covos.",
+			"fraco_contra": "Emboscadas da selva, camuflagem e campeões com dois avanços, que chegam nela sem passar pelos covos.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.433,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 72% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe mago",
+					"valores": {
+						"base": 0.55,
+						"cresce": 3.1
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.098,
+					"fim": 1.025,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_arcanas",
+				"orbe_da_tempestade",
+				"tocha_do_tormento",
+				"coroa_da_hydra",
+				"cajado_do_abismo"
+			]
+		},
+		{
+			"id": "ulbarro",
+			"nome": "Ulbarro",
+			"titulo": "o maquinista dos trilhos de carga",
+			"classe": "tanque",
+			"posicoes": [
+				"topo"
+			],
+			"tema": "Maquinista dos trilhos que ligam as docas às torres de defesa, Ulbarro anda com uma caldeira presa às costas e um engate de ferro no braço. Quando apita, todo o porto sabe que ele está a caminho de outra frente.",
+			"curva_de_forca": "constante",
+			"dificuldade": 1,
+			"dependencia_macro": 3,
+			"recurso": {
+				"tipo": "nenhum",
+				"maximo": [
+					0,
+					0
+				],
+				"regeneracao_5s": [
+					0,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					936.4,
+					104.65
+				],
+				"armadura": [
+					36,
+					4.75
+				],
+				"resistencia_magica": [
+					32,
+					2.0
+				],
+				"dano_fisico": [
+					60.0,
+					3.5
+				],
+				"velocidade_ataque": [
+					0.62,
+					2.5
+				],
+				"alcance": 125,
+				"velocidade_movimento": 335
+			},
+			"passiva": {
+				"nome": "Carga avulsa",
+				"descricao": "Longe dos aliados, Ulbarro trabalha melhor.",
+				"efeito": "Sem aliados a até 900, recebe 8% menos dano de campeões e seus ataques básicos causam 25 (+3 por nível) de dano físico adicional a tropas e 15% a mais a estruturas. Ao chegar com a Linha expressa, ganha escudo de 8% da vida máxima por 3 s.",
+				"mecanica": {
+					"tipo": "reducao_dano",
+					"gatilho": "isolado_dos_aliados",
+					"distancia": 900,
+					"pct": 0.08,
+					"contra_tropas": {
+						"dano": [
+							25,
+							3
+						],
+						"estruturas_pct": 0.15
+					},
+					"escudo_ao_chegar_pct": 0.08
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Choque de engate",
+					"descricao": "Engata no alvo e o arrasta no tranco.",
+					"narracao": "{campeao} engata e dá o tranco!",
+					"tipo_dano": "magico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							39.41,
+							6.848
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01269
+						}
+					},
+					"custo": 0,
+					"recarga": 9.2,
+					"efeitos": [
+						"Avanço de até 350 até o inimigo",
+						"Lentidão de 30% por 1,5 s"
+					],
+					"tags": [
+						"engaje",
+						"controle"
+					],
+					"mecanica": {
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.5
+						},
+						"avanco": 350,
+						"alvos": "um",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Vagão solto",
+					"descricao": "Solta uma vagoneta pelos trilhos e empurra o primeiro que estiver na frente.",
+					"narracao": "{campeao} solta o vagão ladeira abaixo!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							28.65,
+							5.005
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01039
+						}
+					},
+					"custo": 0,
+					"recarga": 10.4,
+					"efeitos": [
+						"Alcance 700, largura 90",
+						"Para no primeiro campeão atingido e o empurra 200 para longe",
+						"Contra tropas, atravessa e causa 60% do dano"
+					],
+					"tags": [
+						"empurrar",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 700,
+						"largura": 90,
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Linha expressa",
+					"descricao": "Embarca nos trilhos e chega a qualquer estrutura aliada do mapa.",
+					"narracao": "{campeao} chega pela linha expressa!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							27.94,
+							4.793
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.008
+						}
+					},
+					"custo": 0,
+					"recarga": 92,
+					"efeitos": [
+						"Alcance global: escolhe uma torre, inibidor ou guardião aliado",
+						"Preparação de 2,5 s, interrompida por atordoamento, silêncio ou supressão",
+						"Chega a até 350 da estrutura escolhida; aviso de 0,5 s antes do impacto",
+						"Atordoamento em área de 0,6 s em raio 250 ao chegar",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"teleporte",
+						"global",
+						"engaje"
+					],
+					"mecanica": {
+						"alcance": 400,
+						"global": true,
+						"raio": 250,
+						"atordoamento": 0.6,
+						"aviso": 0.5,
+						"preparacao": 2.5,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas do Andarilho",
+				"Martelo das Montanhas",
+				"Couraça do Gigante de Pedra",
+				"Coração do Titã",
+				"Escudo do Guardião"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico que interrompe a preparação",
+					"substitui": "Botas do Andarilho",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "botas_do_andarilho",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Égide de Aço",
+					"quando": "contra atiradores de ataques físicos que defendem a torre",
+					"substitui": "Coração do Titã",
+					"item_id": "egide_de_aco",
+					"substitui_id": "coracao_do_tita",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Armadura Viva de Cristal",
+					"quando": "contra dano misto nas lutas de equipe",
+					"substitui": "Escudo do Guardião",
+					"item_id": "armadura_viva_de_cristal",
+					"substitui_id": "escudo_do_guardiao",
+					"condicao": "misto"
+				}
+			],
+			"forte_contra": "Equipes com pouca visão do mapa e topos que precisam ficar na rota para não perder torre.",
+			"fraco_contra": "Equipes que agrupam cedo e forçam lutas antes de ele chegar, e assassinos que punem a preparação.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.154,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 60% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe tanque",
+					"valores": {
+						"base": 0.85,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.826,
+					"fim": 0.821,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_do_andarilho",
+				"martelo_das_montanhas",
+				"couraca_de_pedra",
+				"coracao_do_tita",
+				"escudo_do_guardiao"
+			]
+		},
+		{
+			"id": "haldora",
+			"nome": "Haldora",
+			"titulo": "a mergulhadora de cascos",
+			"classe": "lutador",
+			"posicoes": [
+				"topo",
+				"selva"
+			],
+			"tema": "Haldora raspa cracas dos cascos sob o cais. No convés é leve, de colete curto e raspador na mão; quando fecha o elmo do escafandro de cobre, vira uma parede lenta que bate em área.",
+			"curva_de_forca": "pico_nivel_6",
+			"dificuldade": 3,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "furia",
+				"maximo": [
+					100,
+					0
+				],
+				"regeneracao_5s": [
+					0,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					682.4,
+					60.18
+				],
+				"armadura": [
+					35,
+					4.27
+				],
+				"resistencia_magica": [
+					33,
+					1.71
+				],
+				"dano_fisico": [
+					66.6,
+					3.32
+				],
+				"velocidade_ataque": [
+					0.663,
+					2.4
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Pressão de profundidade",
+				"descricao": "Quanto mais tempo na briga, mais Haldora mistura os dois modos.",
+				"efeito": "Ganha 12 de fúria ao acertar ataque básico e 8 ao receber acerto de campeão ou monstro, um ganho por categoria por segundo. Após 4 s sem combate, perde 10 por segundo. Com 100 de fúria, a próxima habilidade básica gasta a barra e aplica o efeito dos dois modos ao mesmo tempo.",
+				"mecanica": {
+					"tipo": "furia",
+					"ganho_ataque": 12,
+					"ganho_recebido": 8,
+					"perda_fora_combate": 10,
+					"fora_combate": 4,
+					"barra_cheia": {
+						"dois_modos": true
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Raspador de casco",
+					"descricao": "No convés, corta em linha e avança; no escafandro, varre um cone.",
+					"narracao": "{campeao} raspa o casco e leva junto quem estiver na frente!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							71.82,
+							5.171
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.15237,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 100,
+					"recarga": 6,
+					"efeitos": [
+						"Convés: alcance 400, largura 70; avançar até 200 junto com o golpe",
+						"Escafandro: cone de alcance 300 e abertura 90°, com lentidão de 30% por 1,5 s",
+						"Com fúria cheia, avança e acerta o cone com lentidão"
+					],
+					"tags": [
+						"briga",
+						"furia"
+					],
+					"mecanica": {
+						"alcance": 400,
+						"largura": 70,
+						"abertura": 90,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.5
+						},
+						"avanco": 200,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Âncora de mão",
+					"descricao": "No convés, salta; no escafandro, crava a âncora e prende os pés de quem está perto.",
+					"narracao": "{campeao} crava a âncora no chão!",
+					"tipo_dano": "fisico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							51.71,
+							3.748
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.10756,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 100,
+					"recarga": 7,
+					"efeitos": [
+						"Convés: salto até 300; ao pousar, causa o dano em raio 150",
+						"Escafandro: raio 220 ao redor de Haldora; atordoa por 0,5 s depois de aviso de 0,4 s",
+						"Com fúria cheia, salta e crava: dano no pouso e atordoamento no mesmo lugar"
+					],
+					"tags": [
+						"mobilidade",
+						"controle"
+					],
+					"mecanica": {
+						"raio": 220,
+						"aviso": 0.4,
+						"alvos": "area",
+						"esquivavel": true,
+						"avanco": 300,
+						"atordoamento": 0.3
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Fecho do elmo",
+					"descricao": "Veste ou tira o escafandro de cobre.",
+					"narracao": "{campeao} fecha o elmo e afunda na briga!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 0,
+					"recarga": 20,
+					"efeitos": [
+						"Troca entre Convés e Escafandro; o modo não expira",
+						"Ao vestir: escudo de 8% da vida máxima por 3 s; +20% de armadura e resistência mágica e −10% de velocidade de movimento enquanto estiver no escafandro",
+						"Ao tirar: +25% de velocidade de movimento por 2 s e a recarga das duas básicas é reiniciada",
+						"Recarga de 20 s entre trocas",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"transformacao",
+						"protecao"
+					],
+					"mecanica": {
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"escudo": {
+							"alvo": "si",
+							"pct_vida": 0.08,
+							"duracao": 3
+						},
+						"transformacao": true
+					}
+				}
+			],
+			"build_recomendada": [
+				"Grevas de Ferro",
+				"Machado do Gigante",
+				"Lâmina Sanguinária do Guerreiro",
+				"Lança Quebra-Escudos",
+				"Couraça do Gigante de Pedra"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico que pega a troca de modo",
+					"substitui": "Grevas de Ferro",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "grevas_de_ferro",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra explosão mágica",
+					"substitui": "Couraça do Gigante de Pedra",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "couraca_de_pedra",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Botas da Fúria",
+					"quando": "quando joga na selva e precisa limpar acampamentos rápido",
+					"substitui": "Grevas de Ferro",
+					"item_id": "botas_da_furia",
+					"substitui_id": "grevas_de_ferro",
+					"condicao": "situacional"
+				}
+			],
+			"forte_contra": "Lutas curtas do meio do jogo e rivais que só sabem lutar de um jeito.",
+			"fraco_contra": "Desgaste de longe antes da troca de modo e partidas longas, quando os lutadores de fim já completaram itens.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.368,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 80% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe lutador",
+					"valores": {
+						"base": 1.0,
+						"cresce": 0.9
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.05,
+					"fim": 0.364,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"grevas_de_ferro",
+				"machado_do_gigante",
+				"lamina_do_guerreiro",
+				"lanca_quebra_escudos",
+				"couraca_de_pedra"
+			]
+		},
+		{
+			"id": "alamberio",
+			"nome": "Alambério",
+			"titulo": "o destilador de vapor",
+			"classe": "lutador",
+			"posicoes": [
+				"topo"
+			],
+			"tema": "Destilador das caldeiras do porto, Alambério carrega um alambique de cobre no peito e serpentinas enroladas nos braços. O vapor que solta queima por dentro e volta para ele em forma de fôlego.",
+			"curva_de_forca": "fim",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "energia",
+				"maximo": [
+					200,
+					0
+				],
+				"regeneracao_5s": [
+					50,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					492.1,
+					189.62
+				],
+				"armadura": [
+					32,
+					5.04
+				],
+				"resistencia_magica": [
+					30,
+					2.02
+				],
+				"dano_fisico": [
+					59.5,
+					3.92
+				],
+				"velocidade_ataque": [
+					0.624,
+					2.7
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Condensado",
+				"descricao": "Todo vapor que sai volta para o alambique.",
+				"efeito": "As habilidades curam Alambério em 14% do dano mágico causado a campeões e 5% contra tropas e monstros. Ao curar 10% da vida máxima em até 6 s, a próxima habilidade causa 15% de dano adicional. Sofre anticura.",
+				"mecanica": {
+					"tipo": "dreno",
+					"pct": 0.14,
+					"pct_tropas": 0.05,
+					"bonus_apos_curar": {
+						"pct_vida": 0.1,
+						"janela": 6,
+						"dano": 0.15
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Serpentina de cobre",
+					"descricao": "Estica a serpentina quente em linha.",
+					"narracao": "{campeao} estica a serpentina fervendo!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							13.64,
+							5.785
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.99965,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 60,
+					"recarga": 6,
+					"efeitos": [
+						"Alcance 450, largura 80",
+						"Ao atingir um campeão, cura mais 4% da vida perdida de Alambério"
+					],
+					"tags": [
+						"briga",
+						"cura"
+					],
+					"mecanica": {
+						"alcance": 450,
+						"largura": 80,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Válvula de alívio",
+					"descricao": "Abre a válvula e solta vapor ao redor.",
+					"narracao": "{campeao} abre a válvula e cobre tudo de vapor!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							9.74,
+							4.032
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.69976,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 7,
+					"efeitos": [
+						"Raio 260 ao redor de Alambério",
+						"Lentidão de 20% por 1,5 s",
+						"Cada campeão atingido além do primeiro aumenta em 25% a cura da passiva nesta habilidade"
+					],
+					"tags": [
+						"area",
+						"cura"
+					],
+					"mecanica": {
+						"raio": 260,
+						"lentidao": {
+							"forca": 0.2,
+							"duracao": 1.5
+						},
+						"alvos": "area",
+						"esquivavel": false,
+						"centro": "si"
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Alambique de campo",
+					"descricao": "Liga um tubo ao rival e destila a resistência dele.",
+					"narracao": "{campeao} liga o alambique e destila o adversário!",
+					"tipo_dano": "magico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							9.58,
+							4.186
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.7488,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 80,
+					"recarga": 80,
+					"efeitos": [
+						"Alcance 300: liga um tubo a um campeão por 3 s",
+						"Causa o dano ao longo da ligação e transfere 15 (+1 por nível) de resistência mágica do alvo para Alambério enquanto ela dura",
+						"A ligação se rompe se o alvo ficar a mais de 550",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"dreno",
+						"duelo"
+					],
+					"mecanica": {
+						"alcance": 300,
+						"alvos": "um",
+						"esquivavel": false,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Grevas de Ferro",
+				"Cetro-Lâmina do Crepúsculo",
+				"Coroa da Hydra",
+				"Foice da Lua Negra",
+				"Tocha do Tormento"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra magos que explodem antes da ligação",
+					"substitui": "Tocha do Tormento",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "tocha_do_tormento",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Égide de Aço",
+					"quando": "contra ataques físicos de duelistas",
+					"substitui": "Coroa da Hydra",
+					"item_id": "egide_de_aco",
+					"substitui_id": "coroa_da_hydra",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Cajado do Abismo",
+					"quando": "quando o inimigo empilha resistência mágica",
+					"substitui": "Foice da Lua Negra",
+					"item_id": "cajado_do_abismo",
+					"substitui_id": "foice_da_lua_negra",
+					"condicao": "resistencia_magica"
+				}
+			],
+			"forte_contra": "Topos que compram só armadura e lutas longas em que a cura acumula.",
+			"fraco_contra": "Anticura e campeões que empurram ou se afastam e rompem a ligação.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.424,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 78% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe lutador",
+					"valores": {
+						"base": 1.0,
+						"cresce": 0.9
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.684,
+					"fim": 2.6,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"grevas_de_ferro",
+				"cetro_lamina_do_crepusculo",
+				"coroa_da_hydra",
+				"foice_da_lua_negra",
+				"tocha_do_tormento"
+			]
+		},
+		{
+			"id": "sirigal",
+			"nome": "Sirigal",
+			"titulo": "o criador de siris de lata",
+			"classe": "mago",
+			"posicoes": [
+				"selva"
+			],
+			"tema": "Sirigal cria siris mecânicos num viveiro de lata no fundo do mangue. Anda curvado, de galochas, com o viveiro preso às costas e uma lanterna no chapéu; os siris saem estalando as pinças.",
+			"curva_de_forca": "fim",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					420,
+					28
+				],
+				"regeneracao_5s": [
+					25,
+					1.7
+				]
+			},
+			"atributos": {
+				"vida": [
+					531,
+					108.53
+				],
+				"armadura": [
+					24,
+					4.48
+				],
+				"resistencia_magica": [
+					28,
+					1.46
+				],
+				"dano_fisico": [
+					48.4,
+					3.36
+				],
+				"velocidade_ataque": [
+					0.605,
+					2.7
+				],
+				"alcance": 525,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Viveiro de lata",
+				"descricao": "Cada acerto acorda mais um siri.",
+				"efeito": "A cada 3 habilidades que acertam inimigos, solta um siri de lata por 6 s, até 2 ao mesmo tempo. O siri tem 12% da vida máxima de Sirigal, ataca o inimigo mais próximo dele a cada 1,5 s com 8 (+1,5 por nível) + 4% PM de dano mágico e pode ser alvo de tropas, torres e campeões.",
+				"mecanica": {
+					"tipo": "invocacao",
+					"gatilho": "acertos_de_habilidade",
+					"acertos": 3,
+					"maximo": 2,
+					"duracao": 6,
+					"intervalo": 1.5,
+					"vida_pct": 0.12,
+					"dano": {
+						"tipo": "magico",
+						"base": [
+							3.04,
+							3.214
+						],
+						"poder_magico": 0.13048
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Rede de viveiro",
+					"descricao": "Joga a rede cheia de bichos sobre uma área.",
+					"narracao": "{campeao} despeja o viveiro em cima deles!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							6.08,
+							13.71
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.97858,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 36,
+					"recarga": 6.5,
+					"efeitos": [
+						"Área de raio 200 a até 600",
+						"Aviso de 0,35 s",
+						"Contra monstros, causa 125% do dano"
+					],
+					"tags": [
+						"area",
+						"selva"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"raio": 200,
+						"aviso": 0.35,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Maré de pinças",
+					"descricao": "Solta uma onda de pinças à frente.",
+					"narracao": "{campeao} solta a maré de pinças!",
+					"tipo_dano": "magico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							4.56,
+							10.283
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.71762,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 34,
+					"recarga": 8,
+					"efeitos": [
+						"Cone de alcance 400 e abertura 70°",
+						"Lentidão de 25% por 1,5 s",
+						"Cada siri ativo também belisca um inimigo atingido e causa 30% do dano"
+					],
+					"tags": [
+						"controle",
+						"invocacao"
+					],
+					"mecanica": {
+						"alcance": 400,
+						"abertura": 70,
+						"lentidao": {
+							"forca": 0.25,
+							"duracao": 1.5
+						},
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Siri-guindaste",
+					"descricao": "Chama o maior siri do viveiro, que cai do alto e fica para brigar.",
+					"narracao": "{campeao} chama o siri-guindaste!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							3.92,
+							8.839
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.63556,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 58,
+					"recarga": 90,
+					"efeitos": [
+						"Invoca um siri-guindaste a até 550 por 12 s, com 30% da vida máxima de Sirigal e as resistências dele",
+						"A chegada cai numa área de raio 250 com aviso de 0,8 s; atordoa por 0,75 s",
+						"Depois, golpeia em raio 180 a cada 2 s com 12% do dano da chegada",
+						"Os siris de lata seguem o siri-guindaste enquanto ele existir",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"invocacao",
+						"area",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 550,
+						"raio": 250,
+						"aviso": 0.8,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"invoca": {
+							"duracao": 12,
+							"intervalo": 2.0,
+							"fracao": 0.12,
+							"raio": 180
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas Arcanas",
+				"Tocha do Tormento",
+				"Grimório Cristalino",
+				"Coroa da Hydra",
+				"Cajado do Abismo"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Véu Celestial",
+					"quando": "contra magos que limpam os siris com área",
+					"substitui": "Coroa da Hydra",
+					"item_id": "veu_celestial",
+					"substitui_id": "coroa_da_hydra",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Foice da Lua Negra",
+					"quando": "contra mergulho físico de assassinos",
+					"substitui": "Grimório Cristalino",
+					"item_id": "foice_da_lua_negra",
+					"substitui_id": "grimorio_cristalino",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra invasores físicos no começo",
+					"substitui": "Botas Arcanas",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_arcanas",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Disputas de objetivo épico em área e equipes que se agrupam.",
+			"fraco_contra": "Invasões cedo, antes de ter os siris, e dano em área que limpa as invocações.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.745,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 70% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe mago",
+					"valores": {
+						"base": 0.55,
+						"cresce": 3.1
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.396,
+					"fim": 0.603,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_arcanas",
+				"tocha_do_tormento",
+				"grimorio_cristalino",
+				"coroa_da_hydra",
+				"cajado_do_abismo"
+			]
+		},
+		{
+			"id": "yesmara",
+			"nome": "Yesmara",
+			"titulo": "a contrabandista da névoa",
+			"classe": "assassino",
+			"posicoes": [
+				"selva"
+			],
+			"tema": "Yesmara atravessa o mangue em noites de névoa com fardos que ninguém declarou. Capa encerada cor de lodo, gancho de estiva na cintura e um lenço que cobre metade do rosto.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 2,
+			"dependencia_macro": 3,
+			"recurso": {
+				"tipo": "energia",
+				"maximo": [
+					200,
+					0
+				],
+				"regeneracao_5s": [
+					50,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					636,
+					88.0
+				],
+				"armadura": [
+					32,
+					3.7
+				],
+				"resistencia_magica": [
+					32,
+					1.14
+				],
+				"dano_fisico": [
+					65.7,
+					2.9
+				],
+				"velocidade_ataque": [
+					0.676,
+					2.3
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Rota de contrabando",
+				"descricao": "Na selva e no rio, quem não tem sentinela não vê Yesmara chegar.",
+				"efeito": "Depois de 5 s sem causar ou receber dano de campeão, dentro da selva ou do rio, fica camuflada: inimigos a mais de 400 não a veem e não podem mirá-la. Sentinelas e efeitos de revelação a mostram. Sair da camuflagem com ataque ou habilidade causa 35 (+3 por nível) + 25% DF bônus de dano físico adicional.",
+				"mecanica": {
+					"tipo": "dano_extra",
+					"gatilho": "abertura",
+					"habilidade": 1,
+					"fora_combate": 5,
+					"recarga": 10,
+					"camuflagem": {
+						"distancia": 400
+					},
+					"dano": {
+						"tipo": "fisico",
+						"base": [
+							72.51,
+							3.7
+						],
+						"dano_fisico_bonus": 0.1645
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Gancho de fardo",
+					"descricao": "Puxa-se até o alvo com o gancho de estiva.",
+					"narracao": "{campeao} sai da névoa no gancho!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							190.62,
+							5.427
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.48692,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 70,
+					"recarga": 6.5,
+					"efeitos": [
+						"Avanço de até 425 até o alvo",
+						"Se o alvo não a via antes do avanço, sofre lentidão de 30% por 1 s"
+					],
+					"tags": [
+						"engaje",
+						"mobilidade"
+					],
+					"mecanica": {
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"avanco": 425,
+						"alvos": "um",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Saque rápido",
+					"descricao": "Rouba o fôlego do alvo num toque.",
+					"narracao": "{campeao} passa a mão e leva o fôlego junto!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							62.16,
+							1.727
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.1645,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 55,
+					"recarga": 9,
+					"efeitos": [
+						"Alcance 200",
+						"Rouba 15% da velocidade de movimento do alvo por 2 s: ele perde e Yesmara ganha"
+					],
+					"tags": [
+						"perseguicao"
+					],
+					"mecanica": {
+						"alcance": 200,
+						"alvos": "um",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Descarga clandestina",
+					"descricao": "Some no meio da luta e descarrega o golpe no pior momento.",
+					"narracao": "{campeao} some na névoa e descarrega o golpe!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							137.76,
+							3.936
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.35875,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 80,
+					"recarga": 70,
+					"efeitos": [
+						"Fica camuflada na hora por até 3 s, mesmo em combate, com +25% de velocidade de movimento",
+						"O próximo ataque ou Gancho de fardo durante a camuflagem causa o dano da especial e reduz em 20% a armadura do alvo por 3 s",
+						"Sentinelas a revelam normalmente",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"camuflagem",
+						"explosao"
+					],
+					"mecanica": {
+						"alvos": "um",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"intocavel_ao_lancar": 1.0
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas do Caçador",
+				"Lâmina do Eclipse",
+				"Presa da Serpente",
+				"Manto da Noite Eterna",
+				"Lança Quebra-Escudos"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra magos que a explodem depois da emboscada",
+					"substitui": "Lança Quebra-Escudos",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "lanca_quebra_escudos",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra perseguidores físicos",
+					"substitui": "Botas do Caçador",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_do_cacador",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Rotas sem sentinelas e jogadores que andam sozinhos pelo mapa.",
+			"fraco_contra": "Suportes que espalham visão e tanques que aguentam a primeira descarga.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.504,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 84% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe assassino",
+					"valores": {
+						"base": 2.1,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.656,
+					"fim": 0.35,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_do_cacador",
+				"lamina_do_eclipse",
+				"presa_da_serpente",
+				"manto_da_noite_eterna",
+				"lanca_quebra_escudos"
+			]
+		},
+		{
+			"id": "molherio",
+			"nome": "Molhério",
+			"titulo": "o construtor de molhes",
+			"classe": "tanque",
+			"posicoes": [
+				"selva",
+				"suporte"
+			],
+			"tema": "Molhério ergueu metade dos quebra-mares do porto com uma marreta e muita pedra. É largo como um bloco de cais, coberto de lodo seco, com correntes de içar enroladas no ombro.",
+			"curva_de_forca": "constante",
+			"dificuldade": 1,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "nenhum",
+				"maximo": [
+					0,
+					0
+				],
+				"regeneracao_5s": [
+					0,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					738.4,
+					134.33
+				],
+				"armadura": [
+					40,
+					5.3
+				],
+				"resistencia_magica": [
+					32,
+					2.0
+				],
+				"dano_fisico": [
+					60.0,
+					3.5
+				],
+				"velocidade_ataque": [
+					0.62,
+					2.5
+				],
+				"alcance": 125,
+				"velocidade_movimento": 335
+			},
+			"passiva": {
+				"nome": "Pedra de molhe",
+				"descricao": "Ao lado da própria obra, Molhério não sai do lugar.",
+				"efeito": "Estar a até 300 de uma parede criada por Molhério dá 12 (+0,8 por nível) de armadura e de resistência mágica. Ataques contra monstros causam 20 (+2 por nível) de dano mágico adicional.",
+				"mecanica": {
+					"tipo": "resistencias_perto_de_parede",
+					"raio": 300,
+					"valor": [
+						12,
+						0.8
+					],
+					"monstros": [
+						20,
+						2
+					]
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Marreta de estaca",
+					"descricao": "Crava a marreta e manda o choque pelo chão.",
+					"narracao": "{campeao} crava a marreta no chão!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							26.29,
+							4.187
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01742
+						}
+					},
+					"custo": 0,
+					"recarga": 9.2,
+					"efeitos": [
+						"Alcance 450, largura 80",
+						"Lentidão de 30% por 1,5 s"
+					],
+					"tags": [
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 450,
+						"largura": 80,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.5
+						},
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Bloco de enrocamento",
+					"descricao": "Ergue um bloco de pedra que vira terreno por alguns segundos.",
+					"narracao": "{campeao} ergue um bloco no caminho!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							17.53,
+							2.899
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01162
+						}
+					},
+					"custo": 0,
+					"recarga": 11.5,
+					"efeitos": [
+						"Ergue um bloco a até 500 (raio 90) que é terreno por 4 s",
+						"Quem estiver no lugar é empurrado para o lado mais próximo e recebe o dano",
+						"Bloqueia a passagem de campeões; avanços passam por cima"
+					],
+					"tags": [
+						"terreno",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 500,
+						"raio": 90,
+						"alvos": "area",
+						"esquivavel": false,
+						"lentidao": {
+							"forca": 0.5,
+							"duracao": 1.0
+						},
+						"terreno": true
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Molhe rompido",
+					"descricao": "Levanta um molhe que divide a luta e, ao romper, derruba a água sobre o lado inimigo.",
+					"narracao": "{campeao} levanta o molhe e rompe tudo em cima deles!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							18.1,
+							2.995
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01
+						}
+					},
+					"custo": 0,
+					"recarga": 92,
+					"efeitos": [
+						"Ergue uma parede de largura 700 a até 500, perpendicular a Molhério, por 2,5 s",
+						"A parede bloqueia passagem e projéteis inimigos; quem estiver sobre ela quando surgir é atordoado por 0,75 s",
+						"Ao fim, ou ao reativar, o molhe rompe para o lado inimigo: área de 700 × 300 com o dano e lentidão de 40% por 1,5 s",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"terreno",
+						"area",
+						"engaje"
+					],
+					"mecanica": {
+						"alcance": 500,
+						"largura": 700,
+						"lentidao": {
+							"forca": 0.4,
+							"duracao": 1.5
+						},
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"atordoamento": 0.5,
+						"aviso": 1.0,
+						"terreno": true
+					}
+				}
+			],
+			"build_recomendada": [
+				"Grevas de Ferro",
+				"Égide de Aço",
+				"Medalhão dos Eternos",
+				"Coração do Titã",
+				"Escudo do Guardião"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico",
+					"substitui": "Grevas de Ferro",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "grevas_de_ferro",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Couraça do Gigante de Pedra",
+					"quando": "contra dois carregadores de crítico",
+					"substitui": "Coração do Titã",
+					"item_id": "couraca_de_pedra",
+					"substitui_id": "coracao_do_tita",
+					"condicao": "critico"
+				},
+				{
+					"item": "Armadura Viva de Cristal",
+					"quando": "contra dano misto",
+					"substitui": "Escudo do Guardião",
+					"item_id": "armadura_viva_de_cristal",
+					"substitui_id": "escudo_do_guardiao",
+					"condicao": "misto"
+				}
+			],
+			"forte_contra": "Objetivos com entrada única e alvos que fogem em linha reta.",
+			"fraco_contra": "Avanços e saltos que passam por cima das paredes e magos que lutam de longe.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.936,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 58% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe tanque",
+					"valores": {
+						"base": 0.85,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.331,
+					"fim": 1.585,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"grevas_de_ferro",
+				"egide_de_aco",
+				"medalhao_dos_eternos",
+				"coracao_do_tita",
+				"escudo_do_guardiao"
+			]
+		},
+		{
+			"id": "grumio",
+			"nome": "Grúmio",
+			"titulo": "o guincheiro do cais",
+			"classe": "lutador",
+			"posicoes": [
+				"selva"
+			],
+			"tema": "Grúmio opera o guincho mais velho do cais e não larga o cabo nem para comer. Braços grossos de graxa, luvas de couro rasgadas e um gancho de lingada que gira preso ao antebraço.",
+			"curva_de_forca": "constante",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "furia",
+				"maximo": [
+					100,
+					0
+				],
+				"regeneracao_5s": [
+					0,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					672.3,
+					100.44
+				],
+				"armadura": [
+					34,
+					4.5
+				],
+				"resistencia_magica": [
+					32,
+					1.8
+				],
+				"dano_fisico": [
+					62.1,
+					3.4
+				],
+				"velocidade_ataque": [
+					0.65,
+					2.5
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Cabo tensionado",
+				"descricao": "O cabo esquenta com a briga até ficar no ponto de içar.",
+				"efeito": "Ganha 12 de fúria ao acertar ataque básico e 8 ao receber acerto de campeão ou monstro, um ganho por categoria por segundo. Após 4 s sem combate, perde 10 por segundo. Com 100 de fúria, a próxima habilidade é fortalecida conforme a ficha e gasta o custo.",
+				"mecanica": {
+					"tipo": "furia",
+					"ganho_ataque": 12,
+					"ganho_recebido": 8,
+					"perda_fora_combate": 10,
+					"fora_combate": 4,
+					"barra_cheia": {}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Corrente de lingada",
+					"descricao": "Gira a corrente num arco à frente.",
+					"narracao": "{campeao} gira a corrente de lingada!",
+					"tipo_dano": "fisico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							48.11,
+							8.117
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.3894,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 25,
+					"recarga": 6,
+					"efeitos": [
+						"Cone de alcance 300 e abertura 80°",
+						"Lentidão de 25% por 1,2 s",
+						"Com fúria cheia, causa 40% de dano adicional a monstros e cura 3% da vida máxima"
+					],
+					"tags": [
+						"briga",
+						"selva"
+					],
+					"mecanica": {
+						"alcance": 300,
+						"abertura": 80,
+						"lentidao": {
+							"forca": 0.25,
+							"duracao": 1.2
+						},
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Trava do tambor",
+					"descricao": "Trava o tambor do guincho e segura o tranco.",
+					"narracao": "{campeao} trava o tambor e aguenta o tranco!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							16.04,
+							2.886
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.14977,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 25,
+					"recarga": 7,
+					"efeitos": [
+						"Recebe escudo de 4% da vida máxima por 2 s",
+						"O próximo ataque em 3 s causa o dano e empurra o alvo 75 para trás",
+						"Com fúria cheia, o escudo dobra"
+					],
+					"tags": [
+						"protecao"
+					],
+					"mecanica": {
+						"alvos": "proprio_alcance",
+						"esquivavel": false,
+						"escudo": {
+							"alvo": "si",
+							"pct_vida": 0.04,
+							"duracao": 2
+						},
+						"proximo_ataque": {
+							"janela": 3,
+							"roubo_do_extra": 0
+						},
+						"furia_cheia": {
+							"escudo_pct_vida": 0.08
+						}
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Guincho",
+					"descricao": "Prende o rival no cabo e o segura no ar.",
+					"narracao": "{campeao} prende no guincho e não solta!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							30.57,
+							5.319
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.2741,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 70,
+					"efeitos": [
+						"Alcance 225",
+						"Suprime o campeão por 1,25 s: ele não se move, não ataca e não usa habilidades. Grúmio também fica parado e só é interrompido por atordoamento ou supressão",
+						"Causa o dano ao longo da supressão; ao soltar, o alvo sofre lentidão de 30% por 1 s",
+						"Com fúria cheia, a supressão dura 1,5 s",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"supressao",
+						"engaje"
+					],
+					"mecanica": {
+						"alcance": 225,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"alvos": "um",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"supressao": 1.25,
+						"furia_cheia": {
+							"supressao": 1.5
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Grevas de Ferro",
+				"Martelo das Montanhas",
+				"Lâmina Sanguinária do Guerreiro",
+				"Égide de Aço",
+				"Lança Quebra-Escudos"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico que interrompe o guincho",
+					"substitui": "Grevas de Ferro",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "grevas_de_ferro",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra explosão mágica",
+					"substitui": "Égide de Aço",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "egide_de_aco",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Atiradores sem fuga e alvos isolados perto de objetivos.",
+			"fraco_contra": "Equipes agrupadas, que punem os dois parados, e quem limpa controle dos aliados.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.967,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 72% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe lutador",
+					"valores": {
+						"base": 1.0,
+						"cresce": 0.9
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.019,
+					"fim": 0.846,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"grevas_de_ferro",
+				"martelo_das_montanhas",
+				"lamina_do_guerreiro",
+				"egide_de_aco",
+				"lanca_quebra_escudos"
+			]
+		},
+		{
+			"id": "dobrio",
+			"nome": "Dóbrio",
+			"titulo": "o sineiro das brumas",
+			"classe": "mago",
+			"posicoes": [
+				"meio"
+			],
+			"tema": "Dóbrio toca o sino do farol nas noites de bruma para avisar os barcos. Magro, de sobretudo cinza até os pés, com um sino de bronze rachado preso a uma haste; o som dele cala os outros sons.",
+			"curva_de_forca": "fim",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					420,
+					28
+				],
+				"regeneracao_5s": [
+					25,
+					1.7
+				]
+			},
+			"atributos": {
+				"vida": [
+					521,
+					106.4
+				],
+				"armadura": [
+					24,
+					4.48
+				],
+				"resistencia_magica": [
+					28,
+					1.46
+				],
+				"dano_fisico": [
+					48.4,
+					3.36
+				],
+				"velocidade_ataque": [
+					0.605,
+					2.7
+				],
+				"alcance": 550,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Eco de bronze",
+				"descricao": "Quem ouve o sino três vezes perde a voz.",
+				"efeito": "Habilidades que atingem campeões deixam um eco por 4 s, até 3. No terceiro eco, o campeão fica silenciado por 0,5 s e os ecos se esvaziam. Cada campeão só pode ser silenciado pela passiva a cada 12 s.",
+				"mecanica": {
+					"tipo": "silencio_por_ecos",
+					"ecos": 3,
+					"janela": 4,
+					"duracao": 0.5,
+					"recarga_por_alvo": 12
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Badalada",
+					"descricao": "O sino cai sobre uma área; no centro, o som é mais forte.",
+					"narracao": "{campeao} badala o sino em cima deles!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							8.3,
+							18.206
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 1.25468,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 36,
+					"recarga": 6.5,
+					"efeitos": [
+						"Área de raio 210 a até 625",
+						"Aviso de 0,45 s",
+						"Inimigos a até 80 do centro recebem 40% de dano adicional"
+					],
+					"tags": [
+						"area",
+						"troca"
+					],
+					"mecanica": {
+						"alcance": 625,
+						"raio": 210,
+						"aviso": 0.45,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Toque de recolher",
+					"descricao": "Um toque seco que faz todos correrem para casa.",
+					"narracao": "{campeao} toca o recolher e espanta todo mundo!",
+					"tipo_dano": "magico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							6.46,
+							13.525
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.94101,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 38,
+					"recarga": 8.5,
+					"efeitos": [
+						"Cone de alcance 380 e abertura 60°",
+						"Medo por 0,75 s: os atingidos correm para longe de Dóbrio e não atacam nem usam habilidades",
+						"Contra quem tem um eco, o medo dura 1 s"
+					],
+					"tags": [
+						"controle",
+						"medo"
+					],
+					"mecanica": {
+						"alcance": 380,
+						"abertura": 60,
+						"alvos": "area",
+						"esquivavel": false,
+						"medo": 0.75
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Sino afogado",
+					"descricao": "Derruba o sino velho do farol, que cala tudo ao redor.",
+					"narracao": "{campeao} afoga a luta no som do sino!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							4.95,
+							10.85
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.74772,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 58,
+					"recarga": 85,
+					"efeitos": [
+						"Área de raio 300 a até 650",
+						"Aviso de 0,8 s antes do sino cair",
+						"Silencia por 1,25 s todos os campeões atingidos e aplica um eco em cada um",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"silencio",
+						"area",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 650,
+						"raio": 300,
+						"aviso": 0.8,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"silencio": 1.25
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas Arcanas",
+				"Grimório Cristalino",
+				"Orbe da Tempestade",
+				"Cajado do Abismo",
+				"Véu Celestial"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Coroa da Hydra",
+					"quando": "contra mergulho físico de assassinos",
+					"substitui": "Véu Celestial",
+					"item_id": "coroa_da_hydra",
+					"substitui_id": "veu_celestial",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Foice da Lua Negra",
+					"quando": "quando o inimigo empilha resistência mágica e o mergulha",
+					"substitui": "Orbe da Tempestade",
+					"item_id": "foice_da_lua_negra",
+					"substitui_id": "orbe_da_tempestade",
+					"condicao": "resistencia_magica"
+				},
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico",
+					"substitui": "Botas Arcanas",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "botas_arcanas",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Assassinos e lutadores que dependem do combo de habilidades para entrar.",
+			"fraco_contra": "Atiradores, que continuam atacando silenciados, e equipes com tenacidade e limpeza de controle.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.678,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 70% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe mago",
+					"valores": {
+						"base": 0.55,
+						"cresce": 3.1
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.5,
+					"fim": 0.67,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_arcanas",
+				"grimorio_cristalino",
+				"orbe_da_tempestade",
+				"cajado_do_abismo",
+				"veu_celestial"
+			]
+		},
+		{
+			"id": "ilvara",
+			"nome": "Ilvara",
+			"titulo": "a cortadora de velame",
+			"classe": "lutador",
+			"posicoes": [
+				"meio",
+				"topo"
+			],
+			"tema": "Ilvara corta as velas dos estaleiros com uma tesoura de lâminas longas que separa em duas quando briga. Avental de lona remendado, cabelo preso com agulha de veleiro e passos curtos de quem trabalha em cima do pano.",
+			"curva_de_forca": "constante",
+			"dificuldade": 3,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "energia",
+				"maximo": [
+					200,
+					0
+				],
+				"regeneracao_5s": [
+					50,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					624.8,
+					79.11
+				],
+				"armadura": [
+					34,
+					4.5
+				],
+				"resistencia_magica": [
+					32,
+					1.8
+				],
+				"dano_fisico": [
+					67.2,
+					3.68
+				],
+				"velocidade_ataque": [
+					0.65,
+					2.5
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Costura de duelo",
+				"descricao": "Três pontos no mesmo pano e o corte sai limpo.",
+				"efeito": "Acertar o mesmo campeão com habilidades ou ataques gera pontos de costura, até 3, com janela de 4 s. No terceiro ponto, o próximo ataque causa 20 (+4 por nível) + 30% DF bônus de dano físico adicional e cura 4% da vida máxima. Recarga de 8 s.",
+				"mecanica": {
+					"tipo": "dano_extra",
+					"gatilho": "pontos_mesmo_alvo",
+					"pontos": 3,
+					"janela": 4,
+					"recarga": 8,
+					"cura_pct_vida": 0.04,
+					"dano": {
+						"tipo": "fisico",
+						"base": [
+							28.53,
+							5.136
+						],
+						"dano_fisico_bonus": 0.22944
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Corte de bainha",
+					"descricao": "Avança cortando em linha; se acertar, emenda um segundo corte.",
+					"narracao": "{campeao} corta a bainha e emenda o segundo corte!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							37.1,
+							6.164
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.20649,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 6,
+					"efeitos": [
+						"Avanço de até 300 em linha, cortando quem estiver no caminho (largura 70)",
+						"Se atingir um campeão, pode ser lançada de novo em até 3 s sem custo; o segundo corte causa 70% do dano"
+					],
+					"tags": [
+						"mobilidade",
+						"duelo"
+					],
+					"mecanica": {
+						"largura": 70,
+						"avanco": 300,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Volta por baixo",
+					"descricao": "Passa por baixo do alvo e aparece do outro lado.",
+					"narracao": "{campeao} passa por baixo e aparece nas costas!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							22.83,
+							3.852
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.13766,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 45,
+					"recarga": 8,
+					"efeitos": [
+						"Alcance 250: passa por baixo do alvo e para do outro lado dele",
+						"Por 3 s, os ataques pelas costas desse alvo causam 12% de dano adicional",
+						"Não atravessa terreno"
+					],
+					"tags": [
+						"mobilidade",
+						"duelo"
+					],
+					"mecanica": {
+						"alcance": 250,
+						"alvos": "um",
+						"esquivavel": false,
+						"avanco": 250
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Velame rasgado",
+					"descricao": "Três cortes seguidos que abrem o pano de cima a baixo.",
+					"narracao": "{campeao} rasga o velame em três cortes!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							21.12,
+							3.421
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.12454,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0.06,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 80,
+					"recarga": 65,
+					"efeitos": [
+						"Alcance 200: três cortes em 1 s no mesmo campeão; Ilvara não pode ser deslocada durante os cortes",
+						"Cada corte reduz em 8% a armadura do alvo por 4 s, até 24%",
+						"O terceiro corte recebe a parcela de 6% da vida perdida, só contra campeões",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"execucao",
+						"duelo"
+					],
+					"mecanica": {
+						"alcance": 200,
+						"alvos": "um",
+						"esquivavel": false,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Grevas de Ferro",
+				"Lâmina Sanguinária do Guerreiro",
+				"Lança Quebra-Escudos",
+				"Machado do Gigante",
+				"Manto da Noite Eterna"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico em cadeia",
+					"substitui": "Grevas de Ferro",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "grevas_de_ferro",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra magos de explosão",
+					"substitui": "Manto da Noite Eterna",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "manto_da_noite_eterna",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Égide de Aço",
+					"quando": "contra ataques físicos rápidos de atiradores",
+					"substitui": "Machado do Gigante",
+					"item_id": "egide_de_aco",
+					"substitui_id": "machado_do_gigante",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Magos sem fuga no meio e duelos isolados nas rotas laterais.",
+			"fraco_contra": "Controle em cadeia e equipes que a seguram com lentidão antes de ela chegar.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.351,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 86% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe lutador",
+					"valores": {
+						"base": 1.0,
+						"cresce": 0.9
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.056,
+					"fim": 0.629,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"grevas_de_ferro",
+				"lamina_do_guerreiro",
+				"lanca_quebra_escudos",
+				"machado_do_gigante",
+				"manto_da_noite_eterna"
+			]
+		},
+		{
+			"id": "estroncio",
+			"nome": "Estrôncio",
+			"titulo": "o fogueteiro do porto",
+			"classe": "assassino",
+			"posicoes": [
+				"meio"
+			],
+			"tema": "Estrôncio prepara os fogos das festas do porto e testa todos em si mesmo. Óculos de solda na testa, colete cheio de pavios e mãos manchadas de pólvora vermelha.",
+			"curva_de_forca": "pico_nivel_6",
+			"dificuldade": 3,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					280,
+					20
+				],
+				"regeneracao_5s": [
+					17,
+					1.2
+				]
+			},
+			"atributos": {
+				"vida": [
+					624,
+					95.0
+				],
+				"armadura": [
+					29,
+					3.67
+				],
+				"resistencia_magica": [
+					31,
+					1.23
+				],
+				"dano_fisico": [
+					64.5,
+					3.13
+				],
+				"velocidade_ataque": [
+					0.663,
+					2.4
+				],
+				"alcance": 425,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Pavio aceso",
+				"descricao": "Uma habilidade acende, a outra estoura.",
+				"efeito": "Habilidades acendem um pavio no campeão atingido por 3 s. Atingir um campeão aceso com outra habilidade estoura o pavio: 18 (+4 por nível) + 14% PM de dano mágico adicional. Cada campeão só estoura uma vez a cada 9 s.",
+				"mecanica": {
+					"tipo": "dano_extra",
+					"gatilho": "duas_habilidades_mesmo_alvo",
+					"janela": 3,
+					"recarga": 9,
+					"dano": {
+						"tipo": "magico",
+						"base": [
+							18.9,
+							2.501
+						],
+						"poder_magico": 0.42187
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Busca-pé",
+					"descricao": "Solta um busca-pé que serpenteia pelo chão.",
+					"narracao": "{campeao} solta o busca-pé no meio deles!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							65.12,
+							3.501
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 1.26564,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 26,
+					"recarga": 6.5,
+					"efeitos": [
+						"Alcance 700, largura 55: o projétil serpenteia e atravessa os inimigos",
+						"Os demais recebem 70% do dano"
+					],
+					"tags": [
+						"precisao",
+						"troca"
+					],
+					"mecanica": {
+						"alcance": 700,
+						"largura": 55,
+						"dano_secundario": 0.7,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Rojão curto",
+					"descricao": "Dispara-se num rojão baixo que estoura no fim.",
+					"narracao": "{campeao} sai no rojão e estoura no meio da briga!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							46.22,
+							2.375
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.90401,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 24,
+					"recarga": 8,
+					"efeitos": [
+						"Avanço de até 380; explode no ponto final em raio 150",
+						"Se um campeão atingido morrer em até 3 s, a recarga volta inteira"
+					],
+					"tags": [
+						"mobilidade",
+						"explosao"
+					],
+					"mecanica": {
+						"raio": 150,
+						"avanco": 380,
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Girândola",
+					"descricao": "Sobe num foguete, fora do alcance de tudo, e cai como uma girândola.",
+					"narracao": "{campeao} sobe na girândola e cai em cima deles!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							51.45,
+							2.188
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 1.05438,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 44,
+					"recarga": 75,
+					"efeitos": [
+						"Sobe num foguete: fica intocável por 1 s e não pode ser alvo nem receber dano",
+						"Depois cai numa área de raio 220 a até 500 escolhida durante a subida",
+						"Aviso de 0,5 s antes do impacto",
+						"Acende o pavio em todos os atingidos",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"intocavel",
+						"explosao",
+						"area"
+					],
+					"mecanica": {
+						"alcance": 500,
+						"raio": 220,
+						"aviso": 0.5,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"intocavel_ao_lancar": 1.0
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas Arcanas",
+				"Orbe da Tempestade",
+				"Cajado do Abismo",
+				"Grimório Cristalino",
+				"Véu Celestial"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Foice da Lua Negra",
+					"quando": "contra mergulho físico que o pega no chão",
+					"substitui": "Véu Celestial",
+					"item_id": "foice_da_lua_negra",
+					"substitui_id": "veu_celestial",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Coroa da Hydra",
+					"quando": "contra explosão física de assassinos",
+					"substitui": "Grimório Cristalino",
+					"item_id": "coroa_da_hydra",
+					"substitui_id": "grimorio_cristalino",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico",
+					"substitui": "Botas Arcanas",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "botas_arcanas",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Magos e atiradores sem fuga entre os níveis 6 e 11.",
+			"fraco_contra": "Tanques, tenacidade e partidas longas, quando os alvos já têm vida e resistência.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.429,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 86% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe assassino",
+					"valores": {
+						"base": 2.1,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.35,
+					"fim": 1.687,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_arcanas",
+				"orbe_da_tempestade",
+				"cajado_do_abismo",
+				"grimorio_cristalino",
+				"veu_celestial"
+			]
+		},
+		{
+			"id": "gaveola",
+			"nome": "Gavéola",
+			"titulo": "a pilota de correntezas",
+			"classe": "mago",
+			"posicoes": [
+				"meio",
+				"suporte"
+			],
+			"tema": "Gavéola conduz os barcos pelo canal quando a maré vira. Fica sempre em pé, com um remo-leme de cobre e um apito de osso no pescoço; por onde passa, a água corre a favor de quem está com ela.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 1,
+			"dependencia_macro": 3,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					420,
+					28
+				],
+				"regeneracao_5s": [
+					25,
+					1.7
+				]
+			},
+			"atributos": {
+				"vida": [
+					594,
+					83.6
+				],
+				"armadura": [
+					28,
+					3.52
+				],
+				"resistencia_magica": [
+					32,
+					1.14
+				],
+				"dano_fisico": [
+					55.1,
+					2.64
+				],
+				"velocidade_ataque": [
+					0.655,
+					2.3
+				],
+				"alcance": 550,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Esteira da maré",
+				"descricao": "Quem segue Gavéola anda com a correnteza a favor.",
+				"efeito": "Habilidades que passam por aliados dão a eles 15% de velocidade de movimento por 2 s, sem acumular. Aliados indo em direção a um objetivo épico ou a uma torre ganham o dobro.",
+				"mecanica": {
+					"tipo": "velocidade_aliados",
+					"pct": 0.15,
+					"duracao": 2,
+					"dobro_para_objetivo": true
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Esteira de proa",
+					"descricao": "Abre uma esteira que corta os inimigos e empurra os aliados.",
+					"narracao": "{campeao} abre a esteira de proa!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							63.4,
+							22.461
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 1.7383,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 34,
+					"recarga": 7,
+					"efeitos": [
+						"Alcance 850, largura 70; atravessa inimigos e aliados",
+						"Os demais recebem 80% do dano",
+						"Aliados atravessados ganham a velocidade da passiva"
+					],
+					"tags": [
+						"troca",
+						"velocidade_aliados"
+					],
+					"mecanica": {
+						"alcance": 850,
+						"largura": 70,
+						"dano_secundario": 0.8,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Canal de correnteza",
+					"descricao": "Cria um canal em que a água corre a favor do time.",
+					"narracao": "{campeao} abre o canal e a correnteza vira!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							21.74,
+							8.168
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.69532,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 40,
+					"recarga": 10,
+					"efeitos": [
+						"Cria um canal de 700 × 200 a partir de Gavéola por 4 s",
+						"Aliados no canal ganham 30% de velocidade de movimento; inimigos sofrem lentidão de 20% por 1 s a cada passagem",
+						"O canal causa o dano uma vez a cada inimigo que tocar"
+					],
+					"tags": [
+						"velocidade_aliados",
+						"controle"
+					],
+					"mecanica": {
+						"lentidao": {
+							"forca": 0.2,
+							"duracao": 1.0
+						},
+						"alvos": "area",
+						"esquivavel": true,
+						"alcance": 700,
+						"largura": 200,
+						"velocidade_aliados": {
+							"pct": 0.3,
+							"duracao": 4
+						}
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Maré de enchente",
+					"descricao": "Vira a maré do mapa inteiro a favor do time.",
+					"narracao": "{campeao} vira a maré e o time inteiro chega junto!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							17.86,
+							6.545
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.48,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 60,
+					"recarga": 100,
+					"efeitos": [
+						"Todos os aliados a até 2500 ganham 35% de velocidade de movimento por 4 s, diminuindo nos últimos 2 s",
+						"Ao lançar, inimigos em raio 300 de Gavéola recebem o dano e são empurrados 150 para longe",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"velocidade_aliados",
+						"macro"
+					],
+					"mecanica": {
+						"alcance": 300,
+						"raio": 300,
+						"alvos": "area",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"centro": "si",
+						"velocidade_aliados": {
+							"pct": 0.35,
+							"duracao": 4,
+							"global": true
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas do Andarilho",
+				"Orbe da Tempestade",
+				"Tocha do Tormento",
+				"Lanterna do Vigia",
+				"Coroa da Hydra"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Medalhão dos Eternos",
+					"quando": "no suporte, quando a equipe sofre mergulho físico",
+					"substitui": "Tocha do Tormento",
+					"item_id": "medalhao_dos_eternos",
+					"substitui_id": "tocha_do_tormento",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Véu Celestial",
+					"quando": "contra magos de explosão",
+					"substitui": "Coroa da Hydra",
+					"item_id": "veu_celestial",
+					"substitui_id": "coroa_da_hydra",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Botas Arcanas",
+					"quando": "quando o inimigo empilha resistência mágica",
+					"substitui": "Botas do Andarilho",
+					"item_id": "botas_arcanas",
+					"substitui_id": "botas_do_andarilho",
+					"condicao": "resistencia_magica"
+				}
+			],
+			"forte_contra": "Mapas com objetivos disputados e equipes que lutam paradas esperando o rival chegar.",
+			"fraco_contra": "Assassinos, porque tem pouca defesa, e lutas longas em que a velocidade já não decide.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 2.028,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 64% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe mago",
+					"valores": {
+						"base": 0.55,
+						"cresce": 3.1
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.812,
+					"fim": 1.106,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_do_andarilho",
+				"orbe_da_tempestade",
+				"tocha_do_tormento",
+				"lanterna_do_vigia",
+				"coroa_da_hydra"
+			]
+		},
+		{
+			"id": "jovelia",
+			"nome": "Jovélia",
+			"titulo": "a rebitadora de cascos",
+			"classe": "atirador",
+			"posicoes": [
+				"atirador"
+			],
+			"tema": "Jovélia prega rebites nos cascos novos com uma pistola de ar comprimido que ela mesma reformou. Macacão azul, protetor de ouvido pendurado no pescoço e um cinto de rebites quentes que tilintam a cada passo.",
+			"curva_de_forca": "fim",
+			"dificuldade": 2,
+			"dependencia_macro": 1,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					320,
+					22
+				],
+				"regeneracao_5s": [
+					19,
+					1.3
+				]
+			},
+			"atributos": {
+				"vida": [
+					521,
+					106.4
+				],
+				"armadura": [
+					24,
+					4.48
+				],
+				"resistencia_magica": [
+					28,
+					1.46
+				],
+				"dano_fisico": [
+					46.22,
+					1.719
+				],
+				"velocidade_ataque": [
+					0.672,
+					1.295
+				],
+				"alcance": 600,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Ritmo de rebite",
+				"descricao": "Quanto mais rebites seguidos, mais rápida a pistola.",
+				"efeito": "Cada ataque básico em campeão ou monstro grande dá 6% de velocidade de ataque por 3 s, até 6 acúmulos (36%). Com 6 acúmulos, os ataques causam 4 (+1 por nível) + 6% DF bônus de dano mágico ao acertar. O teto de velocidade de ataque do jogo continua valendo.",
+				"mecanica": {
+					"tipo": "acumulo_va",
+					"pct": 0.06,
+					"maximo": 6,
+					"duracao": 3,
+					"dano": {
+						"tipo": "magico",
+						"base": [
+							7.06,
+							1.104
+						],
+						"dano_fisico_bonus": 0.04699
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Rebite quente",
+					"descricao": "Aquece os rebites e cada tiro amolece a chapa do alvo.",
+					"narracao": "{campeao} esquenta os rebites!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							8.83,
+							2.871
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.15662,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 30,
+					"recarga": 8,
+					"efeitos": [
+						"Por 4 s, os ataques causam o dano adicional ao acertar",
+						"Cada acerto reduz 3 de armadura do alvo por 4 s, até 15"
+					],
+					"tags": [
+						"ao_acertar",
+						"antitanque"
+					],
+					"mecanica": {
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"proximo_ataque": {
+							"janela": 4,
+							"roubo_do_extra": 0
+						}
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Prensa de chapa",
+					"descricao": "Dispara uma chapa que prensa o primeiro que encontrar.",
+					"narracao": "{campeao} prensa a chapa no adversário!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							12.36,
+							3.202
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.20361,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 32,
+					"recarga": 8,
+					"efeitos": [
+						"Alcance 650, largura 80",
+						"Para no primeiro campeão atingido",
+						"Lentidão de 30% por 1,2 s"
+					],
+					"tags": [
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 650,
+						"largura": 80,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.2
+						},
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Martelete contínuo",
+					"descricao": "Trava o gatilho e a pistola não para.",
+					"narracao": "{campeao} trava o gatilho e não para mais!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							9.51,
+							2.526
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.1581,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 80,
+					"efeitos": [
+						"Por 6 s, cada ataque básico dispara um segundo rebite com 35% do dano do ataque, que aplica os efeitos ao acertar",
+						"Começa com 6 acúmulos do Ritmo de rebite",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"ao_acertar",
+						"carregar"
+					],
+					"mecanica": {
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"buff_va": {
+							"pct": 0.35,
+							"duracao": 6
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas da Fúria",
+				"Asas do Vento Veloz",
+				"Cetro-Lâmina do Crepúsculo",
+				"Lâmina Cristalina",
+				"Arco do Juízo Final"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sanguessuga Rubra",
+					"quando": "contra desgaste físico na rota",
+					"substitui": "Lâmina Cristalina",
+					"item_id": "sanguessuga_rubra",
+					"substitui_id": "lamina_cristalina",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Lança Quebra-Escudos",
+					"quando": "contra mergulho físico, quando precisa de vida",
+					"substitui": "Arco do Juízo Final",
+					"item_id": "lanca_quebra_escudos",
+					"substitui_id": "arco_do_juizo_final",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra perseguidores físicos",
+					"substitui": "Botas da Fúria",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_da_furia",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Tanques e lutadores que ficam parados na frente da luta.",
+			"fraco_contra": "Explosão no começo da luta, antes dos acúmulos, e atiradores de alcance maior.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.486,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 90% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe atirador",
+					"valores": {
+						"base": 1.6,
+						"dano_fisico_base": 1.15,
+						"dano_fisico_cresce": 0.75,
+						"velocidade_ataque_cresce": 0.65
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.743,
+					"fim": 0.527,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_da_furia",
+				"asas_do_vento_veloz",
+				"cetro_lamina_do_crepusculo",
+				"lamina_cristalina",
+				"arco_do_juizo_final"
+			]
+		},
+		{
+			"id": "xelmo",
+			"nome": "Xelmo",
+			"titulo": "o eletricista das gruas",
+			"classe": "atirador",
+			"posicoes": [
+				"atirador"
+			],
+			"tema": "Xelmo conserta a fiação das gruas no alto, em noite de tempestade, quando o fogo azul corre pelos cabos. Capacete com lanterna, botas de borracha e um bastão de cobre que solta faíscas a cada disparo.",
+			"curva_de_forca": "constante",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					320,
+					22
+				],
+				"regeneracao_5s": [
+					19,
+					1.3
+				]
+			},
+			"atributos": {
+				"vida": [
+					560,
+					95.0
+				],
+				"armadura": [
+					26,
+					4.0
+				],
+				"resistencia_magica": [
+					30,
+					1.3
+				],
+				"dano_fisico": [
+					44.92,
+					3.816
+				],
+				"velocidade_ataque": [
+					0.7,
+					2.894
+				],
+				"alcance": 575,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Fogo de mastro",
+				"descricao": "A faísca nunca para no primeiro.",
+				"efeito": "Os ataques básicos causam dano mágico em vez de físico e somam 35% do poder mágico. A cada terceiro ataque, a faísca salta para até 2 inimigos a até 300 do alvo e causa 35% do dano a cada um.",
+				"mecanica": {
+					"tipo": "ricochete",
+					"ataques_magicos": true,
+					"poder_magico": 0.35,
+					"a_cada": 3,
+					"alvos": 2,
+					"raio": 300,
+					"fracao": 0.35
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Arco de ricochete",
+					"descricao": "Solta um arco elétrico que pula de alvo em alvo.",
+					"narracao": "{campeao} solta o arco e ele pula de um em um!",
+					"tipo_dano": "magico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							24.2,
+							2.353
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.49265,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 28,
+					"recarga": 7.5,
+					"efeitos": [
+						"Alcance 600",
+						"Salta até 3 vezes para o inimigo mais próximo a até 350; cada salto causa 20% menos",
+						"Prioriza campeões"
+					],
+					"tags": [
+						"ricochete"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"alvos": "um",
+						"esquivavel": false,
+						"saltos": {
+							"quantidade": 3,
+							"raio": 350,
+							"perda": 0.2
+						}
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Fio terra",
+					"descricao": "Crava um fio terra que prende quem pisa e alimenta os saltos.",
+					"narracao": "{campeao} crava o fio terra!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							13.45,
+							1.26
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.26274,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 30,
+					"recarga": 9,
+					"efeitos": [
+						"Área de raio 180 a até 650 por 2 s",
+						"Lentidão de 30% por 1 s a cada segundo dentro",
+						"Saltos de ricochete que passam pela área não perdem dano"
+					],
+					"tags": [
+						"controle",
+						"area"
+					],
+					"mecanica": {
+						"alcance": 650,
+						"raio": 180,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Curto-circuito",
+					"descricao": "Sobrecarrega o bastão e cada tiro vira uma cadeia.",
+					"narracao": "{campeao} provoca um curto-circuito!",
+					"tipo_dano": "magico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							12.5,
+							1.172
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.22896,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 48,
+					"recarga": 75,
+					"efeitos": [
+						"Por 6 s, todos os ataques básicos ricocheteiam como a passiva",
+						"O último salto de cada ataque atordoa por 0,5 s o campeão atingido, uma vez por campeão durante a especial",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"ricochete",
+						"controle"
+					],
+					"mecanica": {
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"buff_ricochete": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas da Fúria",
+				"Cetro-Lâmina do Crepúsculo",
+				"Orbe da Tempestade",
+				"Cajado do Abismo",
+				"Grimório Cristalino"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Foice da Lua Negra",
+					"quando": "contra mergulho físico",
+					"substitui": "Grimório Cristalino",
+					"item_id": "foice_da_lua_negra",
+					"substitui_id": "grimorio_cristalino",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Véu Celestial",
+					"quando": "contra magos de explosão",
+					"substitui": "Orbe da Tempestade",
+					"item_id": "veu_celestial",
+					"substitui_id": "orbe_da_tempestade",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Botas Arcanas",
+					"quando": "quando o inimigo empilha resistência mágica",
+					"substitui": "Botas da Fúria",
+					"item_id": "botas_arcanas",
+					"substitui_id": "botas_da_furia",
+					"condicao": "resistencia_magica"
+				}
+			],
+			"forte_contra": "Equipes que compram só armadura e lutam agrupadas.",
+			"fraco_contra": "Resistência mágica empilhada e lutas contra alvos sozinhos, quando o ricochete não tem para onde ir.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.291,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 86% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe atirador",
+					"valores": {
+						"base": 1.6,
+						"dano_fisico_base": 1.15,
+						"dano_fisico_cresce": 0.75,
+						"velocidade_ataque_cresce": 0.65
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.651,
+					"fim": 1.272,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_da_furia",
+				"cetro_lamina_do_crepusculo",
+				"orbe_da_tempestade",
+				"cajado_do_abismo",
+				"grimorio_cristalino"
+			]
+		},
+		{
+			"id": "yaveli",
+			"nome": "Yaveli",
+			"titulo": "a gajeira do cordame",
+			"classe": "atirador",
+			"posicoes": [
+				"atirador"
+			],
+			"tema": "Yaveli vive no alto dos mastros, onde só os gajeiros sobem. Pés descalços, cordas enroladas no tronco e duas pistolas curtas de pederneira; desce do cordame dando cambalhotas.",
+			"curva_de_forca": "fim",
+			"dificuldade": 3,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "energia",
+				"maximo": [
+					200,
+					0
+				],
+				"regeneracao_5s": [
+					50,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					500,
+					102.14
+				],
+				"armadura": [
+					24,
+					4.48
+				],
+				"resistencia_magica": [
+					28,
+					1.46
+				],
+				"dano_fisico": [
+					56.53,
+					5.108
+				],
+				"velocidade_ataque": [
+					0.672,
+					3.661
+				],
+				"alcance": 450,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Mão leve",
+				"descricao": "De perto, Yaveli não erra.",
+				"efeito": "Ataques básicos a até 300 do alvo causam 12% de dano adicional e geram 1 ponto de cordame, até 4, por 4 s. Cada ponto dá 3% de velocidade de movimento. Com 4 pontos, o próximo ataque devolve 30 de energia e esvazia os pontos.",
+				"mecanica": {
+					"tipo": "dano_perto",
+					"distancia": 300,
+					"pct": 0.12,
+					"pontos": 4,
+					"energia": 30
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Dois tiros cruzados",
+					"descricao": "Dispara as duas pistolas em cruz.",
+					"narracao": "{campeao} cruza os dois tiros!",
+					"tipo_dano": "fisico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							21.84,
+							6.369
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.98079,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 7,
+					"efeitos": [
+						"Cone de alcance 450 e abertura 40°",
+						"Dispara dois tiros: um campeão atingido pelos dois recebe 30% de dano adicional"
+					],
+					"tags": [
+						"precisao",
+						"troca"
+					],
+					"mecanica": {
+						"alcance": 450,
+						"abertura": 40,
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Cambalhota no cordame",
+					"descricao": "Rola para fora do perigo e some no meio do giro.",
+					"narracao": "{campeao} dá a cambalhota e escapa por um fio!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 45,
+					"recarga": 9,
+					"efeitos": [
+						"Avanço de até 275 na direção escolhida",
+						"Fica intocável por 0,25 s no meio da cambalhota",
+						"Se a cambalhota evitar uma habilidade inimiga, devolve 20 de energia"
+					],
+					"tags": [
+						"mobilidade",
+						"intocavel"
+					],
+					"mecanica": {
+						"avanco": 275,
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"intocavel": 0.25
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Corda bamba",
+					"descricao": "Estende uma corda entre dois pontos e luta lá de cima.",
+					"narracao": "{campeao} estende a corda bamba e atira lá do alto!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							11.06,
+							2.592
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.3725,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 70,
+					"recarga": 80,
+					"efeitos": [
+						"Estende uma corda de largura 600 entre Yaveli e um ponto a até 600 por 6 s",
+						"Sobre a corda, Yaveli tem +175 de alcance, não sofre lentidão e se move 15% mais rápido ao longo dela",
+						"Inimigos que cruzam a corda recebem o dano e lentidão de 30% por 1 s, uma vez por inimigo",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"carregar",
+						"posicionamento"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"largura": 600,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"buff_alcance": {
+							"valor": 175,
+							"duracao": 6
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas da Fúria",
+				"Lâmina Cristalina",
+				"Asas do Vento Veloz",
+				"Arco do Juízo Final",
+				"Sanguessuga Rubra"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Lâmina Sanguinária do Guerreiro",
+					"quando": "contra explosão física de assassinos",
+					"substitui": "Sanguessuga Rubra",
+					"item_id": "lamina_do_guerreiro",
+					"substitui_id": "sanguessuga_rubra",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra perseguidores físicos",
+					"substitui": "Botas da Fúria",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_da_furia",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Lança Quebra-Escudos",
+					"quando": "contra armadura alta na linha de frente",
+					"substitui": "Arco do Juízo Final",
+					"item_id": "lanca_quebra_escudos",
+					"substitui_id": "arco_do_juizo_final",
+					"condicao": "armadura"
+				}
+			],
+			"forte_contra": "Lutas longas com uma linha de frente que segura os mergulhadores.",
+			"fraco_contra": "Controle em área e atiradores de alcance longo, que a punem antes de ela chegar perto.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 2.633,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 88% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe atirador",
+					"valores": {
+						"base": 1.6,
+						"dano_fisico_base": 1.15,
+						"dano_fisico_cresce": 0.75,
+						"velocidade_ataque_cresce": 0.65
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.864,
+					"fim": 1.49,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_da_furia",
+				"lamina_cristalina",
+				"asas_do_vento_veloz",
+				"arco_do_juizo_final",
+				"sanguessuga_rubra"
+			]
+		},
+		{
+			"id": "rendal",
+			"nome": "Rendal",
+			"titulo": "o lançador de tarrafa",
+			"classe": "atirador",
+			"posicoes": [
+				"atirador"
+			],
+			"tema": "Rendal pesca de tarrafa na beira do cais desde menino. Chapéu de palha, calça dobrada até o joelho, uma besta de pesca no ombro e três tarrafas dobradas no cinto.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 1,
+			"dependencia_macro": 1,
+			"recurso": {
+				"tipo": "nenhum",
+				"maximo": [
+					0,
+					0
+				],
+				"regeneracao_5s": [
+					0,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					594,
+					83.6
+				],
+				"armadura": [
+					28,
+					3.52
+				],
+				"resistencia_magica": [
+					32,
+					1.14
+				],
+				"dano_fisico": [
+					80.82,
+					1.769
+				],
+				"velocidade_ataque": [
+					0.728,
+					1.402
+				],
+				"alcance": 525,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Rede de reserva",
+				"descricao": "Rendal sempre guarda uma rede para quem chega perto demais.",
+				"efeito": "Quando um campeão inimigo chega a até 250, o próximo ataque básico de Rendal nele o enraíza por 0,75 s. Recarga de 14 s.",
+				"mecanica": {
+					"tipo": "enraizar_quem_chega",
+					"distancia": 250,
+					"duracao": 0.75,
+					"recarga": 14
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Tarrafa",
+					"descricao": "Lança a tarrafa aberta à frente.",
+					"narracao": "{campeao} joga a tarrafa e prende o adversário!",
+					"tipo_dano": "fisico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							97.68,
+							9.393
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.28475,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 0,
+					"recarga": 9.2,
+					"efeitos": [
+						"Cone de alcance 425 e abertura 50°",
+						"Enraíza por 1 s o primeiro campeão atingido; os demais sofrem lentidão de 30% por 1 s"
+					],
+					"tags": [
+						"controle",
+						"enraizar"
+					],
+					"mecanica": {
+						"alcance": 425,
+						"abertura": 50,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"alvos": "area",
+						"esquivavel": false,
+						"enraizar": 1.0
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Passo de remada",
+					"descricao": "Dá um passo largo para trás, como quem puxa o remo.",
+					"narracao": "{campeao} recua na remada!",
+					"tipo_dano": "fisico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 0,
+					"recarga": 11.5,
+					"efeitos": [
+						"Avanço de até 250 para trás",
+						"+20% de velocidade de movimento por 1,5 s"
+					],
+					"tags": [
+						"mobilidade"
+					],
+					"mecanica": {
+						"avanco": 0,
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"recuo": 250
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Lance de arrastão",
+					"descricao": "Lança a rede grande de arrastão em linha.",
+					"narracao": "{campeao} lança o arrastão e prende todo mundo!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							30.06,
+							3.094
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.1139,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 0,
+					"recarga": 86,
+					"efeitos": [
+						"Alcance 1000, largura 140",
+						"Aviso de 0,5 s",
+						"Enraíza por 1,25 s todos os campeões atingidos",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"controle",
+						"enraizar",
+						"area"
+					],
+					"mecanica": {
+						"alcance": 1000,
+						"largura": 140,
+						"aviso": 0.5,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"enraizar": 1.25,
+						"enraizar_area": true
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas da Fúria",
+				"Lâmina Cristalina",
+				"Asas do Vento Veloz",
+				"Arco do Juízo Final",
+				"Lâmina Sanguinária do Guerreiro"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sanguessuga Rubra",
+					"quando": "contra desgaste físico na rota",
+					"substitui": "Lâmina Sanguinária do Guerreiro",
+					"item_id": "sanguessuga_rubra",
+					"substitui_id": "lamina_do_guerreiro",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Grevas de Ferro",
+					"quando": "contra perseguidores físicos",
+					"substitui": "Botas da Fúria",
+					"item_id": "grevas_de_ferro",
+					"substitui_id": "botas_da_furia",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Assassinos e lutadores que precisam chegar perto para causar dano.",
+			"fraco_contra": "Magos de longe e atiradores de alcance maior, que nunca entram na rede.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 2.125,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 80% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe atirador",
+					"valores": {
+						"base": 1.6,
+						"dano_fisico_base": 1.15,
+						"dano_fisico_cresce": 0.75,
+						"velocidade_ataque_cresce": 0.65
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.105,
+					"fim": 0.67,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_da_furia",
+				"lamina_cristalina",
+				"asas_do_vento_veloz",
+				"arco_do_juizo_final",
+				"lamina_do_guerreiro"
+			]
+		},
+		{
+			"id": "hevila",
+			"nome": "Hévila",
+			"titulo": "a balseira dos dois cais",
+			"classe": "tanque",
+			"posicoes": [
+				"suporte"
+			],
+			"tema": "Hévila atravessa a balsa entre os dois cais há vinte anos e conhece cada corrente do canal. Ombros largos, colete salva-vidas desbotado e um croque de atracação mais alto do que ela.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 2,
+			"dependencia_macro": 3,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					330,
+					24
+				],
+				"regeneracao_5s": [
+					20,
+					1.4
+				]
+			},
+			"atributos": {
+				"vida": [
+					840.9,
+					74.61
+				],
+				"armadura": [
+					40,
+					4.4
+				],
+				"resistencia_magica": [
+					34,
+					1.76
+				],
+				"dano_fisico": [
+					63.6,
+					3.08
+				],
+				"velocidade_ataque": [
+					0.645,
+					2.3
+				],
+				"alcance": 125,
+				"velocidade_movimento": 335
+			},
+			"passiva": {
+				"nome": "Lugar na balsa",
+				"descricao": "Quem embarca com Hévila não fica desprotegido.",
+				"efeito": "Ao trocar de lugar com um aliado ou puxar um inimigo, Hévila e o aliado mais próximo a até 500 recebem escudo de 5% da vida máxima de Hévila por 2 s. Recarga de 14 s.",
+				"mecanica": {
+					"tipo": "escudo_aliado",
+					"gatilho": "ao_controlar",
+					"habilidades": [
+						1,
+						3
+					],
+					"raio": 500,
+					"pct_vida": 0.05,
+					"duracao": 2,
+					"recarga": 14
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Croque de atracação",
+					"descricao": "Lança o croque e puxa o primeiro que fisgar.",
+					"narracao": "{campeao} fisga com o croque e puxa para perto!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							45.27,
+							7.214
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.01692
+						}
+					},
+					"custo": 30,
+					"recarga": 8,
+					"efeitos": [
+						"Alcance 850, largura 65",
+						"Para no primeiro campeão atingido e o puxa 300 em direção a Hévila",
+						"Lentidão de 25% por 1 s"
+					],
+					"tags": [
+						"engaje",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 850,
+						"largura": 65,
+						"lentidao": {
+							"forca": 0.25,
+							"duracao": 1.0
+						},
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true,
+						"puxa": 300
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Defensa de casco",
+					"descricao": "Ergue a defensa de borracha da balsa.",
+					"narracao": "{campeao} ergue a defensa e protege o grupo!",
+					"tipo_dano": "magico",
+					"alvo": "si_mesmo",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 26,
+					"recarga": 9,
+					"efeitos": [
+						"Recebe escudo de 6% da vida máxima por 2,5 s",
+						"Enquanto o escudo durar, aliados a até 250 recebem 10% menos dano"
+					],
+					"tags": [
+						"protecao"
+					],
+					"mecanica": {
+						"alcance": 250,
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"escudo": {
+							"alvo": "si",
+							"pct_vida": 0.06,
+							"duracao": 2.5
+						}
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Travessia trocada",
+					"descricao": "Troca de lugar com um aliado e chega batendo.",
+					"narracao": "{campeao} troca de lugar e chega batendo!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							22.08,
+							3.607
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.009
+						}
+					},
+					"custo": 50,
+					"recarga": 70,
+					"efeitos": [
+						"Alcance 700: troca de lugar com um aliado de forma instantânea",
+						"Ao chegar, os inimigos a até 250 da nova posição são atordoados por 0,75 s depois de aviso de 0,3 s",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"troca_de_lugar",
+						"engaje",
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 700,
+						"aviso": 0.3,
+						"alvos": "area",
+						"esquivavel": true,
+						"nivel_minimo": 6,
+						"atordoamento": 0.75,
+						"raio": 250,
+						"troca_de_lugar": true
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas do Andarilho",
+				"Medalhão dos Eternos",
+				"Égide de Aço",
+				"Escudo do Guardião",
+				"Coração do Titã"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Sandálias da Sabedoria",
+					"quando": "contra controle mágico",
+					"substitui": "Botas do Andarilho",
+					"item_id": "sandalias_da_sabedoria",
+					"substitui_id": "botas_do_andarilho",
+					"condicao": "muita_magia"
+				},
+				{
+					"item": "Couraça do Gigante de Pedra",
+					"quando": "contra dois carregadores de crítico",
+					"substitui": "Coração do Titã",
+					"item_id": "couraca_de_pedra",
+					"substitui_id": "coracao_do_tita",
+					"condicao": "critico"
+				}
+			],
+			"forte_contra": "Atiradores mergulhados e assassinos que se comprometem dentro da luta.",
+			"fraco_contra": "Equipes de desgaste de longe e escudos que absorvem o croque.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.538,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 56% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe tanque",
+					"valores": {
+						"base": 0.85,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.443,
+					"fim": 0.594,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_do_andarilho",
+				"medalhao_dos_eternos",
+				"egide_de_aco",
+				"escudo_do_guardiao",
+				"coracao_do_tita"
+			]
+		},
+		{
+			"id": "brevina",
+			"nome": "Brevina",
+			"titulo": "a calafate de breu",
+			"classe": "suporte",
+			"posicoes": [
+				"suporte",
+				"meio"
+			],
+			"tema": "Brevina calafeta cascos com breu fervente e não tem paciência para conversa. Avental preto de piche, luvas grossas, um balde fumegante pendurado no braço e um pincel do tamanho de um remo.",
+			"curva_de_forca": "inicio",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					400,
+					25
+				],
+				"regeneracao_5s": [
+					24,
+					1.5
+				]
+			},
+			"atributos": {
+				"vida": [
+					615,
+					83.6
+				],
+				"armadura": [
+					32,
+					3.7
+				],
+				"resistencia_magica": [
+					32,
+					1.14
+				],
+				"dano_fisico": [
+					53.0,
+					2.64
+				],
+				"velocidade_ataque": [
+					0.645,
+					2.3
+				],
+				"alcance": 550,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Breu que gruda",
+				"descricao": "Duas camadas de breu e ninguém sai do lugar direito.",
+				"efeito": "Campeões atingidos por duas habilidades de Brevina em 5 s ficam grudados por 3 s: recebem 10% mais dano mágico dela e sofrem lentidão de 15%. Cada campeão só fica grudado a cada 10 s.",
+				"mecanica": {
+					"tipo": "vulnerabilidade",
+					"gatilho": "duas_habilidades_mesmo_alvo",
+					"janela": 5,
+					"pct": 0.1,
+					"lentidao": 0.15,
+					"duracao": 3,
+					"recarga": 10
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Pote de breu",
+					"descricao": "Arremessa um pote de breu fervente.",
+					"narracao": "{campeao} arremessa o breu fervendo!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							82.19,
+							8.69
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.79074,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 36,
+					"recarga": 7,
+					"efeitos": [
+						"Área de raio 175 a até 725",
+						"Aviso de 0,5 s",
+						"Inimigos a até 70 do centro recebem 25% de dano adicional"
+					],
+					"tags": [
+						"troca",
+						"area"
+					],
+					"mecanica": {
+						"alcance": 725,
+						"raio": 175,
+						"aviso": 0.5,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Pincelada quente",
+					"descricao": "Passa o pincel de breu numa linha comprida.",
+					"narracao": "{campeao} passa a pincelada quente!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							55.77,
+							5.871
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.52715,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 34,
+					"recarga": 8,
+					"efeitos": [
+						"Alcance 750, largura 70",
+						"Atravessa inimigos. Os demais recebem 70% do dano",
+						"Lentidão de 30% por 1,5 s"
+					],
+					"tags": [
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 750,
+						"largura": 70,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.5
+						},
+						"dano_secundario": 0.7,
+						"alvos": "area",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Calafetagem",
+					"descricao": "Cobre o chão de breu e põe fogo nele.",
+					"narracao": "{campeao} calafeta o chão e põe fogo!",
+					"tipo_dano": "magico",
+					"alvo": "area",
+					"dano": {
+						"base": [
+							104.25,
+							10.675
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.9984,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 56,
+					"recarga": 75,
+					"efeitos": [
+						"Deixa um rastro de breu de 700 × 220 a até 700 por 4 s",
+						"Inimigos dentro recebem o dano ao longo de 4 s e lentidão de 40% por 0,5 s a cada passagem",
+						"Acertar o rastro com o Pote de breu o incendeia: causa 40% do dano total de uma vez",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"area",
+						"zona"
+					],
+					"mecanica": {
+						"alcance": 700,
+						"lentidao": {
+							"forca": 0.4,
+							"duracao": 0.5
+						},
+						"alvos": "area",
+						"esquivavel": false,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas Arcanas",
+				"Lanterna do Vigia",
+				"Orbe da Tempestade",
+				"Tocha do Tormento",
+				"Cajado do Abismo"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Medalhão dos Eternos",
+					"quando": "quando a equipe sofre mergulho físico",
+					"substitui": "Cajado do Abismo",
+					"item_id": "medalhao_dos_eternos",
+					"substitui_id": "cajado_do_abismo",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Véu Celestial",
+					"quando": "contra magos de explosão",
+					"substitui": "Tocha do Tormento",
+					"item_id": "veu_celestial",
+					"substitui_id": "tocha_do_tormento",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Rotas de atirador sem sustento e equipes lentas.",
+			"fraco_contra": "Assassinos e mergulho, porque protege pouco, e suportes de cura que desfazem o desgaste.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 0.704,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 98% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe suporte",
+					"valores": {
+						"base": 1.5,
+						"cresce": 1.2,
+						"protecao": 1.3
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.39,
+					"fim": 2.6,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_arcanas",
+				"lanterna_do_vigia",
+				"orbe_da_tempestade",
+				"tocha_do_tormento",
+				"cajado_do_abismo"
+			]
+		},
+		{
+			"id": "nodaria",
+			"nome": "Nodária",
+			"titulo": "a desatadora de nós",
+			"classe": "suporte",
+			"posicoes": [
+				"suporte"
+			],
+			"tema": "Nodária desfaz os nós que ninguém mais consegue nas cordas do porto, inclusive os que prendem gente. Dedos longos, mangas arregaçadas, um rolo de corda branca no ombro e um apito de desatar no pescoço.",
+			"curva_de_forca": "fim",
+			"dificuldade": 2,
+			"dependencia_macro": 2,
+			"recurso": {
+				"tipo": "mana",
+				"maximo": [
+					400,
+					25
+				],
+				"regeneracao_5s": [
+					24,
+					1.5
+				]
+			},
+			"atributos": {
+				"vida": [
+					539,
+					106.4
+				],
+				"armadura": [
+					28,
+					4.7
+				],
+				"resistencia_magica": [
+					28,
+					1.46
+				],
+				"dano_fisico": [
+					46.5,
+					3.36
+				],
+				"velocidade_ataque": [
+					0.595,
+					2.7
+				],
+				"alcance": 525,
+				"velocidade_movimento": 330
+			},
+			"passiva": {
+				"nome": "Nó corrediço",
+				"descricao": "Perto de Nodária, nenhum nó aperta muito.",
+				"efeito": "Aliados a até 500 de Nodária têm 10% de tenacidade (+1% por nível, até 25%). Cada controle que um aliado perde por causa de uma habilidade de Nodária dá a ele escudo de 3% da vida máxima por 2 s.",
+				"mecanica": {
+					"tipo": "tenacidade_aura",
+					"base": 0.1,
+					"por_nivel": 0.01,
+					"teto": 0.25,
+					"raio": 500,
+					"escudo_ao_limpar_pct": 0.03
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Laço solto",
+					"descricao": "Arremessa um laço que aperta o primeiro que pegar.",
+					"narracao": "{campeao} joga o laço e aperta o adversário!",
+					"tipo_dano": "magico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							44.05,
+							21.15
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.72815,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 34,
+					"recarga": 8,
+					"efeitos": [
+						"Alcance 800, largura 60",
+						"Para no primeiro campeão atingido",
+						"Lentidão de 25% por 1,5 s"
+					],
+					"tags": [
+						"controle",
+						"troca"
+					],
+					"mecanica": {
+						"alcance": 800,
+						"largura": 60,
+						"lentidao": {
+							"forca": 0.25,
+							"duracao": 1.5
+						},
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Desatar",
+					"descricao": "Desfaz num gesto tudo o que prende um aliado.",
+					"narracao": "{campeao} desata o aliado na hora!",
+					"tipo_dano": "magico",
+					"alvo": "aliado",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 40,
+					"recarga": 13,
+					"efeitos": [
+						"Alcance 600: remove do aliado, ou de si, atordoamento, lentidão, enraizamento, silêncio, medo e supressão",
+						"O aliado recebe escudo de 6% da vida máxima dele + 18% PM, limitado a 10%, por 2 s; sem controle para tirar, o escudo vale do mesmo jeito",
+						"Não desfaz deslocamentos já em curso"
+					],
+					"tags": [
+						"limpar_controle",
+						"protecao",
+						"aliado"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"escudo": {
+							"alvo": "aliado",
+							"pct_vida": 0.147,
+							"pm": 0.5207,
+							"teto_pct": 0.2451,
+							"duracao": 2
+						},
+						"limpa_controle": true
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Corda de salvamento",
+					"descricao": "Amarra o time numa corda que não deixa ninguém ser preso.",
+					"narracao": "{campeao} amarra a equipe na corda de salvamento!",
+					"tipo_dano": "magico",
+					"alvo": "aliado",
+					"dano": {
+						"base": [
+							0.0,
+							0.0
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.0,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 56,
+					"recarga": 90,
+					"efeitos": [
+						"Liga até 4 aliados a até 600 por 5 s",
+						"Os ligados ganham 40% de tenacidade e o primeiro controle que receberem é desfeito na hora e vira escudo de 8% da vida máxima + 20% PM, limitado a 12%",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"tenacidade",
+						"limpar_controle",
+						"aliado"
+					],
+					"mecanica": {
+						"alcance": 600,
+						"alvos": "nenhum",
+						"esquivavel": false,
+						"nivel_minimo": 6,
+						"tenacidade_aliados": {
+							"pct": 0.4,
+							"duracao": 5,
+							"raio": 600,
+							"escudo": {
+								"pct_vida": 0.08,
+								"pm": 0.2,
+								"teto_pct": 0.12,
+								"duracao": 2
+							}
+						}
+					}
+				}
+			],
+			"build_recomendada": [
+				"Sandálias da Sabedoria",
+				"Lanterna do Vigia",
+				"Medalhão dos Eternos",
+				"Véu Celestial",
+				"Coroa da Hydra"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Botas do Andarilho",
+					"quando": "contra equipes com pouca ameaça mágica",
+					"substitui": "Sandálias da Sabedoria",
+					"item_id": "botas_do_andarilho",
+					"substitui_id": "sandalias_da_sabedoria",
+					"condicao": "pouca_magia"
+				},
+				{
+					"item": "Armadura Viva de Cristal",
+					"quando": "contra mergulho físico",
+					"substitui": "Coroa da Hydra",
+					"item_id": "armadura_viva_de_cristal",
+					"substitui_id": "coroa_da_hydra",
+					"condicao": "fisico"
+				}
+			],
+			"forte_contra": "Equipes rivais montadas em controle em cadeia.",
+			"fraco_contra": "Dano bruto sem controle e desgaste de longe.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 0.974,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 62% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe suporte",
+					"valores": {
+						"base": 1.5,
+						"cresce": 1.2,
+						"protecao": 1.3
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 1.885,
+					"fim": 2.225,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"sandalias_da_sabedoria",
+				"lanterna_do_vigia",
+				"medalhao_dos_eternos",
+				"veu_celestial",
+				"coroa_da_hydra"
+			]
+		},
+		{
+			"id": "zarpo",
+			"nome": "Zarpo",
+			"titulo": "o arpoador de esteiras",
+			"classe": "assassino",
+			"posicoes": [
+				"suporte",
+				"selva"
+			],
+			"tema": "Zarpo segue a esteira dos barcos que fogem sem pagar o porto. Barba trançada com anzóis, casaco de oleado e um arpão de duas pontas preso por um cabo à cintura.",
+			"curva_de_forca": "pico_nivel_6",
+			"dificuldade": 2,
+			"dependencia_macro": 3,
+			"recurso": {
+				"tipo": "energia",
+				"maximo": [
+					200,
+					0
+				],
+				"regeneracao_5s": [
+					50,
+					0
+				]
+			},
+			"atributos": {
+				"vida": [
+					624,
+					95.0
+				],
+				"armadura": [
+					31,
+					3.99
+				],
+				"resistencia_magica": [
+					31,
+					1.23
+				],
+				"dano_fisico": [
+					64.5,
+					3.13
+				],
+				"velocidade_ataque": [
+					0.663,
+					2.4
+				],
+				"alcance": 125,
+				"velocidade_movimento": 340
+			},
+			"passiva": {
+				"nome": "Faro de esteira",
+				"descricao": "Quem se afasta do grupo deixa rastro.",
+				"efeito": "Campeões inimigos visíveis sem aliado a até 600 ficam marcados. Zarpo ganha 12% de velocidade de movimento em direção a eles, e o primeiro ataque ou habilidade num marcado causa 30 (+4 por nível) + 20% DF bônus de dano físico adicional. Recarga de 10 s por alvo.",
+				"mecanica": {
+					"tipo": "dano_extra",
+					"gatilho": "isolado",
+					"habilidade": 1,
+					"distancia": 600,
+					"recarga": 10,
+					"dano": {
+						"tipo": "fisico",
+						"base": [
+							33.15,
+							2.631
+						],
+						"dano_fisico_bonus": 0.14826
+					}
+				}
+			},
+			"habilidades": [
+				{
+					"posicao": 1,
+					"nome": "Isca de arrasto",
+					"descricao": "Crava a isca no alvo e o prende a um cabo.",
+					"narracao": "{campeao} crava a isca e prende no cabo!",
+					"tipo_dano": "fisico",
+					"alvo": "linha",
+					"dano": {
+						"base": [
+							77.34,
+							3.288
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.37064,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 60,
+					"recarga": 7,
+					"efeitos": [
+						"Alcance 750, largura 60",
+						"Para no primeiro campeão atingido e o prende a Zarpo por um cabo por 2,5 s",
+						"Se o alvo se afastar mais de 450, é puxado 150 de volta, sofre lentidão de 30% por 1 s e o cabo se solta"
+					],
+					"tags": [
+						"controle",
+						"perseguicao"
+					],
+					"mecanica": {
+						"alcance": 750,
+						"largura": 60,
+						"lentidao": {
+							"forca": 0.3,
+							"duracao": 1.0
+						},
+						"primeiro_alvo": true,
+						"alvos": "um",
+						"esquivavel": true
+					}
+				},
+				{
+					"posicao": 2,
+					"nome": "Remada",
+					"descricao": "Gira o remo num arco largo.",
+					"narracao": "{campeao} acerta a remada!",
+					"tipo_dano": "fisico",
+					"alvo": "cone",
+					"dano": {
+						"base": [
+							48.61,
+							1.973
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.23721,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 50,
+					"recarga": 7.5,
+					"efeitos": [
+						"Cone de alcance 275 e abertura 100°",
+						"Lentidão de 25% por 1,2 s"
+					],
+					"tags": [
+						"controle"
+					],
+					"mecanica": {
+						"alcance": 275,
+						"abertura": 100,
+						"lentidao": {
+							"forca": 0.25,
+							"duracao": 1.2
+						},
+						"alvos": "area",
+						"esquivavel": false
+					}
+				},
+				{
+					"posicao": 3,
+					"especial": true,
+					"nome": "Arpão-mor",
+					"descricao": "Salta com o arpão grande sobre a presa.",
+					"narracao": "{campeao} salta com o arpão-mor!",
+					"tipo_dano": "fisico",
+					"alvo": "unico",
+					"dano": {
+						"base": [
+							63.16,
+							2.005
+						],
+						"proporcoes": {
+							"dano_fisico_bonus": 0.25425,
+							"poder_magico": 0.0,
+							"vida_maxima_alvo_pct": 0,
+							"vida_perdida_alvo_pct": 0.08,
+							"vida_maxima_propria_pct": 0.0
+						}
+					},
+					"custo": 80,
+					"recarga": 70,
+					"efeitos": [
+						"Salto até 450 até o campeão",
+						"Atordoa por 0,5 s",
+						"Recebe a parcela de 8% da vida perdida, só contra campeões",
+						"Se o alvo morrer em até 3 s, a recarga cai pela metade",
+						"Disponível a partir do nível 6."
+					],
+					"tags": [
+						"execucao",
+						"engaje"
+					],
+					"mecanica": {
+						"atordoamento": 0.5,
+						"avanco": 450,
+						"alvos": "um",
+						"esquivavel": false,
+						"nivel_minimo": 6
+					}
+				}
+			],
+			"build_recomendada": [
+				"Botas do Caçador",
+				"Presa da Serpente",
+				"Manto da Noite Eterna",
+				"Lâmina do Eclipse",
+				"Lança Quebra-Escudos"
+			],
+			"itens_alternativos": [
+				{
+					"item": "Medalhão dos Eternos",
+					"quando": "no suporte, quando a equipe sofre mergulho físico",
+					"substitui": "Lança Quebra-Escudos",
+					"item_id": "medalhao_dos_eternos",
+					"substitui_id": "lanca_quebra_escudos",
+					"condicao": "fisico"
+				},
+				{
+					"item": "Escudo do Guardião",
+					"quando": "contra magos de explosão",
+					"substitui": "Lâmina do Eclipse",
+					"item_id": "escudo_do_guardiao",
+					"substitui_id": "lamina_do_eclipse",
+					"condicao": "muita_magia"
+				}
+			],
+			"forte_contra": "Suportes frágeis e atiradores sem fuga entre os níveis 6 e 11.",
+			"fraco_contra": "Duplas de rota com dois tanques e equipes que espalham visão e andam juntas.",
+			"ajustes": [
+				{
+					"campo": "habilidades 1 e 2 e dano da passiva",
+					"fator": 1.312,
+					"motivo": "Correção de orçamento: dano contínuo das básicas = 70% do combo da classe a cada 7 s."
+				},
+				{
+					"campo": "correção da classe assassino",
+					"valores": {
+						"base": 2.1,
+						"cresce": 1.25
+					},
+					"motivo": "Equilíbrio entre classes medido no laboratório de campeões (ver tools/relatorios/laboratorio_campeoes.md)."
+				},
+				{
+					"campo": "força (botões inicio e fim, ver aplicar_fator em tools/conversao/converter_campeoes.py)",
+					"inicio": 0.401,
+					"fim": 0.452,
+					"motivo": "Calibração do laboratório de campeões (taxa de vitória por momento da partida)."
+				}
+			],
+			"build_ids": [
+				"botas_do_cacador",
+				"presa_da_serpente",
+				"manto_da_noite_eterna",
+				"lamina_do_eclipse",
+				"lanca_quebra_escudos"
 			]
 		}
 	]

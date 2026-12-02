@@ -1,155 +1,255 @@
 {
 	"_comentario": "Gerado por tools/prototipos/laboratorio_campeoes.py. Taxa de vitória de cada campeão na luta 5x5 por momento (nível 6, 10 e 16). Força escondida: não vai para a interface.",
 	"campeoes": {
+		"alamberio": {
+			"fim": 0.5197,
+			"inicio": 0.4716,
+			"meio": 0.5348
+		},
 		"alvenora": {
-			"fim": 0.5466,
-			"inicio": 0.4326,
-			"meio": 0.4636
+			"fim": 0.5362,
+			"inicio": 0.3886,
+			"meio": 0.4662
+		},
+		"brevina": {
+			"fim": 0.4056,
+			"inicio": 0.6164,
+			"meio": 0.4041
 		},
 		"brumeria": {
-			"fim": 0.5141,
-			"inicio": 0.4852,
-			"meio": 0.4562
+			"fim": 0.4927,
+			"inicio": 0.4712,
+			"meio": 0.411
 		},
 		"calzugo": {
-			"fim": 0.5043,
-			"inicio": 0.5042,
-			"meio": 0.4844
-		},
-		"cintarro": {
-			"fim": 0.4866,
-			"inicio": 0.5644,
-			"meio": 0.5286
-		},
-		"clavento": {
-			"fim": 0.4973,
-			"inicio": 0.5659,
-			"meio": 0.5298
-		},
-		"dorsalio": {
-			"fim": 0.4777,
-			"inicio": 0.4902,
-			"meio": 0.4684
-		},
-		"eirafim": {
-			"fim": 0.5534,
-			"inicio": 0.4703,
-			"meio": 0.4912
-		},
-		"fulcrim": {
-			"fim": 0.4654,
-			"inicio": 0.6338,
-			"meio": 0.4632
-		},
-		"fulgaveu": {
-			"fim": 0.451,
-			"inicio": 0.4815,
-			"meio": 0.5593
-		},
-		"iscavro": {
-			"fim": 0.5607,
-			"inicio": 0.4099,
-			"meio": 0.5827
-		},
-		"kordume": {
-			"fim": 0.4911,
-			"inicio": 0.545,
-			"meio": 0.4948
-		},
-		"luminela": {
-			"fim": 0.4553,
-			"inicio": 0.4323,
-			"meio": 0.5175
-		},
-		"marulva": {
-			"fim": 0.5092,
-			"inicio": 0.4298,
-			"meio": 0.5571
-		},
-		"mirfuso": {
-			"fim": 0.4886,
-			"inicio": 0.5006,
-			"meio": 0.4709
-		},
-		"nalcora": {
-			"fim": 0.4428,
-			"inicio": 0.6008,
-			"meio": 0.5132
-		},
-		"ocravia": {
-			"fim": 0.495,
-			"inicio": 0.4565,
-			"meio": 0.5018
-		},
-		"orvante": {
-			"fim": 0.4705,
-			"inicio": 0.5188,
-			"meio": 0.5258
-		},
-		"perlivia": {
-			"fim": 0.4965,
-			"inicio": 0.5274,
-			"meio": 0.5349
-		},
-		"prismora": {
-			"fim": 0.5454,
-			"inicio": 0.4006,
-			"meio": 0.5617
-		},
-		"ravineo": {
-			"fim": 0.4801,
-			"inicio": 0.5754,
-			"meio": 0.465
-		},
-		"riscavela": {
-			"fim": 0.5153,
-			"inicio": 0.489,
+			"fim": 0.4421,
+			"inicio": 0.57,
 			"meio": 0.4888
 		},
+		"cintarro": {
+			"fim": 0.4936,
+			"inicio": 0.5417,
+			"meio": 0.5138
+		},
+		"clavento": {
+			"fim": 0.5369,
+			"inicio": 0.4501,
+			"meio": 0.4955
+		},
+		"dobrio": {
+			"fim": 0.5202,
+			"inicio": 0.4449,
+			"meio": 0.5569
+		},
+		"dorsalio": {
+			"fim": 0.3538,
+			"inicio": 0.566,
+			"meio": 0.3852
+		},
+		"eirafim": {
+			"fim": 0.5316,
+			"inicio": 0.4583,
+			"meio": 0.5858
+		},
+		"estroncio": {
+			"fim": 0.5076,
+			"inicio": 0.5081,
+			"meio": 0.4798
+		},
+		"fulcrim": {
+			"fim": 0.4105,
+			"inicio": 0.5494,
+			"meio": 0.466
+		},
+		"fulgaveu": {
+			"fim": 0.459,
+			"inicio": 0.539,
+			"meio": 0.5557
+		},
+		"gaveola": {
+			"fim": 0.436,
+			"inicio": 0.5539,
+			"meio": 0.5075
+		},
+		"grumio": {
+			"fim": 0.5208,
+			"inicio": 0.5176,
+			"meio": 0.6017
+		},
+		"haldora": {
+			"fim": 0.5503,
+			"inicio": 0.3873,
+			"meio": 0.5379
+		},
+		"hevila": {
+			"fim": 0.502,
+			"inicio": 0.4962,
+			"meio": 0.5501
+		},
+		"ilvara": {
+			"fim": 0.5562,
+			"inicio": 0.4599,
+			"meio": 0.4957
+		},
+		"iscavro": {
+			"fim": 0.4713,
+			"inicio": 0.4648,
+			"meio": 0.5037
+		},
+		"jovelia": {
+			"fim": 0.5661,
+			"inicio": 0.4757,
+			"meio": 0.5382
+		},
+		"kordume": {
+			"fim": 0.4461,
+			"inicio": 0.4498,
+			"meio": 0.4631
+		},
+		"luminela": {
+			"fim": 0.4757,
+			"inicio": 0.5111,
+			"meio": 0.5894
+		},
+		"marulva": {
+			"fim": 0.5263,
+			"inicio": 0.3834,
+			"meio": 0.5269
+		},
+		"mirfuso": {
+			"fim": 0.5269,
+			"inicio": 0.4855,
+			"meio": 0.5315
+		},
+		"molherio": {
+			"fim": 0.5172,
+			"inicio": 0.5186,
+			"meio": 0.4723
+		},
+		"nalcora": {
+			"fim": 0.4573,
+			"inicio": 0.582,
+			"meio": 0.4977
+		},
+		"nodaria": {
+			"fim": 0.5019,
+			"inicio": 0.4307,
+			"meio": 0.5485
+		},
+		"ocravia": {
+			"fim": 0.4289,
+			"inicio": 0.4721,
+			"meio": 0.4676
+		},
+		"orvante": {
+			"fim": 0.4867,
+			"inicio": 0.5843,
+			"meio": 0.5299
+		},
+		"perlivia": {
+			"fim": 0.4816,
+			"inicio": 0.4672,
+			"meio": 0.5263
+		},
+		"prismora": {
+			"fim": 0.4901,
+			"inicio": 0.3823,
+			"meio": 0.5183
+		},
+		"quibria": {
+			"fim": 0.4715,
+			"inicio": 0.5951,
+			"meio": 0.4597
+		},
+		"ravineo": {
+			"fim": 0.5097,
+			"inicio": 0.6174,
+			"meio": 0.4772
+		},
+		"rendal": {
+			"fim": 0.4158,
+			"inicio": 0.6143,
+			"meio": 0.5286
+		},
+		"riscavela": {
+			"fim": 0.628,
+			"inicio": 0.4144,
+			"meio": 0.4749
+		},
+		"sirigal": {
+			"fim": 0.5195,
+			"inicio": 0.4183,
+			"meio": 0.5954
+		},
 		"suteria": {
-			"fim": 0.5303,
-			"inicio": 0.5874,
-			"meio": 0.4473
+			"fim": 0.4962,
+			"inicio": 0.5593,
+			"meio": 0.3702
 		},
 		"terralume": {
-			"fim": 0.542,
-			"inicio": 0.4166,
-			"meio": 0.5428
+			"fim": 0.5107,
+			"inicio": 0.4793,
+			"meio": 0.5544
 		},
 		"tessari": {
-			"fim": 0.5134,
-			"inicio": 0.4395,
-			"meio": 0.4621
+			"fim": 0.5202,
+			"inicio": 0.469,
+			"meio": 0.5403
 		},
 		"trevalio": {
-			"fim": 0.5039,
-			"inicio": 0.5159,
-			"meio": 0.4512
+			"fim": 0.5563,
+			"inicio": 0.5289,
+			"meio": 0.479
 		},
 		"trisquilo": {
-			"fim": 0.4988,
-			"inicio": 0.5335,
-			"meio": 0.5083
+			"fim": 0.5302,
+			"inicio": 0.5162,
+			"meio": 0.4975
+		},
+		"ulbarro": {
+			"fim": 0.5347,
+			"inicio": 0.4811,
+			"meio": 0.5057
 		},
 		"vardilha": {
-			"fim": 0.4203,
-			"inicio": 0.5349,
-			"meio": 0.4933
+			"fim": 0.4561,
+			"inicio": 0.5568,
+			"meio": 0.4593
 		},
 		"vedrassa": {
-			"fim": 0.48,
-			"inicio": 0.5219,
-			"meio": 0.5365
+			"fim": 0.4732,
+			"inicio": 0.4792,
+			"meio": 0.5326
 		},
 		"veluria": {
-			"fim": 0.5453,
-			"inicio": 0.4448,
-			"meio": 0.4745
+			"fim": 0.5286,
+			"inicio": 0.5353,
+			"meio": 0.4739
+		},
+		"xelmo": {
+			"fim": 0.4266,
+			"inicio": 0.4746,
+			"meio": 0.5513
+		},
+		"yaveli": {
+			"fim": 0.5404,
+			"inicio": 0.4842,
+			"meio": 0.4159
+		},
+		"yesmara": {
+			"fim": 0.5427,
+			"inicio": 0.6186,
+			"meio": 0.4833
 		},
 		"zarcavil": {
-			"fim": 0.4976,
-			"inicio": 0.5169,
-			"meio": 0.4137
+			"fim": 0.5915,
+			"inicio": 0.5303,
+			"meio": 0.4315
+		},
+		"zarpo": {
+			"fim": 0.5346,
+			"inicio": 0.4822,
+			"meio": 0.5293
 		}
 	},
 	"niveis": {

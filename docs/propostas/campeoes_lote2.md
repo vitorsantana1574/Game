@@ -1,6 +1,6 @@
 # Proposta de campeões de Crystal Legends — lote 2
 
-> **Situação:** proposta para aprovação do dono do projeto, escrita pelo Claude em 02/12/2026, a pedido do Matheus. Segue as 20 vagas do [levantamento](../balanceamento/levantamento_campeoes.md), o [guia de campeões](../GUIA_CAMPEOES.md) e o mesmo formato de ficha da [proposta do lote 1](campeoes.md). Ainda **não** entra no jogo: o conversor só lê `campeoes.md`. Depois da aprovação, as fichas passam pelo conversor e pelo laboratório.
+> **Situação:** **aprovada pelo dono do projeto em 02/12/2026** e convertida para `data/campeoes/campeoes.json`. Escrita pelo Claude a pedido do Matheus. Segue as 20 vagas do [levantamento](../balanceamento/levantamento_campeoes.md), o [guia de campeões](../GUIA_CAMPEOES.md) e o mesmo formato de ficha da [proposta do lote 1](campeoes.md). Os números das fichas são o ponto de partida: os valores finais, depois da calibração, ficam em `data/campeoes/campeoes.json`.
 
 Os números são ponto de partida. Na conversão, o dano das duas básicas e da passiva é escalado para o orçamento de cada campeão (tabela abaixo); depois entram a correção por classe e o laboratório de 5x5. Por isso, o que importa em cada ficha é a proporção entre as habilidades, a divisão entre valor de nível 1, ganho por nível e proporção de itens (é isso que desenha a curva), a especial e as utilidades.
 
@@ -107,19 +107,17 @@ O orçamento é a fração do combo da classe que as duas básicas e a passiva e
 | Hévila | 56% | puxão, troca de lugar, escudos para dois |
 | Brevina | 98% | quase nada: o orçamento vira dano |
 | Nodária | 62% | limpeza de controle, tenacidade e escudos |
-| Zarpo | 78% | cabo com puxão, atordoamento e execução |
+| Zarpo | 70% | cabo com puxão, atordoamento e execução |
 
 A especial não é escalada pela correção de orçamento. Comparei o dano das especiais, já com a correção de classe, com a faixa das especiais da mesma classe no catálogo atual (níveis 6, 9 e 15, build recomendada). Todas ficaram dentro da faixa, com duas exceções de propósito: Haldora (a especial não causa dano, só troca de modo) e Brevina (suporte de dano: a especial fica perto de metade da de um mago, bem acima dos outros suportes, que quase não causam dano). Gavéola fica no fundo da faixa dos magos, porque troca dano por velocidade do time.
 
-## O que falta para entrar no jogo
+## Como entrou no jogo (02/12)
 
-Depois da aprovação, nesta ordem:
-
-1. **Conversor.** Ler também este arquivo; escrever a mecânica das 20 passivas e das habilidades que o texto não descreve sozinho; ensinar as expressões novas (enraíza, silencia, medo, suprime, camuflagem, teleporte, invocação, terreno, troca de lugar, tenacidade).
-2. **Correção de orçamento com build mágica.** Hoje a fórmula do combo de lutador, assassino e atirador só conta o dano físico bônus dos itens. Alambério, Estrôncio e Xelmo compram poder mágico e ficariam cerca de 40% abaixo do esperado no nível 15. A correção passa a contar o poder mágico desses três na mesma escala.
-3. **Laboratório de campeões.** Simular as mecânicas novas, rodar a luta 5x5 com os 50 campeões e ajustar quem sair da faixa da curva (0,45 a 0,55, com os alvos de cada curva).
-4. **Domínio dos jogadores.** Gerar de novo os campeões favoritos e o domínio dos jogadores, porque o catálogo cresce de 30 para 50.
-5. **Interface e arte (GPT).** Retratos, ícones das habilidades e efeitos das mecânicas novas (camuflagem, covos, paredes, siris, corda). As narrações já estão nas fichas.
+1. **Conversor.** Lê também este arquivo, com a mecânica das 20 passivas e das habilidades que o texto não descreve sozinho. Lutador, assassino e atirador de build mágica (Alambério, Estrôncio, Xelmo) contam o poder mágico na correção de orçamento.
+2. **Laboratório.** Simula as mecânicas novas, menos velocidade a aliados, teleporte e paredes, que valem na decisão de mapa. Antes da calibração automática, baixei de propósito Sirigal (siris), Jovélia (dano ao acertar), Dóbrio (silêncio e medo), Estrôncio, Zarpo e Xelmo, e reforcei Nodária; os textos acima já trazem esses números.
+3. **Resultado.** Os 50 campeões ficaram entre 45% e 55% de vitória geral na luta 5x5, com médias por classe entre 47% e 52%. Detalhes no GDD 7.3.
+4. **Jogadores.** Quem já existia num save recebe os 20 novos como desconhecidos (maestria baixa) e aprende jogando.
+5. **Interface e arte (GPT).** Retratos, ícones das habilidades e efeitos das mecânicas novas.
 
 ## Fichas
 
@@ -927,7 +925,7 @@ Depois da aprovação, nesta ordem:
   "passiva": {
     "nome": "Viveiro de lata",
     "descricao": "Cada acerto acorda mais um siri.",
-    "efeito": "A cada 3 acertos de habilidade em inimigos, solta um siri de lata por 8 s, até 2 ao mesmo tempo. O siri tem 12% da vida máxima de Sirigal, ataca o inimigo mais próximo dele a cada 1 s com 12 (+2 por nível) + 8% PM de dano mágico e pode ser alvo de tropas, torres e campeões."
+    "efeito": "A cada 3 habilidades que acertam inimigos, solta um siri de lata por 6 s, até 2 ao mesmo tempo. O siri tem 12% da vida máxima de Sirigal, ataca o inimigo mais próximo dele a cada 1,5 s com 8 (+1,5 por nível) + 4% PM de dano mágico e pode ser alvo de tropas, torres e campeões."
   },
   "habilidades": [
     {
@@ -1020,7 +1018,7 @@ Depois da aprovação, nesta ordem:
       "efeitos": [
         "Invoca um siri-guindaste a até 550 por 12 s, com 30% da vida máxima de Sirigal e as resistências dele",
         "A chegada cai numa área de raio 250 com aviso de 0,8 s; atordoa por 0,75 s",
-        "Depois, golpeia em raio 180 a cada 1,5 s com 25% do dano da chegada",
+        "Depois, golpeia em raio 180 a cada 2 s com 12% do dano da chegada",
         "Os siris de lata seguem o siri-guindaste enquanto ele existir",
         "Disponível a partir do nível 6."
       ],
@@ -1660,7 +1658,7 @@ Depois da aprovação, nesta ordem:
   "passiva": {
     "nome": "Eco de bronze",
     "descricao": "Quem ouve o sino três vezes perde a voz.",
-    "efeito": "Habilidades que atingem campeões deixam um eco por 4 s, até 3. No terceiro eco, o campeão fica silenciado por 0,75 s e os ecos se esvaziam. Cada campeão só pode ser silenciado pela passiva a cada 12 s."
+    "efeito": "Habilidades que atingem campeões deixam um eco por 4 s, até 3. No terceiro eco, o campeão fica silenciado por 0,5 s e os ecos se esvaziam. Cada campeão só pode ser silenciado pela passiva a cada 12 s."
   },
   "habilidades": [
     {
@@ -1719,8 +1717,8 @@ Depois da aprovação, nesta ordem:
       "recarga": 8.5,
       "efeitos": [
         "Cone de alcance 380 e abertura 60°",
-        "Medo por 0,9 s: os atingidos correm para longe de Dóbrio e não atacam nem usam habilidades",
-        "Contra quem tem um eco, o medo dura 1,2 s"
+        "Medo por 0,75 s: os atingidos correm para longe de Dóbrio e não atacam nem usam habilidades",
+        "Contra quem tem um eco, o medo dura 1 s"
       ],
       "tags": [
         "controle",
@@ -1753,7 +1751,7 @@ Depois da aprovação, nesta ordem:
       "efeitos": [
         "Área de raio 300 a até 650",
         "Aviso de 0,8 s antes do sino cair",
-        "Silencia por 1,5 s todos os campeões atingidos e aplica um eco em cada um",
+        "Silencia por 1,25 s todos os campeões atingidos e aplica um eco em cada um",
         "Disponível a partir do nível 6."
       ],
       "tags": [
@@ -2033,7 +2031,7 @@ Depois da aprovação, nesta ordem:
   "passiva": {
     "nome": "Pavio aceso",
     "descricao": "Uma habilidade acende, a outra estoura.",
-    "efeito": "Habilidades acendem um pavio no campeão atingido por 3 s. Atingir um campeão aceso com outra habilidade estoura o pavio: 25 (+5 por nível) + 18% PM de dano mágico adicional. Cada campeão só estoura uma vez a cada 9 s."
+    "efeito": "Habilidades acendem um pavio no campeão atingido por 3 s. Atingir um campeão aceso com outra habilidade estoura o pavio: 18 (+4 por nível) + 14% PM de dano mágico adicional. Cada campeão só estoura uma vez a cada 9 s."
   },
   "habilidades": [
     {
@@ -2108,12 +2106,12 @@ Depois da aprovação, nesta ordem:
       "alvo": "area",
       "dano": {
         "base": [
-          98,
-          6.4
+          70,
+          5.0
         ],
         "proporcoes": {
           "dano_fisico_bonus": 0.0,
-          "poder_magico": 0.62,
+          "poder_magico": 0.5,
           "vida_maxima_alvo_pct": 0,
           "vida_perdida_alvo_pct": 0,
           "vida_maxima_propria_pct": 0.0
@@ -2405,7 +2403,7 @@ Depois da aprovação, nesta ordem:
   "passiva": {
     "nome": "Ritmo de rebite",
     "descricao": "Quanto mais rebites seguidos, mais rápida a pistola.",
-    "efeito": "Cada ataque básico em campeão ou monstro grande dá 6% de velocidade de ataque por 3 s, até 6 acúmulos (36%). Com 6 acúmulos, os ataques causam 8 (+2 por nível) + 10% DF bônus de dano mágico ao acertar. O teto de velocidade de ataque do jogo continua valendo."
+    "efeito": "Cada ataque básico em campeão ou monstro grande dá 6% de velocidade de ataque por 3 s, até 6 acúmulos (36%). Com 6 acúmulos, os ataques causam 4 (+1 por nível) + 6% DF bônus de dano mágico ao acertar. O teto de velocidade de ataque do jogo continua valendo."
   },
   "habilidades": [
     {
@@ -2588,7 +2586,7 @@ Depois da aprovação, nesta ordem:
   "passiva": {
     "nome": "Fogo de mastro",
     "descricao": "A faísca nunca para no primeiro.",
-    "efeito": "Os ataques básicos causam dano mágico em vez de físico e somam 35% do poder mágico. A cada terceiro ataque, a faísca salta para até 2 inimigos a até 300 do alvo e causa 50% do dano a cada um."
+    "efeito": "Os ataques básicos causam dano mágico em vez de físico e somam 35% do poder mágico. A cada terceiro ataque, a faísca salta para até 2 inimigos a até 300 do alvo e causa 35% do dano a cada um."
   },
   "habilidades": [
     {
@@ -3552,10 +3550,10 @@ Depois da aprovação, nesta ordem:
         }
       },
       "custo": 40,
-      "recarga": 16,
+      "recarga": 13,
       "efeitos": [
         "Alcance 600: remove do aliado, ou de si, atordoamento, lentidão, enraizamento, silêncio, medo e supressão",
-        "O aliado recebe escudo de 4% da vida máxima dele + 14% PM, limitado a 7%, por 2 s",
+        "O aliado recebe escudo de 6% da vida máxima dele + 18% PM, limitado a 10%, por 2 s; sem controle para tirar, o escudo vale do mesmo jeito",
         "Não desfaz deslocamentos já em curso"
       ],
       "tags": [
@@ -3589,7 +3587,7 @@ Depois da aprovação, nesta ordem:
       "recarga": 90,
       "efeitos": [
         "Liga até 4 aliados a até 600 por 5 s",
-        "Os ligados ganham 35% de tenacidade e o primeiro controle que receberem é desfeito na hora e vira escudo de 6% da vida máxima + 15% PM, limitado a 9%",
+        "Os ligados ganham 40% de tenacidade e o primeiro controle que receberem é desfeito na hora e vira escudo de 8% da vida máxima + 20% PM, limitado a 12%",
         "Disponível a partir do nível 6."
       ],
       "tags": [
@@ -3738,7 +3736,7 @@ Depois da aprovação, nesta ordem:
       "recarga": 7.5,
       "efeitos": [
         "Cone de alcance 275 e abertura 100°",
-        "Lentidão de 35% por 1,2 s"
+        "Lentidão de 25% por 1,2 s"
       ],
       "tags": [
         "controle"
@@ -3754,14 +3752,14 @@ Depois da aprovação, nesta ordem:
       "alvo": "unico",
       "dano": {
         "base": [
-          100,
-          4.5
+          75,
+          4.0
         ],
         "proporcoes": {
-          "dano_fisico_bonus": 0.55,
+          "dano_fisico_bonus": 0.45,
           "poder_magico": 0.0,
           "vida_maxima_alvo_pct": 0,
-          "vida_perdida_alvo_pct": 0.1,
+          "vida_perdida_alvo_pct": 0.08,
           "vida_maxima_propria_pct": 0.0
         }
       },
@@ -3769,8 +3767,8 @@ Depois da aprovação, nesta ordem:
       "recarga": 70,
       "efeitos": [
         "Salto até 450 até o campeão",
-        "Atordoa por 0,75 s",
-        "Recebe a parcela de 10% da vida perdida, só contra campeões",
+        "Atordoa por 0,5 s",
+        "Recebe a parcela de 8% da vida perdida, só contra campeões",
         "Se o alvo morrer em até 3 s, a recarga cai pela metade",
         "Disponível a partir do nível 6."
       ],

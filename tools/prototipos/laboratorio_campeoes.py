@@ -2,7 +2,7 @@
 """
 Laboratório de campeões de Crystal Legends.
 
-Simula lutas com os 30 campeões reais (data/campeoes/campeoes.json), com os itens da build recomendada,
+Simula lutas com os 50 campeões reais (data/campeoes/campeoes.json), com os itens da build recomendada,
 em três momentos da partida (início, meio e fim), e mede a taxa de vitória de cada campeão.
 
 Uso:
@@ -16,7 +16,7 @@ Modelo (resumo; detalhes em tools/relatorios/laboratorio_campeoes.md):
 - Habilidades: linha, cone, área ou alvo único, com dano por nível, proporções, % de vida, divisão mista,
   lentidão, atordoamento, escudos, curas, avanços, marcas e custos de mana, energia, fúria ou vida.
 - Habilidades com projétil ou aviso podem errar (chance fixa aqui; na partida real depende do Micro).
-- As 30 passivas são executadas pelos gatilhos da ficha (distância real para isolamento, combos, acúmulos…).
+- As 50 passivas são executadas pelos gatilhos da ficha (distância real para isolamento, combos, acúmulos…).
 - Itens: atributos e passivas do data/itens/itens.json (mesmo modelo do laboratorio_itens.py).
 - Cenários: luta 5x5 (metade perto de objetivo épico), duelo de rota (topo, meio, selva) e rota dupla (atirador + suporte).
 """
@@ -254,6 +254,22 @@ class Unidade:
         self.proxima_regeneracao = 5.0
         self.ganho_furia = {"ataque": -1.0, "recebido": -1.0}
         self.furia_extra_pronta = 0.0
+        # Mecânicas do lote 2 (02/12)
+        self.silenciado_ate = -1.0
+        self.intocavel_ate = -1.0
+        self.invocacoes = []       # dicionários com fim, próximo golpe, intervalo, valor, tipo, raio, posição
+        self.contador_invocacao = 0
+        self.ecos = {}             # alvo -> (quantidade, até)
+        self.eco_bloqueio = {}     # alvo -> instante em que pode ser silenciado de novo
+        self.pontos = {}           # alvo -> (quantidade, até) (Ilvara)
+        self.va_acumulos = (0, -1.0)  # (acúmulos, até) (Jovélia)
+        self.ricochete_ate = -1.0
+        self.ricochete_atordoados = set()
+        self.ataques_contados = 0
+        self.alcance_extra = (0, -1.0)
+        self.imune_lentidao_ate = -1.0
+        self.tenacidade_temp = None  # dict: pct, ate, anula, escudo, fonte (Nodária)
+        self.vulneravel = None     # (fonte, pct, até) (Brevina)
         # Estatísticas
         self.dano = 0.0
         self.dano_recebido = 0.0
@@ -307,7 +323,74 @@ class Luta:
         return [o for o in self.unidades if o.time == u.time and o.vivo() and (incluir or o is not u)]
 
     def inimigos(self, u):
-        return [o for o in self.unidades if o.time != u.time and o.vivo()]
+        return [o for o in self.unidades if o.time != u.time and o.vivo() and o.intocavel_ate <= self.t]
+
+    # --- mecânicas do lote 2 -------------------------------------------------
+
+    def tenacidade(self, alvo):
+        """Tenacidade dos itens + aura de Nodária por perto + tenacidade temporária. Teto de 60%."""
+        valor = alvo.f.tenacidade
+        for a in self.aliados(alvo, incluir=True):
+            pas = a.f.passiva
+            if pas.get("tipo") == "tenacidade_aura" and a.dist(alvo) <= pas["raio"]:
+                valor += min(pas["teto"], pas["base"] + pas["por_nivel"] * (a.f.nivel - 1))
+                break
+        tt = alvo.tenacidade_temp
+        if tt and tt["ate"] > self.t:
+            valor += tt["pct"]
+        return min(0.6, valor)
+
+    def anula_controle(self, alvo):
+        """Corda de salvamento: o primeiro controle é desfeito e vira escudo."""
+        tt = alvo.tenacidade_temp
+        if tt and tt["ate"] > self.t and tt["anula"]:
+            tt["anula"] = False
+            self.dar_escudo(tt["fonte"], alvo, self.valor_protecao(tt["fonte"], alvo, tt["escudo"]), tt["escudo"]["duracao"])
+            return True
+        return False
+
+    def silenciar(self, fonte, alvo, duracao):
+        if self.anula_controle(alvo):
+            return
+        duracao *= 1 - self.tenacidade(alvo)
+        alvo.silenciado_ate = max(alvo.silenciado_ate, self.t + duracao)
+        fonte.controle += duracao * 0.6
+
+    def enraizar(self, fonte, alvo, duracao):
+        if self.anula_controle(alvo):
+            return
+        self.desacelerar(fonte, alvo, 0.95, duracao)
+
+    def suprimir(self, fonte, alvo, duracao):
+        """Supressão: a tenacidade não reduz; quem lança também fica parado."""
+        if self.anula_controle(alvo):
+            return
+        alvo.atordoado_ate = max(alvo.atordoado_ate, self.t + duracao)
+        fonte.atordoado_ate = max(fonte.atordoado_ate, self.t + duracao)
+        fonte.controle += duracao
+
+    def processar_invocacoes(self, u):
+        vivas = []
+        for inv in u.invocacoes:
+            if inv["fim"] <= self.t:
+                continue
+            vivas.append(inv)
+            if self.t < inv["proximo"]:
+                continue
+            inv["proximo"] = self.t + inv["intervalo"]
+            inimigos = self.inimigos(u)
+            if not inimigos:
+                continue
+            ref = min(inimigos, key=lambda o: math.hypot(o.x - inv["x"], o.y - inv["y"]))
+            if math.hypot(ref.x - inv["x"], ref.y - inv["y"]) > 450:
+                continue
+            inv["x"], inv["y"] = ref.x, ref.y  # a invocação acompanha a briga
+            alvos = [ref] if not inv["raio"] else [o for o in inimigos if o.dist(ref) <= inv["raio"]]
+            anterior, u.fonte = u.fonte, "invocacao"
+            for o in alvos:
+                self.golpear(u, o, inv["valor"], inv["tipo"])
+            u.fonte = anterior
+        u.invocacoes = vivas
 
     # --- efeitos básicos -----------------------------------------------------
 
@@ -363,11 +446,17 @@ class Luta:
         red, ate = alvo.reducao_dano
         if ate > self.t and atq in getattr(alvo, "reducao_contra", ()):
             m *= 1 - red
+        v = alvo.vulneravel
+        if v and v[0] is atq and v[2] > self.t:
+            m *= 1 + v[1]
+        pas = alvo.f.passiva
+        if pas.get("gatilho") == "isolado_dos_aliados" and all(a.dist(alvo) > pas["distancia"] for a in self.aliados(alvo)):
+            m *= 1 - pas["pct"]
         return m
 
     def golpear(self, atq, alvo, dano, tipo, ataque_basico=False):
         """Aplica dano já com a parcela crua; devolve o dano efetivo."""
-        if dano <= 0 or not alvo.vivo():
+        if dano <= 0 or not alvo.vivo() or alvo.intocavel_ate > self.t:
             return 0.0
         r = alvo.redirecao
         if r and r[2] > self.t and r[0] is not alvo and r[0].vivo():
@@ -395,6 +484,9 @@ class Luta:
             restante -= absorvido
         vida_antes = alvo.vida
         alvo.vida -= restante
+        pas_atq = atq.f.passiva
+        if pas_atq.get("tipo") == "dreno" and tipo == "magico" and atq.fonte.startswith("hab"):
+            self.curar(atq, atq, final * pas_atq["pct"])
         atq.dano += final
         atq.por_fonte[atq.fonte] += final
         alvo.dano_recebido += final
@@ -435,14 +527,18 @@ class Luta:
         return self.golpear(atq, alvo, valor, tipo_dano)
 
     def desacelerar(self, fonte, alvo, forca, duracao):
-        duracao *= 1 - alvo.f.tenacidade
+        if alvo.imune_lentidao_ate > self.t:
+            return
+        duracao *= 1 - self.tenacidade(alvo)
         if getattr(alvo, "reduz_lentidao", (0, -1))[1] > self.t:
             forca *= 1 - alvo.reduz_lentidao[0]
         alvo.lentidoes.append([forca, self.t + duracao])
         fonte.controle += forca * duracao
 
     def atordoar(self, fonte, alvo, duracao):
-        duracao *= 1 - alvo.f.tenacidade
+        if self.anula_controle(alvo):
+            return
+        duracao *= 1 - self.tenacidade(alvo)
         alvo.atordoado_ate = max(alvo.atordoado_ate, self.t + duracao)
         fonte.controle += duracao
 
@@ -551,9 +647,41 @@ class Luta:
             u.marca_passiva = (alvo, t + pas["janela"])
         elif g == "duas_habilidades_mesmo_alvo" and pronto:
             if any(p != pos and a is alvo and t - tt <= pas["janela"] for p, a, tt in u.acertos):
-                u.cura_continua.append([pas["pct_vida"] * u.f.vida / pas["duracao"], t + pas["duracao"]])
+                if pas["tipo"] == "dano_extra":  # Estrôncio
+                    self.dano_passiva(u, alvo)
+                elif pas["tipo"] == "vulnerabilidade":  # Brevina
+                    alvo.vulneravel = (u, pas["pct"], t + pas["duracao"])
+                    self.desacelerar(u, alvo, pas["lentidao"], pas["duracao"])
+                    u.passiva_disparos += 1
+                else:
+                    u.cura_continua.append([pas["pct_vida"] * u.f.vida / pas["duracao"], t + pas["duracao"]])
+                    u.passiva_disparos += 1
                 u.passiva_pronta = t + pas["recarga"]
+        elif g == "alvo_lento" and principal and pos == pas["habilidade"] and pronto and alvo.lento(t) > 0:  # Quíbria
+            self.dano_passiva(u, alvo)
+            u.passiva_pronta = t + pas["recarga"]
+        elif g == "pontos_mesmo_alvo":  # Ilvara
+            self.ponto_de_costura(u, alvo)
+        elif g == "acertos_de_habilidade" and pas.get("tipo") == "invocacao" and principal:  # Sirigal: conta lançamentos que acertam
+            u.contador_invocacao += 1
+            if u.contador_invocacao >= pas["acertos"]:
+                u.contador_invocacao = 0
+                ativas = [i for i in u.invocacoes if i.get("passiva") and i["fim"] > t]
+                if len(ativas) < pas["maximo"]:
+                    d = pas["dano"]
+                    valor = no_nivel(d["base"], u.f.nivel) + d.get("poder_magico", 0) * u.f.pm
+                    u.invocacoes.append({"fim": t + pas["duracao"], "proximo": t + pas["intervalo"], "intervalo": pas["intervalo"],
+                                         "valor": valor, "tipo": d["tipo"], "raio": 0, "x": u.x, "y": u.y, "passiva": True})
+                    u.passiva_disparos += 1
+        if pas.get("tipo") == "silencio_por_ecos":  # Dóbrio
+            n, ate = u.ecos.get(alvo, (0, -1.0))
+            n = (n if ate >= t else 0) + 1
+            if n >= pas["ecos"] and u.eco_bloqueio.get(alvo, -1.0) <= t:
+                self.silenciar(u, alvo, pas["duracao"])
+                u.eco_bloqueio[alvo] = t + pas["recarga_por_alvo"]
                 u.passiva_disparos += 1
+                n = 0
+            u.ecos[alvo] = (min(n, pas["ecos"]), t + pas["janela"])
         elif g == "ao_controlar" and pos in pas["habilidades"] and pronto and ("lentidao" in h["mecanica"] or "atordoamento" in h["mecanica"]):
             perto = [a for a in self.aliados(u) if a.dist(u) <= pas["raio"]]
             if perto:
@@ -565,11 +693,29 @@ class Luta:
         if len(u.acertos) > 12:
             u.acertos = u.acertos[-12:]
 
+    def ponto_de_costura(self, u, alvo):
+        pas = u.f.passiva
+        n, ate = u.pontos.get(alvo, (0, -1.0))
+        n = (n if ate >= self.t else 0) + 1
+        if n >= pas["pontos"] and self.t >= u.passiva_pronta:
+            self.dano_passiva(u, alvo)
+            self.curar(u, u, pas["cura_pct_vida"] * u.f.vida)
+            u.passiva_pronta = self.t + pas["recarga"]
+            n = 0
+        u.pontos[alvo] = (min(n, pas["pontos"]), self.t + pas["janela"])
+
     def ao_atacar(self, u, alvo, causado):
         """Gatilhos de passiva e de item no ataque básico."""
         pas = u.f.passiva
         g = pas.get("gatilho")
         t = self.t
+        if g == "pontos_mesmo_alvo":
+            self.ponto_de_costura(u, alvo)
+        if pas.get("tipo") == "acumulo_va":  # Jovélia
+            n, ate = u.va_acumulos
+            if n >= pas["maximo"] and ate >= t:
+                self.dano_passiva(u, alvo)
+            u.va_acumulos = (min(pas["maximo"], (n if ate >= t else 0) + 1), t + pas["duracao"])
         u.ataques.append((alvo, t))
         if len(u.ataques) > 6:
             u.ataques = u.ataques[-6:]
@@ -656,7 +802,7 @@ class Luta:
     def distancia_desejada(self, u):
         """Chega perto o bastante para a habilidade de dano pronta de menor alcance, ou para o ataque básico."""
         t = self.t
-        alcances = [u.f.alcance]
+        alcances = [u.f.alcance + (u.alcance_extra[0] if u.alcance_extra[1] > t else 0)]
         for h in u.f.habilidades:
             mec = h["mecanica"]
             if mec["alvos"] in ("um", "area") and "alcance" in mec and u.recargas[h["posicao"]] <= t and self.pode_pagar(u, h):
@@ -805,8 +951,39 @@ class Luta:
                 if mec.get("atordoamento_extra_se_lento") and o.lento(self.t) > 0:
                     dur += mec["atordoamento_extra_se_lento"]
                 self.atordoar(u, o, dur)
+            if "silencio" in mec:
+                self.silenciar(u, o, mec["silencio"])
+            if "medo" in mec:
+                self.atordoar(u, o, mec["medo"])  # na luta, medo vale como atordoamento
+            if "enraizar" in mec and (principal or mec.get("enraizar_area")):
+                self.enraizar(u, o, mec["enraizar"])
+            if "supressao" in mec and principal:
+                dur = mec.get("furia_cheia", {}).get("supressao", mec["supressao"]) if cheia else mec["supressao"]
+                self.suprimir(u, o, dur)
             acertados.append(o)
             self.ao_acertar_habilidade(u, h, o, principal)
+        if acertados and tem_dano and (mec.get("saltos") or mec.get("invoca")):
+            base_valor = self.dano_cru(u, alvo, dano_def, mec)
+            if mec.get("saltos"):
+                sl = mec["saltos"]
+                atual, atingidos = alvo, set(acertados)
+                for k in range(1, sl["quantidade"] + 1):
+                    perto = [o for o in self.inimigos(u) if o not in atingidos and o.dist(atual) <= sl["raio"]]
+                    if not perto:
+                        break
+                    atual = min(perto, key=lambda o: o.dist(atual))
+                    atingidos.add(atual)
+                    self.causar(u, atual, base_valor * (1 - sl["perda"]) ** k, h["tipo_dano"], mec)
+                    self.ao_acertar_habilidade(u, h, atual, False)
+            if mec.get("invoca"):
+                iv = mec["invoca"]
+                u.invocacoes.append({"fim": self.t + iv["duracao"], "proximo": self.t + iv["intervalo"], "intervalo": iv["intervalo"],
+                                     "valor": base_valor * iv["fracao"], "tipo": h["tipo_dano"], "raio": iv["raio"], "x": alvo.x, "y": alvo.y})
+        if mec.get("intocavel_ao_lancar"):
+            u.intocavel_ate = self.t + mec["intocavel_ao_lancar"]
+        if mec.get("buff_alcance"):
+            u.alcance_extra = (mec["buff_alcance"]["valor"], self.t + mec["buff_alcance"]["duracao"])
+            u.imune_lentidao_ate = self.t + mec["buff_alcance"]["duracao"]
         self.recuar(u)
         if mec.get("marca") and acertados:
             u.marca = (acertados[0], self.t + mec["marca"]["duracao"])
@@ -909,6 +1086,25 @@ class Luta:
             u.passiva_disparos += 1
         if mec.get("proximo_ataque"):
             u.ataque_fortalecido = (h, self.t + mec["proximo_ataque"]["janela"])
+        if mec.get("limpa_controle"):  # Nodária: Desatar
+            controlado = alvo.atordoado_ate > self.t or alvo.silenciado_ate > self.t or alvo.lento(self.t) > 0
+            alvo.atordoado_ate = min(alvo.atordoado_ate, self.t)
+            alvo.silenciado_ate = min(alvo.silenciado_ate, self.t)
+            alvo.lentidoes = []
+            if controlado and pas.get("escudo_ao_limpar_pct"):
+                self.dar_escudo(u, alvo, pas["escudo_ao_limpar_pct"] * alvo.f.vida, 2)
+        if mec.get("tenacidade_aliados"):  # Nodária: Corda de salvamento
+            ta = mec["tenacidade_aliados"]
+            for a in [a for a in self.aliados(u, incluir=True) if a.dist(u) <= ta["raio"]][:4]:
+                a.tenacidade_temp = {"pct": ta["pct"], "ate": self.t + ta["duracao"], "anula": True, "escudo": ta["escudo"], "fonte": u}
+            u.passiva_disparos += 0
+        if mec.get("buff_va"):
+            u.va_bonus.append([mec["buff_va"]["pct"], self.t + mec["buff_va"]["duracao"]])
+            if u.f.passiva.get("tipo") == "acumulo_va":
+                u.va_acumulos = (u.f.passiva["maximo"], self.t + u.f.passiva["duracao"])
+        if mec.get("buff_ricochete"):
+            u.ricochete_ate = self.t + mec["buff_ricochete"]
+            u.ricochete_atordoados = set()
 
     def mover_para(self, u, alvo, distancia, ignorar_lentidao=False, manter=0):
         dx, dy = alvo.x - u.x, alvo.y - u.y
@@ -944,6 +1140,8 @@ class Luta:
                 self.dano_passiva(u, alvo)
                 u.passiva_pronta = t + f.passiva["recarga"]
             u.zona_pendente = None
+        if u.invocacoes:
+            self.processar_invocacoes(u)
         if u.queimando_ate > t and u.queimador is not None:
             p = u.queimador.f.p("queimadura")
             self.golpear(u.queimador, u, p["pct_por_segundo"] * u.f.vida * DT, "magico")
@@ -953,10 +1151,25 @@ class Luta:
             u.proxima_regeneracao = t + p["a_cada"]
         if not u.vivo() or u.atordoado_ate > t:
             return
+        silenciado = u.silenciado_ate > t
+        alcance_ataque = f.alcance + (u.alcance_extra[0] if u.alcance_extra[1] > t else 0)
         # Proteções em aliados e em si
         for h in f.habilidades:
             mec = h["mecanica"]
+            if silenciado:
+                break
             if u.recargas[h["posicao"]] > t or not self.pode_pagar(u, h):
+                continue
+            if mec.get("tenacidade_aliados"):
+                if any(min(a.dist(o) for a in self.aliados(u, incluir=True)) < 650 for o in self.inimigos(u)):
+                    self.usar_protecao(u, h, u)
+                    return
+                continue
+            if mec.get("buff_va") or mec.get("buff_ricochete"):
+                alvo = u.alvo
+                if alvo and alvo.vivo() and u.dist(alvo) <= alcance_ataque + 40:
+                    self.usar_protecao(u, h, u)
+                    return
                 continue
             if "escudo" in mec or "cura" in mec:
                 alvo = self.alvo_de_protecao(u, h)
@@ -983,8 +1196,10 @@ class Luta:
         d = u.dist(alvo)
         # Habilidades de dano / controle
         # Ordem: controle forte (atordoamento) primeiro para abrir a luta; depois 1, 2, 3 (combos da passiva usam 1 → 2).
-        for h in sorted(f.habilidades, key=lambda h: (0 if "atordoamento" in h["mecanica"] else 1, h["posicao"])):
+        for h in sorted(f.habilidades, key=lambda h: (0 if "atordoamento" in h["mecanica"] or "supressao" in h["mecanica"] else 1, h["posicao"])):
             mec = h["mecanica"]
+            if silenciado:
+                break
             if mec["alvos"] in ("nenhum",) and not mec.get("avanco"):
                 continue
             if "escudo" in mec or "cura" in mec or mec.get("proximo_ataque"):
@@ -1007,6 +1222,8 @@ class Luta:
                     self.pagar(u, h)
                     u.recargas[h["posicao"]] = t + f.recarga(h)
                     self.mover_para(u, alvo, mec["avanco"], ignorar_lentidao=True, manter=f.alcance * 0.8)
+                    if mec.get("intocavel"):
+                        u.intocavel_ate = t + mec["intocavel"]
                     if mec.get("exposto_apos_uso"):
                         u.exposto = (mec["exposto_apos_uso"]["pct"], t + mec["exposto_apos_uso"]["duracao"])
                     return
@@ -1020,9 +1237,10 @@ class Luta:
                 self.usar_dano(u, h, alvo)
                 return
         # Ataque básico
-        if d <= f.alcance + 20:
+        if d <= alcance_ataque + 20:
             if t >= u.proximo_ataque:
-                va = f.va * (1 + sum(b[0] for b in u.va_bonus if b[1] > t))
+                acumulos = u.va_acumulos[0] * f.passiva["pct"] if f.passiva.get("tipo") == "acumulo_va" and u.va_acumulos[1] > t else 0
+                va = f.va * (1 + sum(b[0] for b in u.va_bonus if b[1] > t) + acumulos)
                 frio = alvo.f.p("reducao_va_inimigos")
                 if frio:
                     va *= 1 - frio["pct"]
@@ -1038,11 +1256,32 @@ class Luta:
         f = u.f
         u.ignora_escudo_magico = False
         u.fonte = "ataque"
-        dano = f.df * (1 + f.critico * (f.dano_critico - 1))
+        pas = f.passiva
+        base_ataque = f.df + (pas.get("poder_magico", 0) * f.pm if pas.get("ataques_magicos") else 0)
+        dano = base_ataque * (1 + f.critico * (f.dano_critico - 1))
         p = alvo.f.p("reducao_critico")
         if p and f.critico > 0:
-            dano -= f.df * f.critico * f.dano_critico * p["pct"]
-        causado = self.golpear(u, alvo, dano, "fisico", ataque_basico=True)
+            dano -= base_ataque * f.critico * f.dano_critico * p["pct"]
+        if pas.get("tipo") == "dano_perto" and u.dist(alvo) <= pas["distancia"]:
+            dano *= 1 + pas["pct"]
+        tipo_ataque = "magico" if pas.get("ataques_magicos") else "fisico"
+        causado = self.golpear(u, alvo, dano, tipo_ataque, ataque_basico=True)
+        if pas.get("tipo") == "enraizar_quem_chega" and u.dist(alvo) <= pas["distancia"] + 30 and self.t >= u.passiva_pronta:
+            self.enraizar(u, alvo, pas["duracao"])
+            u.passiva_pronta = self.t + pas["recarga"]
+            u.passiva_disparos += 1
+        if pas.get("tipo") == "ricochete":
+            u.ataques_contados += 1
+            if u.ricochete_ate > self.t or u.ataques_contados % pas["a_cada"] == 0:
+                perto = sorted([o for o in self.inimigos(u) if o is not alvo and o.dist(alvo) <= pas["raio"]], key=lambda o: o.dist(alvo))
+                anterior, u.fonte = u.fonte, "passiva"
+                for i, o in enumerate(perto[:pas["alvos"]]):
+                    self.golpear(u, o, dano * pas["fracao"], tipo_ataque)
+                    ultimo = i == len(perto[:pas["alvos"]]) - 1
+                    if u.ricochete_ate > self.t and ultimo and o not in u.ricochete_atordoados:
+                        u.ricochete_atordoados.add(o)
+                        self.atordoar(u, o, 0.5)
+                u.fonte = anterior
         if f.roubo_vida:
             self.curar(u, u, causado * f.roubo_vida)
         af = getattr(u, "ataque_fortalecido", None)
@@ -1075,6 +1314,12 @@ class Luta:
 
     def alvo_de_protecao(self, u, h):
         mec = h["mecanica"]
+        if mec.get("limpa_controle"):
+            presos = [a for a in self.aliados(u, incluir=True) if a.dist(u) <= mec.get("alcance", 600)
+                      and (a.atordoado_ate - self.t >= 0.35 or a.silenciado_ate - self.t >= 0.35 or a.lento(self.t) >= 0.5)]
+            if presos:
+                return min(presos, key=lambda a: a.vida / a.f.vida)
+            # Sem controle para tirar, Desatar vale como escudo comum.
         if mec.get("escudo", mec.get("cura", {})).get("alvo") == "si":
             recente = u.dano_recebido > 0 and self.t - u.ultimo_combate < 0.6
             return u if recente and u.vida < u.f.vida * 0.95 else None
