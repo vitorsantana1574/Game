@@ -327,7 +327,7 @@ Com 3 parcelas atrasadas e sem dinheiro para a dívida atrasada, a carreira term
 
 ## 2.4 Catálogo de campeões e itens de Crystal Legends — **[PRONTO]**
 
-Leitura pura, com ou sem carreira ativa. Os IDs são **estáveis** (minúsculos, sem acento): use-os em arquivos de arte (`assets/sprites/campeoes/<id>.webp`, por exemplo) e para guardar escolhas.
+São **50 campeões** desde 02/12 (lote 2). Leitura pura, com ou sem carreira ativa. Os IDs são **estáveis** (minúsculos, sem acento): use-os em arquivos de arte (`assets/sprites/campeoes/<id>.webp`, por exemplo) e para guardar escolhas.
 A interface **não recebe** a força no patch (meta), a mecânica interna da simulação nem os registros de calibração.
 
 ### Leitura
@@ -347,7 +347,7 @@ A interface **não recebe** a força no patch (meta), a mecânica interna da sim
     "id": "veluria", "nome": "Velúria", "titulo": "a arquivista dos ventos",
     "classe": "mago", "classe_nome": "Mago",
     "posicoes": ["meio"], "posicoes_nomes": ["Meio"], "posicao_principal": "meio",
-    "curva": "fim", "curva_nome": "Forte no fim",      # "inicio" | "constante" | "fim"
+    "curva": "fim", "curva_nome": "Forte no fim",      # "inicio" | "constante" | "fim" | "pico_nivel_6" ("Pico no nível 6", lote 2)
     "dificuldade": 3,            # 1 a 3: quanto o Micro do jogador pesa
     "dependencia_macro": 2,      # 1 a 3: quanto o Macro do jogador pesa
     "recurso": "mana", "recurso_nome": "Mana",          # "mana" | "energia" | "furia" | "vida" | "nenhum"
