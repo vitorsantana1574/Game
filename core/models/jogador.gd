@@ -10,6 +10,12 @@ var id: String = ""
 var apelido: String = ""
 var nome_real: String = ""
 var idade: int = 18
+## Dia do ano (1 a 360) do aniversário: a idade sobe nesse dia. Ver SistemaEvolucao.idade_no_fim_da_temporada.
+var aniversario: int = 1
+## Avisou no início da temporada que se aposenta no fim dela (não renova nem assina contrato novo).
+var aposentadoria_anunciada: bool = false
+## O jogador do usuário trocou o apelido ou o nome real (a interface pode marcar o nome como editado).
+var nome_editado: bool = false
 
 ## Posição principal e afinidade (0 a 1) com cada posição. 1.0 = rendimento total.
 var posicao_principal: String = "meio"
@@ -56,6 +62,11 @@ static func aparencia_do_id(id_jogador: String) -> int:
 	return absi(hash(id_jogador)) % maxi(1, int(Dados.balanceamento().get("aparencias", 20)))
 
 
+## Aniversário estável derivado do id (saves antigos, que não tinham o campo).
+static func aniversario_do_id(id_jogador: String) -> int:
+	return absi(hash([id_jogador, "aniversario"])) % 360 + 1
+
+
 ## Até `limite` campeões mais jogados: [{"id", "partidas"}], do mais para o menos jogado.
 func campeoes_mais_jogados(limite: int = 3) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
@@ -98,6 +109,9 @@ func resumo_publico(dia_atual: int = 1) -> Dictionary:
 		"apelido": apelido,
 		"nome_real": nome_real,
 		"idade": idade,
+		"aniversario": aniversario,
+		"aposentadoria_anunciada": aposentadoria_anunciada,
+		"nome_editado": nome_editado,
 		"posicao_principal": posicao_principal,
 		"afinidade_posicao": afinidade_posicao.duplicate(),
 		"atributos": atributos.duplicate(),
@@ -130,6 +144,9 @@ func para_dicionario() -> Dictionary:
 		"apelido": apelido,
 		"nome_real": nome_real,
 		"idade": idade,
+		"aniversario": aniversario,
+		"aposentadoria_anunciada": aposentadoria_anunciada,
+		"nome_editado": nome_editado,
 		"posicao_principal": posicao_principal,
 		"afinidade_posicao": afinidade_posicao,
 		"versatilidade": versatilidade,
@@ -156,6 +173,9 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 	jogador.apelido = str(dados["apelido"])
 	jogador.nome_real = str(dados["nome_real"])
 	jogador.idade = int(dados["idade"])
+	jogador.aniversario = int(dados["aniversario"]) if dados.has("aniversario") else aniversario_do_id(jogador.id)
+	jogador.aposentadoria_anunciada = bool(dados.get("aposentadoria_anunciada", false))
+	jogador.nome_editado = bool(dados.get("nome_editado", false))
 	jogador.posicao_principal = str(dados["posicao_principal"])
 	for posicao: String in dados["afinidade_posicao"]:
 		jogador.afinidade_posicao[posicao] = float(dados["afinidade_posicao"][posicao])

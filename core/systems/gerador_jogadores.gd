@@ -5,12 +5,18 @@ extends RefCounted
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _contador: int = 0
 var _semente: int = 0
+## Apelidos já usados no mundo, em minúsculas (ver Carreira.apelidos_em_uso). Os gerados aqui entram também.
+var _apelidos_usados: Dictionary = {}
+
+const ACENTOS: Dictionary = {"á": "a", "à": "a", "â": "a", "ã": "a", "é": "e", "ê": "e", "í": "i", "ó": "o", "ô": "o",
+	"õ": "o", "ú": "u", "ü": "u", "ç": "c"}
 
 
-func _init(semente: int = 0, contador_inicial: int = 0) -> void:
+func _init(semente: int = 0, contador_inicial: int = 0, apelidos_usados: Dictionary = {}) -> void:
 	_rng.seed = semente
 	_semente = semente
 	_contador = contador_inicial
+	_apelidos_usados = apelidos_usados
 
 
 ## Quantos jogadores já foram gerados (guardar na carreira para manter ids únicos).
@@ -35,6 +41,8 @@ func gerar(opcoes: Dictionary = {}) -> Jogador:
 
 	var idade_padrao: int = _rng.randi_range(int(geracao["idade_minima"]), int(geracao["idade_maxima"]))
 	jogador.idade = int(opcoes.get("idade", idade_padrao))
+	# Semente própria: o aniversário não muda a sequência dos outros sorteios.
+	jogador.aniversario = absi(hash([jogador.id, _semente, "aniversario"])) % 360 + 1
 
 	var posicao: String = str(opcoes.get("posicao", Jogador.POSICOES[_rng.randi() % Jogador.POSICOES.size()]))
 	jogador.posicao_principal = posicao
@@ -78,10 +86,75 @@ static func calcular_salario_pedido(jogador: Jogador) -> int:
 	return int(round(valor / 100.0) * 100.0)
 
 
+## Nome real e apelido. Usa um sorteador próprio (semente + id), para que nomes não mudem os outros sorteios.
+## O apelido sai de uma das estratégias de data/nomes/jogadores.json e nunca repete um apelido já usado no mundo.
 func _gerar_nomes(jogador: Jogador) -> void:
 	var nomes: Dictionary = Dados.nomes_jogadores()
-	jogador.nome_real = "%s %s" % [_sortear(nomes["primeiros_nomes"]), _sortear(nomes["sobrenomes"])]
-	jogador.apelido = _sortear(nomes["apelido_inicio"]) + _sortear(nomes["apelido_fim"])
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([_semente, jogador.id, "nome"])
+	var primeiro: String = _escolher(rng, nomes["primeiros_nomes"])
+	jogador.nome_real = "%s %s" % [primeiro, _escolher(rng, nomes["sobrenomes"])]
+	var tamanho_maximo: int = int(nomes["apelido_tamanho"][1])
+	var apelido: String = ""
+	for tentativa: int in range(30):
+		apelido = _apelido(rng, nomes, primeiro)
+		if apelido.length() <= tamanho_maximo and not _apelidos_usados.has(apelido.to_lower()):
+			break
+		apelido = ""
+	if apelido.is_empty():
+		# Sem combinação livre: acrescenta um número ao primeiro sorteio.
+		var base: String = _apelido(rng, nomes, primeiro).left(tamanho_maximo - 3)
+		var numero: int = 2
+		while _apelidos_usados.has(("%s%d" % [base, numero]).to_lower()):
+			numero += 1
+		apelido = "%s%d" % [base, numero]
+	_apelidos_usados[apelido.to_lower()] = true
+	jogador.apelido = apelido
+
+
+func _apelido(rng: RandomNumberGenerator, nomes: Dictionary, primeiro_nome: String) -> String:
+	var pesos: Dictionary = nomes["estrategias_apelido"]
+	var total: float = 0.0
+	for chave: String in pesos:
+		if not chave.begins_with("_"):
+			total += float(pesos[chave])
+	var sorteio: float = rng.randf() * total
+	var estrategia: String = "silabas"
+	for chave: String in pesos:
+		if chave.begins_with("_"):
+			continue
+		sorteio -= float(pesos[chave])
+		if sorteio <= 0.0:
+			estrategia = chave
+			break
+	match estrategia:
+		"palavra":
+			return _escolher(rng, nomes["palavras"])
+		"palavra_numero":
+			return "%s%d" % [_sem_acento(_escolher(rng, nomes["palavras"])), rng.randi_range(2, 99)]
+		"derivado":
+			var simples: String = _sem_acento(primeiro_nome)
+			var radical: String = simples.left(3 if rng.randf() < 0.7 else 4)
+			var sufixo: String = _escolher(rng, nomes["sufixos_derivados"])
+			if radical.right(1).to_lower() == sufixo.left(1):
+				radical = radical.left(radical.length() - 1)
+			return radical + sufixo
+	return _escolher(rng, nomes["apelido_inicio"]) + _escolher(rng, nomes["apelido_fim"])
+
+
+static func _escolher(rng: RandomNumberGenerator, lista: Array) -> String:
+	return str(lista[rng.randi() % lista.size()])
+
+
+static func _sem_acento(texto: String) -> String:
+	var saida: String = ""
+	for letra: String in texto:
+		var minuscula: String = letra.to_lower()
+		if ACENTOS.has(minuscula):
+			saida += ACENTOS[minuscula] if letra == minuscula else str(ACENTOS[minuscula]).to_upper()
+		else:
+			saida += letra
+	return saida
 
 
 ## Especialista: muito bom na principal, fraco nas outras.
@@ -133,9 +206,6 @@ func _gerar_tracos(jogador: Jogador, qualidade: float) -> void:
 	var tendencia: float = 35.0 + (qualidade - 50.0) * 0.5
 	jogador.ego = clampi(roundi(_rng.randfn(tendencia, 15.0)), 1, 100)
 
-
-func _sortear(lista: Array) -> String:
-	return str(lista[_rng.randi() % lista.size()])
 
 
 func _embaralhar(lista: Array) -> void:

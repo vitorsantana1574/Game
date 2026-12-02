@@ -126,6 +126,7 @@ static func criar_contrato(jogador: Jogador, proposta_bruta: Dictionary, dia_atu
 	contrato.duracao_meses = proposta["duracao_meses"]
 	contrato.dia_inicio = dia_atual
 	contrato.dia_fim = dia_atual + contrato.duracao_meses * Dados.dias_por_mes() - 1
+	SistemaEvolucao.limitar_contrato(jogador, contrato)
 	return contrato
 
 

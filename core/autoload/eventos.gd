@@ -89,6 +89,12 @@ signal proposta_recebida(proposta: Dictionary)
 signal proposta_expirou(proposta: Dictionary)
 ## Um jogador seu foi vendido (proposta aceita, ou multa paga e ele quis ir).
 signal jogador_vendido(proposta: Dictionary)
-## Agentes livres que se aposentaram no fim da temporada: [{"id", "apelido", "idade"}].
+## Fim de temporada (dia 331): quem se aposentou, incluindo jogadores com contrato que tinham anunciado a
+## aposentadoria: [{"id", "apelido", "idade", "time"}] ("time" vazio para agente livre).
 signal aposentadorias(jogadores: Array[Dictionary])
+## Dia 1 do ano: jogadores que avisam que se aposentam no fim desta temporada. Cada item: {"id", "apelido",
+## "idade" (no fim da temporada), "time" (id do time, "jogador" para o seu, "" para agente livre)}.
+signal aposentadoria_anunciada(jogadores: Array[Dictionary])
+## Um jogador foi renomeado (Jogo.renomear_jogador). Vale para qualquer jogador do mundo.
+signal jogador_renomeado(jogador_id: String, apelido: String, nome_real: String)
 

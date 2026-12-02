@@ -74,6 +74,17 @@ func organizacao_por_id(id: String) -> Organizacao:
 
 
 ## Todas as organizações: a sua primeiro, depois os rivais.
+## Apelidos em uso no mundo (minúsculas -> true): elencos e mercado. Os geradores evitam repetir.
+func apelidos_em_uso() -> Dictionary:
+	var usados: Dictionary = {}
+	for time: Organizacao in todas_organizacoes():
+		for jogador: Jogador in time.elenco:
+			usados[jogador.apelido.to_lower()] = true
+	for jogador: Jogador in mercado:
+		usados[jogador.apelido.to_lower()] = true
+	return usados
+
+
 func todas_organizacoes() -> Array[Organizacao]:
 	var lista: Array[Organizacao] = [organizacao]
 	for id: String in rivais:

@@ -78,6 +78,14 @@
 			"macro": { "a_partir_de": 31, "por_ano_de_idade": 0.03 },
 			"mental": { "a_partir_de": 32, "por_ano_de_idade": 0.02 }
 		},
-		"aposentadoria": { "idade_minima": 30, "chance_por_ano": 0.15, "chance_maxima": 0.8, "nivel_minimo_para_seguir": 28 }
+		"aposentadoria": {
+			"_comentario": "Aposentadoria (aprovada em 02/12). A idade sobe no aniversário de cada um, mas as decisões usam a idade no fim da temporada: no dia 1 do ano, quem termina a temporada com 32 ou mais pode anunciar que se aposenta no fim dela (chance pela tabela; 100% aos 40). Quem anunciou joga a temporada inteira e sai no dia 331 (fim de temporada), com o contrato encerrado sem multa. Contratos novos ficam mais curtos com a idade e nunca passam do fim da temporada dos 40.",
+			"idade_anuncio": 32,
+			"idade_teto": 40,
+			"chance_por_idade": [[32, 0.05], [33, 0.08], [34, 0.12], [35, 0.17], [36, 0.24], [37, 0.33], [38, 0.45], [39, 0.62], [40, 1.0]],
+			"fator_agente_livre": 1.5,
+			"contrato_meses_maximo_por_idade": [[31, 36], [35, 24], [99, 12]],
+			"nivel_minimo_para_seguir": 28
+		}
 	}
 }

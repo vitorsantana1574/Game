@@ -14,8 +14,12 @@ static func processar_dia(carreira: Carreira) -> Array[Dictionary]:
 	if carreira.ligas.size() < 2:
 		return avisos
 	var no_ano: int = Calendario.dia_do_ano(carreira.dia)
+	if carreira.dia > 1:
+		_aniversarios(carreira, no_ano)
 	if no_ano == 1 and carreira.dia > 1:
-		_envelhecer_todos(carreira)
+		var anuncios: Array[Dictionary] = Transferencias.anunciar_aposentadorias(carreira)
+		if not anuncios.is_empty():
+			avisos.append({"sinal": "aposentadoria_anunciada", "args": [anuncios]})
 	for time: Organizacao in carreira.rivais.values():
 		for jogador: Jogador in time.elenco:
 			SistemaEnergia.descansar_dia(jogador)
@@ -39,14 +43,17 @@ static func processar_dia(carreira: Carreira) -> Array[Dictionary]:
 	return avisos
 
 
-static func _envelhecer_todos(carreira: Carreira) -> void:
+## Cada jogador fica um ano mais velho no próprio aniversário; os técnicos, no dia 1 do ano.
+static func _aniversarios(carreira: Carreira, no_ano: int) -> void:
 	for time: Organizacao in carreira.todas_organizacoes():
 		for jogador: Jogador in time.elenco:
-			SistemaEvolucao.envelhecer(jogador)
-		if time.tecnico:
+			if jogador.aniversario == no_ano:
+				SistemaEvolucao.envelhecer(jogador)
+		if time.tecnico and no_ano == 1:
 			time.tecnico.idade += 1
 	for jogador: Jogador in carreira.mercado:
-		SistemaEvolucao.envelhecer(jogador)
+		if jogador.aniversario == no_ano:
+			SistemaEvolucao.envelhecer(jogador)
 
 
 ## Primeiro dia do mês: diretoria dos rivais, treino do seu elenco (plano do seu técnico) e dos agentes livres.

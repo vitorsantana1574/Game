@@ -317,7 +317,7 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 	for fonte: Array in fontes:
 		var vendedor: Organizacao = fonte[0]
 		for jogador: Jogador in fonte[1]:
-			if jogador.posicao_principal != posicao:
+			if jogador.posicao_principal != posicao or jogador.aposentadoria_anunciada:
 				continue
 			var nota_nivel: float = jogador.nivel_geral(posicao) - atual
 			if jogador.idade <= int(r["idade_jovem"]):
@@ -471,14 +471,52 @@ static func concluir_proposta(carreira: Carreira, proposta: Dictionary) -> bool:
 
 # --- Fim de temporada ------------------------------------------------------------------
 
-## Agentes livres velhos (ou fracos demais) se aposentam e saem do jogo. Também enxuga o mercado.
+## Dia 1 do ano: quem termina a temporada com 32 anos ou mais pode anunciar que se aposenta no fim dela (100% aos
+## 40). Joga a temporada inteira; ninguém sai no meio de um campeonato.
+static func anunciar_aposentadorias(carreira: Carreira) -> Array[Dictionary]:
+	var anuncios: Array[Dictionary] = []
+	var semente: int = carreira.semente
+	var fontes: Array = [[null, carreira.mercado]]
+	for time: Organizacao in carreira.todas_organizacoes():
+		fontes.append([time, time.elenco])
+	for fonte: Array in fontes:
+		var time: Organizacao = fonte[0]
+		for jogador: Jogador in fonte[1]:
+			if jogador.aposentadoria_anunciada:
+				continue
+			if SistemaEvolucao.anuncia_aposentadoria(jogador, carreira.dia, time == null, semente):
+				jogador.aposentadoria_anunciada = true
+				var idade_fim: int = SistemaEvolucao.idade_no_fim_da_temporada(jogador, carreira.dia)
+				anuncios.append({"id": jogador.id, "apelido": jogador.apelido, "idade": idade_fim,
+					"time": time.id if time else ""})
+				carreira.registrar_noticia({"tipo": "aposentadoria_anunciada", "jogador_id": jogador.id,
+					"apelido": jogador.apelido, "de": time.id if time else "", "para": "", "valor": idade_fim})
+	return anuncios
+
+
+## Fim de temporada (dia 331): saem os que anunciaram a aposentadoria (o contrato termina sem multa) e os agentes
+## livres fracos demais para seguir. Também é o que enxuga o mercado.
 static func aposentadorias(carreira: Carreira) -> Array[Dictionary]:
 	var saidas: Array[Dictionary] = []
+	for time: Organizacao in carreira.todas_organizacoes():
+		for jogador: Jogador in time.elenco.duplicate():
+			if jogador.aposentadoria_anunciada:
+				time.elenco.erase(jogador)
+				var posicao: Variant = time.titulares.find_key(jogador.id)
+				if posicao != null:
+					time.titulares.erase(posicao)
+				jogador.contrato = null
+				_registrar_saida(carreira, jogador, time.id, saidas)
 	for jogador: Jogador in carreira.mercado.duplicate():
-		if SistemaEvolucao.vai_se_aposentar(jogador, hash([carreira.semente, Calendario.ano(carreira.dia)])):
+		if jogador.aposentadoria_anunciada or SistemaEvolucao.desiste_da_carreira(jogador):
 			carreira.mercado.erase(jogador)
-			carreira.negociacoes.erase(jogador.id)
-			saidas.append({"id": jogador.id, "apelido": jogador.apelido, "idade": jogador.idade})
-			carreira.registrar_noticia({"tipo": "aposentadoria", "jogador_id": jogador.id, "apelido": jogador.apelido,
-				"de": "", "para": "", "valor": 0})
+			_registrar_saida(carreira, jogador, "", saidas)
 	return saidas
+
+
+static func _registrar_saida(carreira: Carreira, jogador: Jogador, time_id: String, saidas: Array[Dictionary]) -> void:
+	carreira.negociacoes.erase(jogador.id)
+	carreira.propostas = carreira.propostas.filter(func(p: Dictionary) -> bool: return p["jogador_id"] != jogador.id)
+	saidas.append({"id": jogador.id, "apelido": jogador.apelido, "idade": jogador.idade, "time": time_id})
+	carreira.registrar_noticia({"tipo": "aposentadoria", "jogador_id": jogador.id, "apelido": jogador.apelido,
+		"de": time_id, "para": "", "valor": 0})

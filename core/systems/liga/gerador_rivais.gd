@@ -18,7 +18,7 @@ static func qualidade_da_liga(carreira: Carreira, nivel: String) -> float:
 ## Cria rivais e ligas. O jogador começa na regional.
 static func criar_mundo(carreira: Carreira) -> void:
 	var r: Dictionary = regras()
-	var gerador: GeradorJogadores = GeradorJogadores.new(hash([carreira.semente, "rivais"]), carreira.contador_jogadores)
+	var gerador: GeradorJogadores = GeradorJogadores.new(hash([carreira.semente, "rivais"]), carreira.contador_jogadores, carreira.apelidos_em_uso())
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([carreira.semente, "rivais", "sorteios"])
 	carreira.rivais.clear()

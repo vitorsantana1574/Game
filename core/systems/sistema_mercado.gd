@@ -83,7 +83,7 @@ static func gerador_indice(carreira: Carreira, vez: int) -> int:
 
 
 static func _gerador(carreira: Carreira, momento: int) -> GeradorJogadores:
-	return GeradorJogadores.new(hash([carreira.semente, momento, "mercado"]), carreira.contador_jogadores)
+	return GeradorJogadores.new(hash([carreira.semente, momento, "mercado"]), carreira.contador_jogadores, carreira.apelidos_em_uso())
 
 
 ## Qualidade de um agente livre novo: a maioria no nível da sua liga; uma parte ("fracao_outra_liga") no

@@ -911,6 +911,22 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
   - Ficou de fora, por ora: a pressão de estar perdendo durante a partida (a forma é sorteada no começo).
 - **Ganho de experiência:** +1 por partida oficial da liga, +2 nos playoffs (mundial a definir).
 
+### 8.14.1 Aniversário, aposentadoria e contrato por idade (decidido em 02/12)
+
+- **Aniversário aleatório.** Cada jogador faz aniversário num dia do ano, sorteado quando ele é criado (saves antigos ganham um dia fixo derivado do id). A idade sobe nesse dia.
+- **Ninguém sai no meio de um campeonato.** Todas as decisões de idade usam a **idade no fim da temporada**: quem completa 40 em junho é tratado como quem completa 40 em janeiro.
+  - No **dia 1 do ano**, quem termina a temporada com **32 ou mais** pode **anunciar** que se aposenta no fim dela. Chance: 5% aos 32, 8% aos 33, 12% aos 34, 17% aos 35, 24% aos 36, 33% aos 37, 45% aos 38, 62% aos 39 e **100% aos 40** (teto). Agente livre desiste 1,5 vez mais.
+  - Quem anunciou **joga a temporada inteira** e sai no **dia 331** (fim de temporada), com a janela aberta para repor. O contrato termina **sem multa**. Ele não renova nem assina contrato novo.
+  - Agentes livres fracos demais (nível abaixo de 28, com 24 anos ou mais) também param no fim da temporada.
+- **Contrato encurta com a idade** (pela idade no fim da temporada em que é assinado): até 31 anos, qualquer duração; de 32 a 35, até 2 anos; 36 ou mais, só 1 ano. Nenhum contrato passa do fim da temporada dos 40.
+- Os rivais seguem as mesmas regras e só renovam veteranos de 34 anos ou mais que sejam titulares.
+
+### 8.14.2 Nomes dos jogadores (decidido em 02/12)
+
+- Nome real: primeiro nome + sobrenome, de listas brasileiras (142 nomes e 100 sobrenomes).
+- Apelido: uma de quatro estratégias, por peso: sílabas combinadas (Kazen, Vynar), palavra (Corvo, Faísca, Nexus), derivado do primeiro nome real (Gabzin, Clazin, Danito) e palavra com número (Drift51). **Nunca se repete** no mesmo mundo.
+- **O usuário pode renomear qualquer jogador** (do elenco dele, dos rivais ou do mercado). O nome fica no jogador: vai junto quando ele troca de time, fica salvo e aparece nas notícias antigas.
+
 ## 9. Camada de negócio (Fase 2)
 
 Entra depois que o núcleo estiver divertido. Feita em menus e painéis, não em 3D.

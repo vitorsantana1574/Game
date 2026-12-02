@@ -89,7 +89,10 @@ static func melhor_na_posicao(time: Organizacao, posicao: String, exceto: String
 
 ## O time quer manter o jogador? Titular, ou reserva perto do titular, e ainda sem cair pela idade.
 static func quer_manter(time: Organizacao, jogador: Jogador) -> bool:
-	if jogador.idade >= 32:
+	# Quem anunciou a aposentadoria não renova; veteranos (34+) só renovam se forem titulares.
+	if jogador.aposentadoria_anunciada:
+		return false
+	if jogador.idade >= 34 and not time.eh_titular(jogador.id):
 		return false
 	var posicao: String = jogador.posicao_principal
 	var titular_atual: float = melhor_na_posicao(time, posicao, jogador.id)
@@ -171,7 +174,7 @@ static func cobrir_vagas(carreira: Carreira, time: Organizacao) -> void:
 static func _subir_da_base(carreira: Carreira, time: Organizacao, posicao: String) -> void:
 	var nivel: String = carreira.liga_do_time(time.id)
 	var qualidade: float = GeradorRivais.qualidade_da_liga(carreira, nivel) - 10.0
-	var gerador: GeradorJogadores = GeradorJogadores.new(hash([carreira.semente, carreira.dia, time.id, posicao, "base"]), carreira.contador_jogadores)
+	var gerador: GeradorJogadores = GeradorJogadores.new(hash([carreira.semente, carreira.dia, time.id, posicao, "base"]), carreira.contador_jogadores, carreira.apelidos_em_uso())
 	var jovem: Jogador = gerador.gerar({"posicao": posicao, "qualidade": qualidade, "idade": 17})
 	carreira.contador_jogadores = gerador.contador()
 	var proposta: Dictionary = {"salario": jovem.salario_pedido, "duracao_meses": 24, "multa_rescisoria": jovem.salario_pedido * 24}

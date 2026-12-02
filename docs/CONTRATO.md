@@ -148,6 +148,9 @@ Usado por `listar_mercado()`, `listar_elenco()`, `detalhe_jogador()` e pelos sin
     "apelido": "Kazen",
     "nome_real": "Lucas Almeida",
     "idade": 19,
+    "aniversario": 214,                      # dia do ano (1 a 360) em que a idade sobe
+    "aposentadoria_anunciada": false,        # true: se aposenta no fim desta temporada (não assina nem renova)
+    "nome_editado": false,                   # true: o usuário renomeou este jogador
     "posicao_principal": "meio",            # "topo" | "selva" | "meio" | "atirador" | "suporte"
     "afinidade_posicao": {"topo": 0.4, "meio": 0.97, ...},   # 0 a 1: rendimento em cada posição
     "atributos": {"resistencia": 55, "mental": 61, "farm": 70, "micro": 66, "macro": 52},  # 1 a 100
@@ -198,7 +201,7 @@ Usado por `listar_mercado()`, `listar_elenco()`, `detalhe_jogador()` e pelos sin
 | `Jogo.listar_elenco()` | Jogadores do elenco (até 10) |
 | `Jogo.detalhe_jogador(id)` | Resumo de um jogador do elenco ou do mercado, ou `{}` |
 | `Jogo.titulares()` | `{"topo": id, "meio": id, ...}` (posições sem titular ficam de fora) |
-| `Jogo.opcoes_contrato()` | `{"duracoes_meses": [6, 12, 24, 36], "multa_padrao_meses": 12, "ego_exige_titular": 75}` |
+| `Jogo.opcoes_contrato(jogador_id = "")` | `{"duracoes_meses": [6, 12, 24, 36], "multa_padrao_meses": 12, "ego_exige_titular": 75, "aposentadoria_anunciada": false}`. Com `jogador_id`, as durações já vêm limitadas pela idade (02/12): até 31 anos todas; 32 a 35, até 24 meses; 36 ou mais, só 12; nunca além da temporada dos 40. Lista vazia + `aposentadoria_anunciada: true` = ele não assina. Uma proposta acima do limite volta com erro em `duracao_meses`. |
 | `Jogo.custo_rescisao(id)` | Custo para dispensar o jogador agora, ou `-1` |
 | `Jogo.resumo_financeiro()` | `{dinheiro, folha_mensal, salarios_atrasados, meses_em_atraso, proximo_pagamento_dia, dias_ate_pagamento}` |
 | `Jogo.listar_anuncios()` | `[{id: "pequeno" \| "medio" \| "grande", nome, candidatos, custo, dias_espera}]` |
@@ -727,7 +730,9 @@ Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fi
 | `proposta_recebida(proposta)` | Um rival quer um jogador seu |
 | `proposta_expirou(proposta)` | Ninguém respondeu e o jogador ficou |
 | `jogador_vendido(proposta)` | Seu jogador foi para o rival |
-| `aposentadorias(jogadores)` | Agentes livres que pararam no fim da temporada: `[{"id", "apelido", "idade"}]` |
+| `aposentadoria_anunciada(jogadores)` | Dia 1 do ano: quem se aposenta no fim desta temporada: `[{"id", "apelido", "idade", "time"}]` (`idade` = idade no fim da temporada; `time` = `"jogador"` para o seu, `""` para agente livre). Eles jogam a temporada inteira |
+| `aposentadorias(jogadores)` | Dia 331 (fim de temporada): quem saiu, inclusive jogadores com contrato que tinham anunciado: `[{"id", "apelido", "idade", "time"}]`. O contrato termina sem multa e a vaga de titular fica livre, com a janela aberta para repor |
+| `jogador_renomeado(jogador_id, apelido, nome_real)` | Alguém foi renomeado (releia listas e fichas abertas) |
 
 `avancar_ate_evento()` também para em `dia_de_jogo`, `proposta_recebida`, `jogador_vendido`, `etapa_encerrada`, `liga_mudou` e `jogo_automatico`.
 
@@ -735,7 +740,15 @@ Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fi
 
 **Experiência** não deixa o jogador mais forte: deixa mais estável. A forma do dia oscila menos, e nos playoffs o dia ruim de quem tem pouca experiência pesa mais (GDD 8.14). O campo `experiencia` da ficha sobe +1 por partida oficial da liga e +2 nos playoffs.
 
-Todo mês, todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem ou caem: jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. Enquanto a agenda não existe, o seu time treina no plano padrão do seu técnico, o mesmo dos rivais. O `salario_pedido` acompanha a evolução. No dia 1 de cada ano todo mundo faz aniversário. Agentes livres veteranos podem se aposentar no fim da temporada.
+Todo mês, todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem ou caem: jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. Enquanto a agenda não existe, o seu time treina no plano padrão do seu técnico, o mesmo dos rivais. O `salario_pedido` acompanha a evolução. Cada jogador faz aniversário num dia do ano (`aniversario`). As decisões de idade usam a idade no fim da temporada, então ninguém sai no meio de um campeonato: no dia 1 do ano, quem termina a temporada com 32 ou mais pode anunciar a aposentadoria (sempre, aos 40); joga a temporada toda e sai no dia 331. Agentes livres fracos demais também param no fim da temporada.
+
+### Nomes (02/12)
+
+Apelidos são sorteados entre quatro estratégias (sílabas, palavra, derivado do nome real, palavra com número) e nunca se repetem no mundo.
+
+| Função | Retorno |
+|---|---|
+| `Jogo.renomear_jogador(jogador_id, apelido, nome_real = "")` | `{"ok": true, "jogador": resumo}` ou `{"ok": false, "erros": {"apelido" ou "nome_real": mensagem}}`. Vale para qualquer jogador (seu elenco, rivais, mercado). Apelido: 2 a 16 caracteres, letras (com acento), números, `.`, `-`, `_`, sem repetir outro jogador (maiúsculas não contam). Nome real (opcional): 3 a 40 letras e espaços. O nome fica no jogador: vai com ele para outro time, fica no save e aparece nas notícias antigas. |
 
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 

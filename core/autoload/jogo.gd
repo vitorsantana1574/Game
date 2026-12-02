@@ -686,6 +686,9 @@ func listar_noticias(limite: int = 50) -> Array[Dictionary]:
 	for indice: int in range(carreira.transferencias.size() - 1, -1, -1):
 		var noticia: Dictionary = carreira.transferencias[indice].duplicate()
 		noticia["texto"] = _texto_noticia(noticia)
+		var atual: Jogador = _jogador_em_qualquer_lugar(str(noticia.get("jogador_id", "")))
+		if atual:
+			noticia["apelido"] = atual.apelido
 		lista.append(noticia)
 		if lista.size() >= limite:
 			break
@@ -782,6 +785,9 @@ func propor_compra(jogador_id: String, valor: int, proposta: Dictionary) -> Dict
 	var erro_proposta: String = Negociacao.validar(normalizada)
 	if not erro_proposta.is_empty():
 		return _erro("proposta", Negociacao.MOTIVO_INVALIDA, erro_proposta)
+	var erro_idade: Dictionary = _erro_de_idade(jogador, int(normalizada["duracao_meses"]))
+	if not erro_idade.is_empty():
+		return erro_idade
 	if valor + int(normalizada["luvas"]) > carreira.organizacao.dinheiro:
 		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para a taxa e as luvas.")
 	var estado: Dictionary = carreira.negociacoes.get(jogador.id, {"paciencia": Negociacao.paciencia_inicial(jogador), "bloqueado_ate": 0})
@@ -836,7 +842,12 @@ func _resumo_jogador_de_time(time: Organizacao, jogador: Jogador) -> Dictionary:
 	return resumo
 
 
-func _texto_noticia(noticia: Dictionary) -> String:
+func _texto_noticia(noticia_original: Dictionary) -> String:
+	# A notícia guarda o apelido da época; se o jogador ainda existe, mostra o nome atual (pode ter sido renomeado).
+	var noticia: Dictionary = noticia_original.duplicate()
+	var atual: Jogador = _jogador_em_qualquer_lugar(str(noticia.get("jogador_id", "")))
+	if atual:
+		noticia["apelido"] = atual.apelido
 	var de: String = GestaoLiga.nome_do_time(carreira, str(noticia["de"]))["nome"] if not str(noticia["de"]).is_empty() else ""
 	var para: String = GestaoLiga.nome_do_time(carreira, str(noticia["para"]))["nome"] if not str(noticia["para"]).is_empty() else ""
 	var valor: String = "R$ " + Negociacao._formatar(int(noticia["valor"]))
@@ -850,7 +861,9 @@ func _texto_noticia(noticia: Dictionary) -> String:
 		"contrato_encerrado":
 			return "%s deixou %s ao fim do contrato." % [noticia["apelido"], de]
 		"aposentadoria":
-			return "%s se aposentou." % noticia["apelido"]
+			return "%s se aposentou." % noticia["apelido"] if de.is_empty() else "%s se aposentou e deixa %s." % [noticia["apelido"], de]
+		"aposentadoria_anunciada":
+			return "%s anunciou que se aposenta no fim da temporada, aos %d anos." % [noticia["apelido"], int(noticia["valor"])]
 		"tecnico_trocado":
 			return "%s trocou de técnico: chega %s." % [para, noticia["apelido"]]
 		"base":
@@ -860,13 +873,19 @@ func _texto_noticia(noticia: Dictionary) -> String:
 
 # --- Etapa 2: leitura de elenco, mercado e técnico ---------------------------
 
-## Opções para montar uma proposta de contrato.
-func opcoes_contrato() -> Dictionary:
+## Opções para montar uma proposta de contrato. Com `jogador_id`, as durações já vêm limitadas pela idade dele
+## (contratos encurtam a partir dos 32 e nunca passam da temporada dos 40); "aposentadoria_anunciada" = true
+## quer dizer que ele não assina mais nada.
+func opcoes_contrato(jogador_id: String = "") -> Dictionary:
 	var regras: Dictionary = Dados.contratos()
 	var duracoes: Array[int] = []
 	for meses: Variant in regras["duracoes_meses"]:
 		duracoes.append(int(meses))
+	var jogador: Jogador = _jogador_em_qualquer_lugar(jogador_id) if carreira and not jogador_id.is_empty() else null
+	if jogador:
+		duracoes = [] as Array[int] if jogador.aposentadoria_anunciada else SistemaEvolucao.duracoes_permitidas(jogador, carreira.dia)
 	return {
+		"aposentadoria_anunciada": jogador.aposentadoria_anunciada if jogador else false,
 		"duracoes_meses": duracoes,
 		"multa_padrao_meses": int(regras["multa_padrao_meses"]),
 		"ego_exige_titular": int(regras["negociacao"]["ego_exige_titular"]),
@@ -1208,6 +1227,63 @@ func avancar_ate_evento(maximo: int = 30) -> Dictionary:
 
 # --- Etapa 2: interno --------------------------------------------------------
 
+## Troca o apelido e, se vier, o nome real de qualquer jogador do mundo (seu elenco, rivais ou mercado). O nome
+## fica no jogador: vai junto quando ele muda de time e fica salvo na carreira. Apelido: 2 a 16 caracteres (letras,
+## números, ponto, hífen e sublinhado), sem repetir o de outro jogador. Nome real: 3 a 40 letras e espaços.
+## Retorno: {"ok": true, "jogador": resumo público} ou {"ok": false, "erros": {campo: mensagem}}.
+func renomear_jogador(jogador_id: String, apelido: String, nome_real: String = "") -> Dictionary:
+	if carreira == null:
+		return _erro("carreira", "sem_carreira", "Nenhuma carreira carregada.")
+	var jogador: Jogador = _jogador_em_qualquer_lugar(jogador_id)
+	if jogador == null:
+		return _erro("jogador", "jogador_inexistente", "Jogador não encontrado.")
+	var novo_apelido: String = apelido.strip_edges()
+	var novo_nome: String = " ".join(nome_real.strip_edges().split(" ", false))
+	var tamanhos: Dictionary = Dados.nomes_jogadores()
+	var limite_apelido: Array = tamanhos["apelido_tamanho"]
+	var limite_nome: Array = tamanhos["nome_real_tamanho"]
+	var regex_apelido: RegEx = RegEx.create_from_string("^[\\p{L}\\p{N}][\\p{L}\\p{N}._-]*$")
+	if novo_apelido.length() < int(limite_apelido[0]) or novo_apelido.length() > int(limite_apelido[1]):
+		return _erro("apelido", "tamanho", "O apelido precisa ter de %d a %d caracteres." % [int(limite_apelido[0]), int(limite_apelido[1])])
+	if regex_apelido.search(novo_apelido) == null:
+		return _erro("apelido", "caracteres", "Use só letras, números, ponto, hífen e sublinhado, começando por letra ou número.")
+	if novo_apelido.to_lower() != jogador.apelido.to_lower() and carreira.apelidos_em_uso().has(novo_apelido.to_lower()):
+		return _erro("apelido", "repetido", "Já existe um jogador com o apelido %s." % novo_apelido)
+	if not novo_nome.is_empty():
+		var regex_nome: RegEx = RegEx.create_from_string("^[\\p{L}][\\p{L} '-]*$")
+		if novo_nome.length() < int(limite_nome[0]) or novo_nome.length() > int(limite_nome[1]) or regex_nome.search(novo_nome) == null:
+			return _erro("nome_real", "invalido", "O nome real precisa ter de %d a %d letras e espaços." % [int(limite_nome[0]), int(limite_nome[1])])
+	jogador.apelido = novo_apelido
+	if not novo_nome.is_empty():
+		jogador.nome_real = novo_nome
+	jogador.nome_editado = true
+	Eventos.jogador_renomeado.emit(jogador.id, jogador.apelido, jogador.nome_real)
+	return {"ok": true, "jogador": jogador.resumo_publico(carreira.dia)}
+
+
+## Contrato que a idade não permite: quem anunciou a aposentadoria não assina; a duração encurta com a idade.
+func _erro_de_idade(jogador: Jogador, duracao_meses: int) -> Dictionary:
+	if jogador.aposentadoria_anunciada:
+		return _erro("jogador", "aposentadoria_anunciada",
+			"%s anunciou que se aposenta no fim da temporada e não assina mais contratos." % jogador.apelido)
+	var maximo: int = SistemaEvolucao.duracao_maxima_meses(jogador, carreira.dia)
+	if duracao_meses > maximo:
+		return _erro("duracao_meses", "duracao_acima_da_idade",
+			"Pela idade, %s só assina contratos de até %d meses." % [jogador.apelido, maximo])
+	return {}
+
+
+## Jogador em qualquer elenco ou no mercado (null se não existir).
+func _jogador_em_qualquer_lugar(jogador_id: String) -> Jogador:
+	for time: Organizacao in carreira.todas_organizacoes():
+		var jogador: Jogador = time.jogador_por_id(jogador_id)
+		if jogador:
+			return jogador
+	for jogador: Jogador in carreira.mercado:
+		if jogador.id == jogador_id:
+			return jogador
+	return null
+
 func _negociar(jogador: Jogador, proposta: Dictionary, renovacao: bool) -> Dictionary:
 	var estado: Dictionary = carreira.negociacoes.get(jogador.id,
 		{"paciencia": Negociacao.paciencia_inicial(jogador), "bloqueado_ate": 0})
@@ -1219,6 +1295,9 @@ func _negociar(jogador: Jogador, proposta: Dictionary, renovacao: bool) -> Dicti
 	var erro_proposta: String = Negociacao.validar(normalizada)
 	if not erro_proposta.is_empty():
 		return _erro("proposta", Negociacao.MOTIVO_INVALIDA, erro_proposta)
+	var erro_idade: Dictionary = _erro_de_idade(jogador, int(normalizada["duracao_meses"]))
+	if not erro_idade.is_empty():
+		return erro_idade
 	if normalizada["luvas"] > carreira.organizacao.dinheiro:
 		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para pagar as luvas.")
 
