@@ -23,5 +23,8 @@
 | `sprites/vitoria/*.webp` | Paisagem, brasão e quatro estilhaços da vitória, criados para Crystal Legends com geração de imagem do ChatGPT e aprovados pelo responsável. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
 | `sprites/derrota/paisagem.webp` e `sprites/derrota/brasao.webp` | Caldeira sob a nevasca e brasão rachado, ilustrações originais criadas com geração de imagem do ChatGPT e aprovadas para Crystal Legends. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/). |
 | `sprites/derrota/estilhaco_*.webp` | Quatro estilhaços originais de metal e gelo, modelados e renderizados no Blender para a derrota. | Uso autorizado no MOBA Manager. |
+| `sprites/liga/arena.webp` e `sprites/liga/clubes/*.webp` | Faixa original da arena e brasões dos clubes, compostos para a Liga. Incluem ilustrações geradas com IA pelo ChatGPT, adaptações dos símbolos do editor e desenhos originais. | Uso no projeto conforme os [Termos de Uso da OpenAI](https://openai.com/policies/terms-of-use/) para a arte gerada. |
+| `sprites/liga/*trofeu*.webp` e `sprites/liga/cristal_rodadas.webp` | Taça da Regional, troféu da Nacional e cristal do seletor. Modelados e renderizados no Blender, com atlas de 16 quadros e ícones derivados das taças. | Uso autorizado no MOBA Manager. |
+| `sprites/liga/*.png` | Ícones de navegação originais da Liga. | Uso autorizado no MOBA Manager. |
 
-Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial, dos retratos de campeões e da transmissão, dos ícones do placar e das ilustrações de vitória e derrota na página do jogo no itch.io.
+Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial, dos retratos de campeões e da transmissão, dos ícones do placar, das ilustrações de vitória e derrota e da arte da Liga na página do jogo no itch.io.

@@ -6,6 +6,7 @@ const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const BandeiraNaSede = preload("res://ui/componentes/bandeira_na_sede.gd")
 const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
 const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
+const LigaVisual = preload("res://ui/telas/tela_liga.gd")
 const ARTE: String = "res://assets/sprites/sede/aurora.webp"
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
 const DRAFT: String = "res://ui/telas/tela_draft.tscn"
@@ -69,7 +70,7 @@ var _fim: bool = false
 var _avancando: bool
 var _saindo: bool
 var _confirmacao: ConfirmationDialog
-var _nivel_tabela: String
+var _liga_visual: LigaVisual
 
 
 func _ready() -> void:
@@ -363,7 +364,7 @@ func _mostrar_aviso(mensagem: String) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
+	if is_instance_valid(_liga_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_voltar()
@@ -431,9 +432,6 @@ func _montar_ficha() -> void:
 
 func _calendario() -> void:
 	var dia: Dictionary = _resumo.get("data", {})
-	if _detalhe == "classificacao":
-		_mostrar_classificacao()
-		return
 	var compromisso: Dictionary = Jogo.proximo_compromisso()
 	if _detalhe == "lado" and _escolhe_lado(compromisso):
 		_mostrar_lados(compromisso)
@@ -445,12 +443,13 @@ func _calendario() -> void:
 	if not hoje:
 		_texto(corpo, str(dia.get("fase_nome", "")), 19, Tema.SUAVE)
 	_mostrar_compromisso(corpo, compromisso)
-	_botao(corpo, "Classificação da liga", _abrir_classificacao)
+	_botao(corpo, "Abrir Liga", _abrir_liga)
 	var liga: Dictionary = Jogo.estado_liga()
 	var ultimo: Dictionary = Classificacao.ultimo_resultado(liga)
 	if not ultimo.is_empty():
 		var texto: Label = _texto(corpo, Classificacao.resumo_jogo(ultimo), 16, Tema.VERDE)
 		texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_botao(corpo, "Ver último resultado", _abrir_liga.bind(true))
 	corpo.add_child(HSeparator.new())
 	_linha(corpo, "Dia de pagamento", _pagamento(Jogo.resumo_financeiro()))
 	_linha(corpo, "Transferências", "Abertas" if _janela_aberta() else "Fechadas")
@@ -496,37 +495,32 @@ func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void
 		botao.add_theme_font_size_override("font_size", 16)
 
 
-func _abrir_classificacao() -> void:
-	_nivel_tabela = str(Jogo.estado_liga().get("nivel", "regional"))
-	_navegar("classificacao")
-
-
-func _mostrar_classificacao() -> void:
-	var liga: Dictionary = Jogo.estado_liga(_nivel_tabela)
-	var titulo: String = "Liga %s" % _nivel_tabela.capitalize()
-	var corpo: VBoxContainer = _ficha.atualizar("Classificação", titulo, true)
-	var abas: HBoxContainer = HBoxContainer.new()
-	corpo.add_child(abas)
-	for nivel: String in ["regional", "nacional"]:
-		var botao: Button = _botao(abas, nivel.capitalize(), _trocar_classificacao.bind(nivel), nivel == _nivel_tabela)
-		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		botao.disabled = nivel == _nivel_tabela
-	if liga.is_empty():
-		_texto(corpo, "Classificação indisponível.", 16, Tema.SUAVE)
+func _abrir_liga(ultimo_resultado: bool = false) -> void:
+	if _fim or _saindo or is_instance_valid(_liga_visual):
 		return
-	var fase: String = {"pontos": "Fase de pontos", "playoffs": "Playoffs", "encerrada": "Etapa encerrada"}.get(liga["fase"], "")
-	_texto(corpo, "Ano %d · Etapa %d · %s" % [liga["ano"], liga["etapa"], fase], 16, Tema.SUAVE)
-	var tabela: GridContainer = Classificacao.new()
-	corpo.add_child(tabela)
-	tabela.apresentar(liga)
-	var ultimo: Dictionary = Classificacao.ultimo_resultado(liga)
-	if not ultimo.is_empty():
-		_texto(corpo, Classificacao.resumo_jogo(ultimo), 16, Tema.VERDE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_liga_visual = LigaVisual.new()
+	_liga_visual.name = "Liga"
+	_liga_visual.animar = _animar
+	_liga_visual.preparar(ultimo_resultado)
+	_liga_visual.voltar.connect(_fechar_liga)
+	_espaco.hide()
+	_topo.hide()
+	_rodape.hide()
+	add_child(_liga_visual)
+	_liga_visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-func _trocar_classificacao(nivel: String) -> void:
-	_nivel_tabela = nivel
-	_navegar("classificacao")
+func _fechar_liga() -> void:
+	_liga_visual.hide()
+	_liga_visual.queue_free()
+	_liga_visual = null
+	_espaco.show()
+	_topo.show()
+	_rodape.show()
+	if _ficha.visible:
+		_calendario()
+		_ficha.ajustar_altura.call_deferred()
+		_ficha.seta.grab_focus()
 
 
 func _preparar_draft_oficial() -> void:
@@ -570,8 +564,7 @@ func _jogar_automatico(compromisso: Dictionary) -> void:
 		_erro(resultado)
 		return
 	_atualizar_sede()
-	_abrir_classificacao()
-	_mostrar_aviso("O técnico jogou no automático. %s." % ("Vitória" if resultado.get("venceu", false) else "Derrota"))
+	_abrir_liga(true)
 
 
 func _avisar_jogo_automatico(_jogo: Dictionary) -> void:

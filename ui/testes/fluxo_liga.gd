@@ -138,8 +138,14 @@ func _oficial_manual() -> void:
 	await _quadros()
 	sede = current_scene
 	sede._proximo_jogo.pressed.emit()
-	_pressionar(sede, "Classificação da liga")
-	_confere(sede._nivel_tabela == "regional", "abre na própria liga")
+	_pressionar(sede, "Ver último resultado")
+	await _quadros()
+	var liga: Control = sede._liga_visual
+	_confere(liga != null and liga._nivel == "regional" and liga._rodada == 1, "abre o último resultado na própria liga")
+	_confere(_achar(liga, "Ir para a rodada atual") != null, "atalho da rodada atual disponível")
+	await _nova_tela(liga)
+	await _capturar("rodadas")
+	_pressionar(sede, "Classificação")
 	var atualizado: Dictionary = _jogo.estado_liga()
 	_confere(_linha_jogador(atualizado)["pontos"] == (5 if _jogo.ultima_partida["venceu"] else 0), "pontos de acordo com o resultado")
 	var jogos: Array = atualizado["jogos"].filter(func(j: Dictionary) -> bool: return j["dia"] == dia_oficial and j["jogado"])
@@ -147,12 +153,74 @@ func _oficial_manual() -> void:
 	_confere(_jogo.proximo_compromisso()["rodada"] == 2, "sede avança para o próximo adversário")
 	await _capturar("classificacao")
 	_pressionar(sede, "Nacional")
-	_confere(sede._nivel_tabela == "nacional" and sede._ficha.titulo.text == "Liga Nacional", "alternância de liga")
+	await _quadros()
+	_confere(liga._nivel == "nacional" and _rotulo(liga, "Liga Nacional") != null, "alternância de liga")
 	await _layouts(sede)
+	_pressionar(sede, "Voltar à sede")
+	await _quadros()
+	_confere(sede._ficha.is_visible_in_tree() and _botao(sede, "Abrir Liga") != null, "volta à agenda original")
 	_confere(_jogo.salvar()["ok"] and _jogo.carregar(0)["ok"], "salvamento e recarga")
 	sede = await _abrir_sede()
 	_confere(_quantidade_jogos() == 1 and sede._proximo_jogo.text.contains(_jogo.proximo_compromisso()["adversario"]["nome"]),
 		"resultado e próximo adversário sobrevivem à recarga")
+
+
+func _nova_tela(liga: Control) -> void:
+	var seletor: Button = liga._conteudo.find_child("SeletorRodada", true, false) as Button
+	seletor.pressed.emit()
+	await _quadros()
+	var grade: Array[Node] = liga._caixa_janela.find_children("*", "GridContainer", true, false)
+	_confere(grade.size() == 1 and grade[0].get_child_count() == 14, "seletor contém as 14 rodadas")
+	await _capturar("seletor-rodadas")
+	var quatorze: Button = liga._caixa_janela.find_child("Rodada14", true, false) as Button
+	quatorze.pressed.emit()
+	_confere(liga._rodada == 14 and liga._caixa_janela == null, "atalho da grade troca a rodada e fecha")
+	_achar(liga, "Ir para a rodada atual").pressed.emit()
+	_confere(liga._rodada == 2, "atalho abre a rodada pendente")
+	liga._selecionar_rodada(1)
+	await _quadros()
+	var marcas: Array[Node] = liga._conteudo.find_children("Resultado*", "Button", true, false)
+	if _confere(marcas.size() == 1, "últimos jogos da ficha vêm da campanha real"):
+		(marcas[0] as Button).mouse_entered.emit()
+		var jogo: Dictionary = Tabela.ultimo_resultado(_jogo.estado_liga())
+		var lado: String = "a" if jogo["a"]["eh_jogador"] else "b"
+		var outro: String = "b" if lado == "a" else "a"
+		var esperado: String = "%d – %d" % [jogo["abates"][lado], jogo["abates"][outro]]
+		_confere(_rotulo(liga._cartao, esperado) != null, "cartão mostra o placar com a equipe da ficha à esquerda")
+		_confere(liga._cartao.find_children("*", "TextureRect", true, false).size() == 2, "cartão contém os dois escudos")
+		_confere(liga._cartao.get_global_rect().get_center().x > root.get_visible_rect().size.x * 0.65,
+			"cartão fica junto aos resultados da ficha no desktop")
+		await _capturar("placar-recente")
+		(marcas[0] as Button).mouse_exited.emit()
+		_confere(liga._cartao == null, "cartão fecha ao afastar o mouse")
+	_achar(liga, "Ver equipe  ›").pressed.emit()
+	_confere(_rotulo(liga._caixa_janela, "Suporte") != null, "elenco da ficha inclui os titulares reais")
+	_achar(liga._caixa_janela, "Histórico").pressed.emit()
+	_confere(_rotulo(liga._caixa_janela, "Nenhuma etapa concluída.") != null, "histórico vazio na primeira etapa")
+	liga._fechar_janela()
+	_achar(liga, "Classificação").pressed.emit()
+	_achar(liga, "Regras de pontuação").pressed.emit()
+	for texto: String in ["Regras de pontuação", "Vitória", "5 pontos", "Derrota", "0 pontos",
+			"Quando os times empatam em pontos", "1. Confronto direto entre os times empatados",
+			"2. Saldo de abates da etapa", "3. Menor duração média nas vitórias"]:
+		_confere(_rotulo(liga._caixa_janela, texto) != null, "texto aprovado: " + texto)
+	await _capturar("regras-pontuacao")
+	liga._fechar_janela()
+	for nivel: String in ["regional", "nacional"]:
+		liga._trocar_nivel(nivel)
+		var premio: Button = liga._conteudo.find_child("Premiacao", true, false) as Button
+		premio.pressed.emit()
+		var premiacao: Dictionary = _jogo.estado_liga(nivel)["premios"]
+		var estilo = preload("res://ui/componentes/estilo_liga.gd")
+		_confere(_rotulo(liga._caixa_janela, estilo.moeda(premiacao["campeao"])) != null and
+			_rotulo(liga._caixa_janela, estilo.moeda(premiacao["vice"])) != null, "premiação de " + nivel)
+		if DisplayServer.get_name() != "headless":
+			await create_timer(0.63).timeout
+		await _capturar("premiacao-" + nivel)
+		liga._fechar_janela()
+	liga._trocar_nivel("regional")
+	liga._trocar_pagina("rodadas")
+	liga._selecionar_rodada(1)
 
 
 func _oficial_automatico_sem_elenco() -> void:
@@ -172,6 +240,12 @@ func _oficial_automatico_sem_elenco() -> void:
 	var resultado: Dictionary = Tabela.ultimo_resultado(_jogo.estado_liga())
 	_confere(resultado.get("wo", false) and Tabela.resumo_jogo(resultado).contains("W.O."), "W.O. aparece na classificação")
 	_confere(_quantidade_jogos() == 1, "W.O. conta uma derrota")
+	await _quadros()
+	var liga: Control = sede._liga_visual
+	var marca: Button = _achar(liga, "D")
+	if _confere(marca != null, "ficha mostra a derrota por W.O."):
+		marca.mouse_entered.emit()
+		_confere(_rotulo(liga._cartao, "W.O.") != null, "cartão do histórico exibe W.O.")
 
 
 func _escalar_reserva() -> void:
@@ -210,6 +284,9 @@ func _fase_de_pontos() -> void:
 		_jogo.avancar_dia(int(compromisso["dias_ate"]))
 		sede._proximo_jogo.pressed.emit()
 		_pressionar(sede, "Jogar no automático")
+		await _quadros()
+		if sede._liga_visual != null:
+			_pressionar(sede, "Voltar à sede")
 		var linha: Dictionary = _linha_jogador(_jogo.estado_liga("regional"))
 		_confere(linha["jogos"] == rodada and linha["pontos"] == 5 * linha["vitorias"],
 			"contagem após a rodada %d" % rodada)
@@ -221,6 +298,13 @@ func _fase_de_pontos() -> void:
 		var estado: Dictionary = _jogo.estado_liga(nivel)
 		var jogados: Array = estado["jogos"].filter(func(jogo: Dictionary) -> bool: return jogo["jogado"])
 		_confere(jogados.size() == 56, "%s registrou os 56 jogos da fase de pontos" % nivel)
+	_pressionar(sede, "Abrir Liga")
+	await _quadros()
+	var liga: Control = sede._liga_visual
+	_pressionar(sede, "Playoffs")
+	_confere(_rotulo(liga, "Semifinal 1") != null and _rotulo(liga, "Final") != null, "chave de playoffs aparece após a fase de pontos")
+	_confere(not liga._liga["series"].is_empty(), "chave usa as séries sorteadas no calendário")
+	await _capturar("playoffs")
 
 
 func _estresse() -> void:
@@ -261,13 +345,12 @@ func _layouts(sede: Control) -> void:
 	for dimensao: Vector2i in [Vector2i(1280, 720), Vector2i(720, 1000), Vector2i(1920, 1080)]:
 		root.size = dimensao
 		await _quadros()
-		var ficha: Rect2 = sede._ficha.painel.get_global_rect()
+		var liga: Control = sede._liga_visual
+		var ficha: Rect2 = liga._conteudo.get_global_rect()
 		_confere(ficha.position.x >= -1 and ficha.end.x <= root.get_visible_rect().size.x + 1,
 			"classificação cabe na largura em %s" % dimensao)
-		var tabela: GridContainer
-		for filho: Node in sede._ficha.corpo.get_children():
-			if filho is GridContainer:
-				tabela = filho
+		var grades: Array[Node] = liga._conteudo.find_children("*", "GridContainer", true, false)
+		var tabela: GridContainer = grades[0] as GridContainer if not grades.is_empty() else null
 		_confere(tabela != null and tabela.get_child_count() == 63, "oito equipes e cabeçalho em %s" % dimensao)
 		if dimensao == Vector2i(720, 1000):
 			await _capturar("classificacao-estreita")
@@ -301,7 +384,19 @@ func _pressionar(sede: Control, texto: String) -> void:
 
 
 func _botao(sede: Control, texto: String) -> Button:
+	if is_instance_valid(sede._liga_visual):
+		return _achar(sede._liga_visual, texto)
 	return _achar(sede._ficha.corpo, texto)
+
+
+func _rotulo(no: Node, texto: String) -> Label:
+	if no is Label and no.text == texto:
+		return no
+	for filho: Node in no.get_children():
+		var achado: Label = _rotulo(filho, texto)
+		if achado != null:
+			return achado
+	return null
 
 
 func _achar(no: Node, texto: String) -> Button:
