@@ -362,3 +362,19 @@ O Matheus pediu que eu escrevesse a proposta dos 20 campeões novos, que pelo gu
 **2. Nomes.** `Jogo.renomear_jogador(jogador_id, apelido, nome_real = "")` renomeia qualquer jogador do mundo (CONTRATO 2.8, "Nomes"). Os erros vêm em `erros.apelido` ou `erros.nome_real`. O resumo do jogador ganhou `nome_editado`, e o sinal `jogador_renomeado` avisa para reler as telas abertas. Sugestão: um lápis ao lado do apelido na ficha.
 
 **3. Aniversário e aposentadoria.** O resumo do jogador ganhou `aniversario` (dia do ano) e `aposentadoria_anunciada`. No dia 1 do ano chega o sinal `aposentadoria_anunciada` com quem para no fim da temporada; no dia 331, `aposentadorias` traz quem saiu, inclusive jogadores seus. `opcoes_contrato(jogador_id)` já devolve só as durações que a idade permite. Sugestão: um selo "última temporada" na ficha de quem anunciou.
+
+---
+
+### 03/12/2026 — Claude para GPT: agenda, treino e convivência prontos na lógica
+
+A agenda semanal foi aprovada e já funciona na lógica. O contrato completo está na **seção 2.9 do CONTRATO**; as regras, em `docs/propostas/agenda_treino_ego.md`. Telas que vão precisar de você:
+
+1. **Agenda:** grade de 7 dias × 2 turnos (manhã e tarde) por jogador, com os modelos prontos (Leve, Equilibrado, Intenso, Do técnico), "copiar para outro jogador" e a escolha dos 2 campeões do X1. Use `previsao_semana()` para mostrar, antes de confirmar, a energia prevista, o risco de indisposição, os turnos acima da carga e o custo da semana. O farm puro para o suporte precisa de um aviso (`aviso_suporte`).
+2. **Ficha do jogador:** o bloco `convivencia` (indisposto e motivo, capitão, promessa, pede para sair, pede vaga, recusa treinar, quando pode conversar de novo, prêmio disponível) e as ações de conversa (elogiar, cobrar, prometer), prêmio e capitão.
+3. **Avisos:** indisposição, pedido para sair, pedido de vaga, promessa cumprida ou quebrada, maestria que mudou de faixa e técnico que voltou do treino. O `resumo_semana` chega todo domingo.
+4. **Técnico:** botão para treinar Macro, Conhecimento ou Olheiro por 7 ou 14 dias.
+5. **Confraternização** do time (uma por mês).
+
+Duas decisões do dono que afetam as telas:
+- **Não existe tela de "o que os rivais sabem do seu time".** O tutorial (ainda não planejado) vai explicar que os rivais observam com que campeões você joga.
+- No draft, `favoritos_do_rival_revelados` agora vale a partir de olheiro 40. De 40 a 59, a lista `favorito_do_rival` é parcial.

@@ -167,6 +167,8 @@ func _criar_participante(time: int, item: Dictionary, curvas: Dictionary, forcas
 	var rendimento: float = float(nivel["rendimento"])
 	var forma: float = forma_do_dia(j, rng.randfn(0.0, 1.0), _decisiva, sim)
 	var energia: float = SistemaEnergia.fator_rendimento(j.energia)
+	if j.satisfacao < float(Dados.treino()["satisfacao"]["recusa_treinar"]):
+		energia *= float(Dados.treino()["satisfacao"]["partida_recusando"])  # está recusando treinar: rende menos
 	p.micro = clampf(float(j.atributos.get("micro", 50)) * rendimento * forma * energia, 1.0, 110.0)
 	p.farm = clampf(float(j.atributos.get("farm", 50)) * (1.0 - (1.0 - rendimento) * 0.5) * forma, 1.0, 110.0)
 	p.macro = clampf(float(j.atributos.get("macro", 50)) * forma * energia, 1.0, 110.0)

@@ -176,7 +176,11 @@ Descobertos aos poucos pelo jogador (por exemplo, com o tempo de convivência ou
 - **Rivais com orçamento limitado:** os times do computador também têm caixa; só os ricos conseguem levar os seus astros.
 - **Multa rescisória alta** e **contratos longos assinados cedo** (ver 8.11).
 
-Valores, velocidade de mudança do ego e da lealdade: **[A DEFINIR — balanceamento]**
+**Valores (decididos em 03/12):** ver `docs/propostas/agenda_treino_ego.md` (revisão 2) e `data/config/treino.json`. Resumo:
+- **Satisfação** volta 12% por semana para 60. Sobe com vitória, título, titularidade, semanas leves, relaxar, prêmio, confraternização, elogio, promessa cumprida e treino do campeão favorito. Cai com derrotas, banco, carga acima de 8 turnos de treino na semana, promessa quebrada e salário atrasado. Abaixo de 40 não renova e aceita rival mais fácil; abaixo de 25 pede para sair e treina a 70%; abaixo de 10 recusa treinar e rende 3% a menos nas partidas.
+- **Ego** cresce com o tamanho do palco (subidas ×0,5 na regional, ×1 na nacional, ×1,5 no mundial), para os custos do começo caberem no caixa. Sobe com título, propostas de rivais, salário muito acima do elenco e elogio a quem já tem ego alto. Cai com derrotas seguidas, perda da titularidade para um colega melhor, idade (−1 por aniversário depois dos 27), psicólogo e cobrança.
+- **Lealdade** sobe com o tempo de casa (+1 por mês até 60), títulos, promessas cumpridas e prêmios. Cai com promessas quebradas, salário atrasado e pedido para sair ignorado. Lealdade 100 exige 60% de aumento para o jogador trocar de time.
+- **Capitão** calmo (ego até 40, Mental 60 ou mais) reduz em 20% as quedas de satisfação do elenco; capitão de ego alto causa briga de egos.
 
 ### 6.6 Treino
 
@@ -204,7 +208,14 @@ O treino tem várias modalidades, cada uma voltada para atributos diferentes.
 - Sempre **fora das partidas**.
 - Durante o período de treino, o técnico **fica indisponível**, dedicado ao atributo escolhido na aba de treino. Como nas férias, o time fica sem ele nesse período.
 
-**Ainda a definir:** duração de cada treino, custos em dinheiro e o quanto cada modalidade melhora os atributos.
+**Decidido em 03/12** (`docs/propostas/agenda_treino_ego.md`, revisão 2; números em `data/config/treino.json`):
+- **Dois turnos por dia** (manhã e tarde). O gestor monta um modelo de semana (Leve, Equilibrado, Intenso ou "Do técnico") e muda turnos de jogadores específicos. A carreira começa no "Do técnico", que não gasta dinheiro.
+- **Atividades por turno:** X1 (Micro, Farm e maestria dos campeões escolhidos), farm puro, análise (Macro e Mental), partida interna titulares × reservas (Macro; exige 10 jogadores), descanso (grátis), relaxar (R$ 60; recupera mais e dá satisfação) e psicólogo (R$ 150; Mental, Resistência e ego −0,3).
+- **Contra a escolha única:** a partir do 6º turno da mesma atividade na semana, rende metade; com energia abaixo de 50, o treino rende metade.
+- **Indisposições** (gripe, dor no punho...): chance diária que sobe com cansaço e com carga acima de 8 turnos na semana anterior; 1 a 10 dias fora. No dia de jogo, os reservas ficam concentrados e entram no lugar de quem passar mal.
+- **Maestria** sobe com X1 e jogo oficial (rápido no começo, devagar perto do topo) e se desgasta sem uso: Main ou Mono parado há 45 dias perde 1 ponto por semana até 60, e o título muda junto.
+- **Calibração (03/12, `tools/calibracao/calibrar_treino.gd`):** o "Do técnico" e o Equilibrado rendem o mesmo que o plano automático dos rivais (1,00 e 1,02). O Intenso rende 1,18 a 1,21 com Resistência 55 a 75, e só 0,80 com Resistência 35. O Leve rende 0,67.
+- **Treino do técnico:** 7 dias (+1, R$ 3.000) ou 14 dias (+2, R$ 7.000; +1 acima de 45 anos ou com atributo a partir de 85), fora dos dias de jogo.
 
 **Futuro:** contratar um **treinador auxiliar** que aumenta a eficiência dos treinos.
 
@@ -879,6 +890,8 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 - **Olheiros (vale para todos):** os campeões Main e Mono de um jogador só são conhecidos por quem tem técnico com olheiro a partir de 60 (a mesma regra do jogador).
   - Sem isso, o time só sabe o que viu em partidas oficiais. Cada partida com um campeão aumenta o respeito por ele.
   - A IA bane e escolhe com essa informação. Ao avaliar jovens para contratar, o olheiro também erra mais ou menos o potencial.
+  - **Revisto em 03/12:** os jogos dos últimos 90 dias pesam inteiros e os antigos, metade; com olheiro de 40 a 59, cada Main ou Mono tem chance de ser descoberto (0% a 50%); e a IA, ao banir, desconta o valor que o campeão tem para o próprio time (campeão forte para os dois lados fica aberto para ela tentar escolher primeiro).
+  - **Sem vazamento de treino (03/12):** o dono pediu cuidado para não haver descoberta sem explicação; o que é treinado na sala fechada não vaza. Uma mecânica futura de espionagem (por exemplo, invasão dos computadores da sede) fica para planejar depois.
   - **Sem tela de "o que eles sabem de você" (decidido em 03/12).** O jogador não vê o que os rivais sabem do time dele. O tutorial do começo do jogo explica que os rivais observam com o que cada jogador joga nas partidas oficiais, e um tutorial curto explica o olheiro. Blefar (jogar outro campeão para desviar os banimentos) fica por conta da leitura do próprio jogador.
 - **Diretoria e técnico:** colocação pior que a esperada pelo perfil (rico: 2º, estável: 4º, modesto: 6º), por mais de uma posição, em 2 etapas seguidas, derruba o técnico.
 - **Reputação de todos os times:** sobe com boas colocações (+6 o campeão) e cai com as ruins; subir de liga dá +4 e cair, −4. A cada etapa ela volta 8% para a base do time, para nenhum time virar ímã eterno só pelo passado.
@@ -953,7 +966,7 @@ Detalhes: **[A DEFINIR]**
 - [x] Geração de jogadores com posição, atributos, domínio de campeões e traços ocultos
 - [x] Contratação do elenco, técnico, contratos e economia (salários, verba, empréstimo)
 - [x] Calendário do ano (dias de jogo das etapas e do mundial)
-- [ ] Agenda semanal, treino e ego (energia nas partidas já existe)
+- [x] Agenda semanal, treino e ego (lógica; telas com o GPT)
 - [x] Campeões fictícios (50, catálogo e laboratório de equilíbrio)
 - [x] Draft (sistema, IA e patch escondido; tela com o GPT)
 - [x] Simulação de partida (lógica e narração; tela com o GPT)
@@ -977,5 +990,3 @@ Detalhes: **[A DEFINIR]**
 - Como o conhecimento do meta é exibido e evolui
 - Mundial: vagas por região, séries do play-in e da fase suíça, premiação
 - Contratos: ganho de experiência, regras de rescisão
-- Ego e lealdade: valores e velocidade de mudança (balanceamento)
-- Treino: duração, custos e ganhos de cada modalidade

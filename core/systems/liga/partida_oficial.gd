@@ -46,12 +46,13 @@ static func jogar(carreira: Carreira, time_a: Organizacao, time_b: Organizacao, 
 	var vermelho_draft: Dictionary = time_para_draft(lado_vermelho, false)
 	var bloqueios: Dictionary = {"azul": indisponiveis.get(lado_azul.id, []), "vermelho": indisponiveis.get(lado_vermelho.id, [])}
 	var draft: Draft = Draft.criar(azul_draft, vermelho_draft, carreira.forcas_patch, semente, bloqueios)
+	draft.dia = carreira.dia
 	draft.avancar_ia()
 	var partida: Dictionary = SimuladorPartida.simular({"times": times_para_simulacao(draft), "forcas_patch": carreira.forcas_patch,
 		"semente": semente, "resumida": true, "decisiva": playoff})
 	var resultado: Dictionary = resultado_de(partida, draft)
-	aplicar_ao_elenco(draft.times["azul"]["jogadores"], draft.posicoes["azul"], playoff)
-	aplicar_ao_elenco(draft.times["vermelho"]["jogadores"], draft.posicoes["vermelho"], playoff)
+	aplicar_ao_elenco(draft.times["azul"]["jogadores"], draft.posicoes["azul"], playoff, carreira.dia)
+	aplicar_ao_elenco(draft.times["vermelho"]["jogadores"], draft.posicoes["vermelho"], playoff, carreira.dia)
 	return resultado
 
 
@@ -85,7 +86,7 @@ static func wo(azul: String, vermelho: String, vencedor: String) -> Dictionary:
 
 
 ## Depois de um jogo oficial: energia (o dobro de um treino), histórico de campeões e experiência.
-static func aplicar_ao_elenco(jogadores: Dictionary, campeoes: Dictionary, playoff: bool) -> void:
+static func aplicar_ao_elenco(jogadores: Dictionary, campeoes: Dictionary, playoff: bool, dia: int = -1) -> void:
 	var exp_regra: Dictionary = Dados.liga()["experiencia"]
 	var ganho: int = int(exp_regra["partida_playoff"] if playoff else exp_regra["partida_liga"])
 	for posicao: String in jogadores:
@@ -97,3 +98,5 @@ static func aplicar_ao_elenco(jogadores: Dictionary, campeoes: Dictionary, playo
 		if not id.is_empty():
 			jogador.partidas_por_campeao[id] = int(jogador.partidas_por_campeao.get(id, 0)) + 1
 		jogador.experiencia += ganho
+		if dia >= 0:
+			SistemaTreino.jogo_oficial(jogador, id, dia)

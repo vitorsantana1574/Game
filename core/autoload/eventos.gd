@@ -23,6 +23,24 @@ signal dificuldade_desbloqueada(id: String)
 signal dia_avancou(resumo: Dictionary)
 ## O elenco mudou (contratação, saída, renovação ou titulares). Releia Jogo.listar_elenco().
 signal elenco_mudou()
+
+# --- Agenda, treino e convivência (03/12) ---
+## A agenda (modelo, turnos de um jogador ou campeões do X1) mudou.
+signal agenda_mudou()
+## Um jogador seu ficou indisposto (gripe, dor no punho...) e não treina nem joga por `dias`.
+signal indisposicao(jogador_id: String, apelido: String, dias: int, motivo: String)
+## Fim da semana (domingo): {"dia", "jogadores": [{"id", "apelido", "energia", "satisfacao", "carga", "indisposto", "motivo"}]}.
+signal resumo_semana(resumo: Dictionary)
+## Satisfação abaixo de 25: o jogador pede para sair (uma vez, até melhorar).
+signal pede_para_sair(jogador_id: String, apelido: String)
+## Um reserva venceu o titular da posição em duas partidas internas seguidas.
+signal pede_vaga(jogador_id: String, apelido: String, posicao: String)
+signal promessa_cumprida(jogador_id: String, apelido: String)
+signal promessa_quebrada(jogador_id: String, apelido: String)
+## Um Main ou Mono se desgastou e mudou de faixa (ex.: Mono virou Main). faixa = nome da nova faixa.
+signal maestria_mudou_de_faixa(jogador_id: String, apelido: String, campeao_id: String, faixa: String)
+## O técnico voltou do treino com o atributo melhorado.
+signal tecnico_voltou_do_treino(atributo: String, valor: int)
 ## Um jogador entrou no elenco. `jogador` = resumo do jogador.
 signal jogador_contratado(jogador: Dictionary)
 ## Um jogador saiu do elenco. motivo: "dispensado" | "contrato_encerrado".

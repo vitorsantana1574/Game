@@ -1,0 +1,360 @@
+{
+	"_comentario": "Agenda semanal, treino, energia, indisposição, satisfação, ego e lealdade (proposta aprovada em 03/12: docs/propostas/agenda_treino_ego.md, revisão 2). Vale para o time do jogador; os rivais seguem o plano automático do técnico (SistemaEvolucao.evoluir_mes). Os ganhos são brutos por turno e passam pelos fatores da evolução (idade, potencial, valor atual e técnico) e por 'fator_ganho', o botão de calibração.",
+	"fator_ganho": 0.95,
+	"turnos_por_dia": 2,
+	"atividades": {
+		"x1": {
+			"tipo": "treino",
+			"ganhos": {
+				"micro": 0.024,
+				"farm": 0.014,
+				"resistencia": 0.006
+			},
+			"energia": -6,
+			"custo": 0,
+			"nome": "X1 entre jogadores",
+			"maestria_principal": 0.7,
+			"maestria_secundario": 0.35
+		},
+		"farm": {
+			"tipo": "treino",
+			"ganhos": {
+				"farm": 0.032,
+				"resistencia": 0.006
+			},
+			"energia": -4,
+			"custo": 0,
+			"nome": "Treino puro de farm",
+			"aviso_suporte": true
+		},
+		"analise": {
+			"tipo": "treino",
+			"ganhos": {
+				"macro": 0.026,
+				"mental": 0.012
+			},
+			"energia": -2,
+			"custo": 0,
+			"nome": "Análise de partidas"
+		},
+		"interna": {
+			"tipo": "treino",
+			"ganhos": {
+				"macro": 0.04,
+				"micro": 0.01,
+				"resistencia": 0.006
+			},
+			"energia": -5,
+			"custo": 0,
+			"nome": "Partida interna titulares × reservas",
+			"exige_elenco": 10,
+			"sem_elenco": "analise"
+		},
+		"descanso": {
+			"tipo": "leve",
+			"ganhos": {},
+			"energia": 3,
+			"custo": 0,
+			"nome": "Descanso"
+		},
+		"relaxar": {
+			"tipo": "leve",
+			"ganhos": {
+				"mental": 0.004,
+				"resistencia": 0.004
+			},
+			"energia": 4.5,
+			"custo": 60,
+			"nome": "Relaxar",
+			"satisfacao": 0.8
+		},
+		"psicologico": {
+			"tipo": "leve",
+			"ganhos": {
+				"mental": 0.016,
+				"resistencia": 0.01
+			},
+			"energia": 3,
+			"custo": 150,
+			"nome": "Acompanhamento psicológico",
+			"ego": -0.3
+		}
+	},
+	"modelos": {
+		"_comentario": "14 turnos: manhã e tarde de cada dia, de segunda (1º dia da semana do jogo) a domingo. O dia de jogo oficial troca os dois turnos por concentração, para o elenco todo.",
+		"leve": [
+			"x1",
+			"descanso",
+			"analise",
+			"relaxar",
+			"farm",
+			"descanso",
+			"analise",
+			"descanso",
+			"x1",
+			"relaxar",
+			"descanso",
+			"descanso",
+			"descanso",
+			"descanso"
+		],
+		"equilibrado": [
+			"x1",
+			"analise",
+			"farm",
+			"descanso",
+			"x1",
+			"interna",
+			"analise",
+			"descanso",
+			"x1",
+			"farm",
+			"relaxar",
+			"descanso",
+			"descanso",
+			"descanso"
+		],
+		"intenso": [
+			"x1",
+			"analise",
+			"x1",
+			"farm",
+			"interna",
+			"analise",
+			"x1",
+			"descanso",
+			"farm",
+			"analise",
+			"interna",
+			"descanso",
+			"descanso",
+			"descanso"
+		]
+	},
+	"modelo_inicial": "do_tecnico",
+	"tecnico_por_foco": {
+		"_comentario": "Modelo do técnico: o Equilibrado, trocando os turnos de treino pelo foco do jogador (SistemaEvolucao.foco_de_treino).",
+		"micro": [
+			"x1",
+			"x1",
+			"x1",
+			"analise",
+			"farm",
+			"interna",
+			"x1",
+			"analise"
+		],
+		"farm": [
+			"farm",
+			"x1",
+			"farm",
+			"analise",
+			"x1",
+			"interna",
+			"farm",
+			"analise"
+		],
+		"macro": [
+			"analise",
+			"x1",
+			"analise",
+			"interna",
+			"farm",
+			"analise",
+			"x1",
+			"interna"
+		],
+		"mental": [
+			"analise",
+			"x1",
+			"analise",
+			"farm",
+			"x1",
+			"interna",
+			"analise",
+			"x1"
+		],
+		"resistencia": [
+			"x1",
+			"analise",
+			"farm",
+			"interna",
+			"x1",
+			"analise",
+			"farm",
+			"x1"
+		]
+	},
+	"monotonia": {
+		"turnos_livres": 5,
+		"fator": 0.5
+	},
+	"energia": {
+		"noite_base": 2.0,
+		"noite_por_resistencia": 3.0,
+		"noite_fracao_falta": 0.07,
+		"leve_bonus_resistencia": 0.6,
+		"treino_abaixo_de": 50,
+		"fator_treino_cansado": 0.5
+	},
+	"jogo_oficial": {
+		"analise_por_dia": 0.5,
+		"mental_por_jogo": 0.01
+	},
+	"maestria": {
+		"divisor": 60,
+		"fator_minimo": 0.2,
+		"fator_maximo": 1.2,
+		"por_jogo_oficial": 0.5,
+		"desgaste_apos_dias": 45,
+		"desgaste_por_semana": 1,
+		"desgaste_piso": 60,
+		"satisfacao_favorito": 0.3,
+		"satisfacao_favorito_teto_semana": 1.0
+	},
+	"indisposicao": {
+		"base": 0.0015,
+		"energia_maxima": 0.012,
+		"energia_limite": 50,
+		"por_turno_de_carga": 0.004,
+		"curta": [
+			1,
+			3
+		],
+		"longa": [
+			5,
+			10
+		],
+		"chance_longa": 0.2,
+		"motivos_curtos": [
+			"gripe",
+			"dor de cabeça",
+			"mal-estar",
+			"enxaqueca"
+		],
+		"motivos_longos": [
+			"dor no punho",
+			"dor nas costas",
+			"tendinite"
+		]
+	},
+	"carga": {
+		"turnos_livres": 8,
+		"satisfacao_por_turno": 1.0,
+		"ego_alto": 60,
+		"multiplicador_ego_alto": 1.5
+	},
+	"satisfacao": {
+		"volta_ao_normal": 0.12,
+		"normal": 60,
+		"semana_leve_turnos": 4,
+		"semana_leve": 0.5,
+		"relaxar_teto_semana": 3.0,
+		"jogou_na_semana": 1.0,
+		"vitoria": 1.0,
+		"derrota": -1.0,
+		"derrotas_seguidas": 3,
+		"derrotas_seguidas_extra": -3.0,
+		"titulo": 10.0,
+		"reserva_sem_jogo_mes": -4.0,
+		"multiplicador_ego_alto_banco": 2.0,
+		"salario_acima_da_media": 1.3,
+		"salario_acima": 1.0,
+		"pede_para_sair": 25,
+		"rendimento_insatisfeito": 0.7,
+		"recusa_treinar": 10,
+		"partida_recusando": 0.97,
+		"nao_renova": 40
+	},
+	"ego": {
+		"palco": {
+			"regional": 0.5,
+			"nacional": 1.0,
+			"mundial": 1.5
+		},
+		"titulo": 3,
+		"proposta": 2,
+		"salario_muito_acima": 1.5,
+		"salario_muito_acima_ganho": 1,
+		"elogio_ego_alto": 2,
+		"derrotas_seguidas": -2,
+		"perdeu_titularidade": -3,
+		"aniversario_acima_de": 27,
+		"aniversario": -1,
+		"cobranca": -2
+	},
+	"lealdade": {
+		"por_mes": 1.0,
+		"teto_tempo": 60,
+		"titulo": 5,
+		"promessa_cumprida": 3,
+		"promessa_quebrada": -10,
+		"salario_atrasado": -5,
+		"pedido_ignorado_meses": 2,
+		"pedido_ignorado": -5,
+		"premio": 1,
+		"base_inicial": 40,
+		"aumento_exigido_maximo": 0.6,
+		"insatisfeito_desconto": 0.2
+	},
+	"conversa": {
+		"intervalo_dias": 14,
+		"elogiar": {
+			"satisfacao": 5,
+			"repeticao_dias": 30,
+			"repeticao_fator": 0.5
+		},
+		"cobrar": {
+			"satisfacao": -4,
+			"multiplicador_ego_alto": 2.0,
+			"mental_minimo": 60,
+			"bonus_treino": 1.1,
+			"bonus_dias": 30
+		},
+		"prometer": {
+			"satisfacao": 8,
+			"dias": 60,
+			"fracao_titular": 0.5,
+			"cumprida": 5,
+			"quebrada": -20
+		}
+	},
+	"premio": {
+		"multiplicador": 20,
+		"teto": 6
+	},
+	"confraternizacao": {
+		"custo": 1500,
+		"satisfacao": 4
+	},
+	"capitao": {
+		"ego_maximo": 40,
+		"mental_minimo": 60,
+		"reducao_quedas": 0.2,
+		"mental_atras": 0.1,
+		"ego_briga": 60,
+		"briga_por_mes": -1,
+		"destituido": -5
+	},
+	"tecnico_treino": {
+		"opcoes": {
+			"7": {
+				"ganho": 1,
+				"custo": 3000
+			},
+			"14": {
+				"ganho": 2,
+				"custo": 7000
+			}
+		},
+		"idade_reduz": 45,
+		"valor_alto": 85,
+		"fator_time": 0.7
+	},
+	"interna": {
+		"vitorias_para_pedir_vaga": 2,
+		"recusas_para_banco": 2,
+		"banco_prolongado": -3,
+		"satisfacao_reserva_venceu": 2
+	}
+}

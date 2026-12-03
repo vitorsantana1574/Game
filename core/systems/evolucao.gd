@@ -25,33 +25,56 @@ static func foco_de_treino(jogador: Jogador) -> String:
 	return melhor
 
 
-## Um mês de treino e de idade. tecnico = técnico do time (null se não tiver);
-## sem_time = agente livre (treina sozinho, sem foco).
+## Um mês de treino e de idade (plano automático: rivais e agentes livres). tecnico = técnico do time (null se
+## não tiver); sem_time = agente livre (treina sozinho, sem foco). O elenco do jogador usa a agenda (SistemaTreino)
+## e, aqui, só a queda da idade (queda_mes).
 static func evoluir_mes(jogador: Jogador, tecnico: Tecnico, sem_time: bool = false) -> void:
+	var r: Dictionary = regras()
+	var f_tecnico: float = fator_tecnico(tecnico, sem_time)
+	var foco: String = "" if sem_time else foco_de_treino(jogador)
+	for atributo: String in Jogador.ATRIBUTOS:
+		var ganho: float = float(r["base_mensal"]) * fator_ganho(jogador, atributo, f_tecnico)
+		ganho *= float(r["lentos"].get(atributo, 1.0))
+		if atributo == foco:
+			ganho *= float(r["foco"])
+		_somar(jogador, atributo, ganho)
+	queda_mes(jogador)
+
+
+## Fator do técnico no treino: sem técnico, sem time, ou de 0,75 a 1,25 pela qualidade (Macro + Conhecimento).
+static func fator_tecnico(tecnico: Tecnico, sem_time: bool = false) -> float:
+	var r: Dictionary = regras()
+	if sem_time:
+		return float(r["sem_time"])
+	if tecnico == null:
+		return float(r["sem_tecnico"])
+	var qualidade: float = (float(tecnico.atributos.get("macro", 50)) + float(tecnico.atributos.get("conhecimento", 50))) / 200.0
+	return lerpf(float(r["tecnico_minimo"]), float(r["tecnico_maximo"]), qualidade)
+
+
+## Quanto um ponto bruto de treino vale para este jogador neste atributo: idade, distância até o potencial,
+## valor atual do atributo e técnico. É o mesmo cálculo do plano automático e da agenda.
+static func fator_ganho(jogador: Jogador, atributo: String, f_tecnico: float) -> float:
 	var r: Dictionary = regras()
 	var margem: float = float(jogador.potencial) - jogador.nivel_geral()
 	var f_margem: float = clampf(margem / float(r["margem_cheia"]), 0.0, float(r["margem_maxima"]))
 	var f_idade: float = _curva_idade(jogador.idade, r["idade"])
-	var f_tecnico: float
-	if sem_time:
-		f_tecnico = float(r["sem_time"])
-	elif tecnico == null:
-		f_tecnico = float(r["sem_tecnico"])
-	else:
-		var qualidade: float = (float(tecnico.atributos.get("macro", 50)) + float(tecnico.atributos.get("conhecimento", 50))) / 200.0
-		f_tecnico = lerpf(float(r["tecnico_minimo"]), float(r["tecnico_maximo"]), qualidade)
-	var foco: String = "" if sem_time else foco_de_treino(jogador)
-	for atributo: String in Jogador.ATRIBUTOS:
-		var valor: float = float(jogador.atributos.get(atributo, 50))
-		var f_valor: float = clampf((100.0 - valor) / float(r["valor_referencia"]), float(r["valor_minimo"]), float(r["valor_maximo"]))
-		var ganho: float = float(r["base_mensal"]) * f_idade * f_margem * f_valor * f_tecnico
-		ganho *= float(r["lentos"].get(atributo, 1.0))
-		if atributo == foco:
-			ganho *= float(r["foco"])
-		var queda: Dictionary = r["queda"].get(atributo, {})
-		if not queda.is_empty() and jogador.idade >= int(queda["a_partir_de"]):
-			ganho -= float(queda["por_ano_de_idade"]) * float(jogador.idade - int(queda["a_partir_de"]) + 1)
-		_somar(jogador, atributo, ganho)
+	var valor: float = float(jogador.atributos.get(atributo, 50))
+	var f_valor: float = clampf((100.0 - valor) / float(r["valor_referencia"]), float(r["valor_minimo"]), float(r["valor_maximo"]))
+	return f_idade * f_margem * f_valor * f_tecnico
+
+
+## Ganho de treino (bruto × fatores) somado ao atributo.
+static func treinar(jogador: Jogador, atributo: String, bruto: float, f_tecnico: float) -> void:
+	_somar(jogador, atributo, bruto * fator_ganho(jogador, atributo, f_tecnico))
+
+
+## Queda mensal da idade (GDD 8.14): Micro a partir de 27, depois Farm, Resistência, Macro e Mental.
+static func queda_mes(jogador: Jogador) -> void:
+	for atributo: String in regras()["queda"]:
+		var queda: Dictionary = regras()["queda"][atributo]
+		if jogador.idade >= int(queda["a_partir_de"]):
+			_somar(jogador, atributo, -float(queda["por_ano_de_idade"]) * float(jogador.idade - int(queda["a_partir_de"]) + 1))
 
 
 ## Acumula a fração do mês; o atributo (inteiro) só muda quando a soma passa de um ponto inteiro.
@@ -78,6 +101,9 @@ static func _curva_idade(idade: int, pontos: Array) -> float:
 ## Um ano a mais (no aniversário).
 static func envelhecer(jogador: Jogador) -> void:
 	jogador.idade += 1
+	var ego: Dictionary = Dados.treino()["ego"]
+	if jogador.idade > int(ego["aniversario_acima_de"]):
+		jogador.ego = maxi(1, jogador.ego + int(ego["aniversario"]))  # fica mais calmo com a idade
 
 
 # --- Idade, contrato e aposentadoria (aprovado em 02/12) ---------------------------------------

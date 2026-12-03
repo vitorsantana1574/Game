@@ -254,10 +254,17 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 	if not bloqueio.is_empty():
 		return bloqueio
 	var meus: Dictionary = {}
+	if not GestaoLiga.compromisso_pendente(carreira).is_empty():
+		# Jogo oficial: titular indisposto dá lugar a um reserva.
+		GestaoLiga._preparar_time_do_jogador(carreira, carreira.organizacao)
 	for posicao: String in Draft.POSICOES:
 		var jogador: Jogador = carreira.organizacao.jogador_por_id(str(carreira.organizacao.titulares.get(posicao, "")))
 		if jogador == null:
+			if SistemaTreino.disponiveis(carreira.organizacao, carreira.dia) < 5:
+				return _erro("titulares", "sem_jogadores", "Não há 5 jogadores disponíveis hoje. Jogue no automático (W.O.) ou contrate.")
 			return _erro("titulares", "titulares_incompletos", "Defina os 5 titulares antes do draft.")
+		if SistemaTreino.indisposto(jogador, carreira.dia):
+			return _erro("titulares", "titular_indisposto", "%s está indisposto hoje." % jogador.apelido)
 		meus[posicao] = jogador
 	var tecnico_meu: Tecnico = carreira.organizacao.tecnico
 	var meu_time: Dictionary = {"id": Organizacao.ID_JOGADOR, "nome": carreira.organizacao.nome, "jogadores": meus,
@@ -286,6 +293,7 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 	var vermelho: Dictionary = rival if _lado_jogador == "azul" else meu_time
 	draft_atual = Draft.criar(azul, vermelho, carreira.forcas_patch,
 		hash("%d:draft:%d:%d" % [carreira.semente, carreira.dia, randi()]), indisponiveis)
+	draft_atual.dia = carreira.dia
 	draft_atual.avancar_ia()
 	var estado: Dictionary = estado_draft()
 	Eventos.draft_mudou.emit(estado)
@@ -309,7 +317,10 @@ func estado_draft() -> Dictionary:
 		feitos[item["time"]][item["acao"]] = n + 1
 		passos.append({"acao": item["acao"], "time": item["time"], "campeao": lista[n] if n < lista.size() else ""})
 	var tecnico: Tecnico = carreira.organizacao.tecnico
-	var revela: bool = tecnico != null and ConhecimentoOlheiro.revela_favoritos(int(tecnico.atributos.get("olheiro", 0)))
+	var olheiro: int = int(tecnico.atributos.get("olheiro", 0)) if tecnico != null else 0
+	# Favoritos do rival: todos com olheiro a partir de 60; com 40 a 59, só os descobertos por acaso (mesma regra da IA).
+	var revela: bool = olheiro >= int(ConhecimentoOlheiro.regras()["revela_parcial"])
+	var semente_olheiro: int = hash([Organizacao.ID_JOGADOR, carreira.dia / 7])
 	var campeoes: Array[Dictionary] = []
 	for id: String in Draft.ids_campeoes():
 		var uso: Dictionary = d.usado_por(id)
@@ -328,7 +339,8 @@ func estado_draft() -> Dictionary:
 			var favoritos: Array[String] = []
 			for posicao: String in Draft.POSICOES:
 				var adversario: Jogador = d.times[rival]["jogadores"][posicao]
-				if DominioCampeoes.e_principal(int(adversario.dominio_campeoes.get(id, 0))):
+				if DominioCampeoes.e_principal(int(adversario.dominio_campeoes.get(id, 0))) and (ConhecimentoOlheiro.revela_favoritos(olheiro)
+						or ConhecimentoOlheiro.descobre_por_acaso(olheiro, adversario, id, semente_olheiro)):
 					favoritos.append(posicao)
 			item_campeao["favorito_do_rival"] = favoritos
 		campeoes.append(item_campeao)
@@ -445,7 +457,7 @@ func simular_partida_do_draft(opcoes: Dictionary = {}) -> Dictionary:
 			var compromisso: Dictionary = GestaoLiga.compromisso_pendente(carreira)
 			var playoff: bool = compromisso.has("serie")
 			for lado: String in Draft.LADOS:
-				PartidaOficial.aplicar_ao_elenco(draft_atual.times[lado]["jogadores"], draft_atual.posicoes[lado], playoff)
+				PartidaOficial.aplicar_ao_elenco(draft_atual.times[lado]["jogadores"], draft_atual.posicoes[lado], playoff, carreira.dia)
 			avisos = GestaoLiga.registrar_jogo_do_jogador(carreira, PartidaOficial.resultado_de(partida, draft_atual))
 			Eventos.elenco_mudou.emit()
 		else:
@@ -965,7 +977,8 @@ func resumo_financeiro() -> Dictionary:
 
 
 ## Livro de lançamentos, do mais novo para o mais antigo: [{dia, data_texto, descricao, valor, categoria}].
-## valor > 0 é entrada; < 0 é saída. categoria: "capital", "verba", "salarios", "luvas", "rescisao", "tecnico", "emprestimo".
+## valor > 0 é entrada; < 0 é saída. categoria: "capital", "verba", "salarios", "luvas", "rescisao", "tecnico", "emprestimo", "treino"
+## (relaxar, psicólogo, prêmios, confraternização e treino do técnico).
 func listar_lancamentos(limite: int = 50) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	if carreira == null:
@@ -1103,6 +1116,14 @@ func definir_titulares(novos: Dictionary) -> Dictionary:
 		if id in usados:
 			return _erro("titulares", "jogador_repetido", "Um jogador não pode ocupar duas posições.")
 		usados.append(id)
+	# Quem perde a vaga para um colega melhor na mesma posição sente no ego.
+	for posicao: String in carreira.organizacao.titulares:
+		var saindo: Jogador = carreira.organizacao.jogador_por_id(str(carreira.organizacao.titulares[posicao]))
+		var entrando: Jogador = carreira.organizacao.jogador_por_id(str(novos.get(posicao, "")))
+		if saindo and entrando and saindo != entrando and not usados.has(saindo.id) \
+				and entrando.nivel_geral(posicao) > saindo.nivel_geral(posicao):
+			SistemaTreino.mudar_ego(carreira, saindo, float(SistemaTreino.regras()["ego"]["perdeu_titularidade"]))
+	carreira.organizacao.convivencia.erase("titular_original")
 	carreira.organizacao.titulares.clear()
 	for posicao: String in novos:
 		carreira.organizacao.titulares[posicao] = str(novos[posicao])
@@ -1196,6 +1217,7 @@ const EVENTOS_QUE_PARAM: Array[String] = [
 	"salarios_pagos", "salarios_atrasados", "verba_recebida", "parcela_paga",
 	"parcela_atrasada", "emprestimo_quitado", "falencia",
 	"dia_de_jogo", "proposta_recebida", "jogador_vendido", "etapa_encerrada", "liga_mudou", "jogo_automatico",
+	"indisposicao", "pede_para_sair", "pede_vaga", "promessa_quebrada", "maestria_mudou_de_faixa", "tecnico_voltou_do_treino",
 ]
 var _eventos_do_dia: Array[String] = []
 
@@ -1209,7 +1231,7 @@ func avancar_ate_evento(maximo: int = 30) -> Dictionary:
 		return bloqueio
 	var observadores: Array[Callable] = []
 	for nome: String in EVENTOS_QUE_PARAM:
-		var observador: Callable = func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void:
+		var observador: Callable = func(_a: Variant = null, _b: Variant = null, _c: Variant = null, _d: Variant = null) -> void:
 			_eventos_do_dia.append(nome)
 		Eventos.connect(nome, observador)
 		observadores.append(observador)
@@ -1226,6 +1248,264 @@ func avancar_ate_evento(maximo: int = 30) -> Dictionary:
 
 
 # --- Etapa 2: interno --------------------------------------------------------
+
+# --- Agenda, treino e convivência (03/12) --------------------------------------------------------
+
+## Atividades da agenda com ganhos, energia e custo, para a tela montar a grade.
+## [{"id", "nome", "tipo" ("treino" | "leve"), "ganhos": {atributo: valor por turno}, "energia", "custo",
+##   "maestria_principal", "maestria_secundario", "exige_elenco", "aviso_suporte"}]
+func atividades_treino() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var atividades: Dictionary = SistemaTreino.regras()["atividades"]
+	for id: String in atividades:
+		var a: Dictionary = atividades[id]
+		lista.append({"id": id, "nome": a["nome"], "tipo": a["tipo"], "ganhos": (a["ganhos"] as Dictionary).duplicate(),
+			"energia": a["energia"], "custo": int(a["custo"]), "maestria_principal": float(a.get("maestria_principal", 0.0)),
+			"maestria_secundario": float(a.get("maestria_secundario", 0.0)), "exige_elenco": int(a.get("exige_elenco", 0)),
+			"aviso_suporte": bool(a.get("aviso_suporte", false))})
+	return lista
+
+
+## Agenda da semana. Retorno: {"modelo": id ("leve" | "equilibrado" | "intenso" | "do_tecnico") ou
+## "personalizado", "modelos": {id: [14 turnos]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id",
+## "jogadores": [{"id", "apelido", "turnos": [14], "proprios": bool, "x1_principal", "x1_secundario"}]}.
+## Turnos: manhã e tarde de segunda a domingo; cada turno é o id de uma atividade (atividades_treino()).
+func agenda() -> Dictionary:
+	if carreira == null:
+		return {}
+	var time: Organizacao = carreira.organizacao
+	var modelo: Variant = time.agenda.get("modelo", SistemaTreino.regras()["modelo_inicial"])
+	var jogadores: Array[Dictionary] = []
+	for jogador: Jogador in time.elenco:
+		var st: Dictionary = SistemaTreino.estado(jogador)
+		jogadores.append({"id": jogador.id, "apelido": jogador.apelido, "turnos": SistemaTreino.turnos_da_semana(time, jogador),
+			"proprios": time.agenda.get("por_jogador", {}).has(jogador.id),
+			"x1_principal": st["x1_principal"], "x1_secundario": st["x1_secundario"]})
+	var modelos: Dictionary = SistemaTreino.modelos().duplicate(true)
+	return {"modelo": modelo if modelo is String else "personalizado", "modelos": modelos,
+		"dia_da_semana": SistemaTreino.dia_da_semana(carreira.dia), "capitao_id": time.capitao_id, "jogadores": jogadores}
+
+
+## Define a agenda. modelo: id de modelo pronto ou lista de 14 turnos (null mantém o atual).
+## por_jogador: {jogador_id: lista de 14 turnos, ou null para voltar ao modelo do time}.
+func definir_agenda(modelo: Variant = null, por_jogador: Dictionary = {}) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	if modelo != null:
+		if modelo is String:
+			if not (SistemaTreino.modelos().has(modelo) or modelo == "do_tecnico"):
+				return _erro("modelo", "modelo_invalido", "Modelo de semana desconhecido.")
+		else:
+			var erro: String = SistemaTreino.validar_turnos(modelo)
+			if not erro.is_empty():
+				return _erro("modelo", "turnos_invalidos", erro)
+	for id: String in por_jogador:
+		if time.jogador_por_id(id) == null:
+			return _erro("por_jogador", "jogador_inexistente", "Um dos jogadores não está no elenco.")
+		if por_jogador[id] != null:
+			var erro_jogador: String = SistemaTreino.validar_turnos(por_jogador[id])
+			if not erro_jogador.is_empty():
+				return _erro("por_jogador", "turnos_invalidos", erro_jogador)
+	if modelo != null:
+		time.agenda["modelo"] = modelo if modelo is String else (modelo as Array).map(func(a: Variant) -> String: return str(a))
+	var proprios: Dictionary = time.agenda.get("por_jogador", {})
+	for id: String in por_jogador:
+		if por_jogador[id] == null:
+			proprios.erase(id)
+		else:
+			proprios[id] = (por_jogador[id] as Array).map(func(a: Variant) -> String: return str(a))
+	time.agenda["por_jogador"] = proprios
+	Eventos.agenda_mudou.emit()
+	return {"ok": true, "agenda": agenda()}
+
+
+## Copia a semana de um jogador para outros.
+func copiar_agenda(de_id: String, para_ids: Array) -> Dictionary:
+	var time: Organizacao = carreira.organizacao if carreira else null
+	if time == null or time.jogador_por_id(de_id) == null:
+		return _erro("de", "jogador_inexistente", "Jogador não encontrado no elenco.")
+	var turnos: Array = SistemaTreino.turnos_da_semana(time, time.jogador_por_id(de_id)).duplicate()
+	var mapa: Dictionary = {}
+	for id: Variant in para_ids:
+		mapa[str(id)] = turnos.duplicate()
+	return definir_agenda(null, mapa)
+
+
+## Campeões que o jogador treina no X1 ("" para nenhum). O principal ganha o dobro do secundário.
+func escolher_campeoes_x1(jogador_id: String, principal: String, secundario: String = "") -> Dictionary:
+	var jogador: Jogador = carreira.organizacao.jogador_por_id(jogador_id) if carreira else null
+	if jogador == null:
+		return _erro("jogador", "jogador_inexistente", "Jogador não encontrado no elenco.")
+	for id: String in [principal, secundario]:
+		if not id.is_empty() and not jogador.dominio_campeoes.has(id):
+			return _erro("campeao", "campeao_inexistente", "Campeão desconhecido: %s." % id)
+	if not principal.is_empty() and principal == secundario:
+		return _erro("secundario", "repetido", "Escolha dois campeões diferentes.")
+	var st: Dictionary = SistemaTreino.estado(jogador)
+	st["x1_principal"] = principal
+	st["x1_secundario"] = secundario
+	Eventos.agenda_mudou.emit()
+	return {"ok": true}
+
+
+## Previsão dos próximos 7 dias com a agenda atual, sem mexer em nada:
+## [{"id", "apelido", "energia", "turnos_de_treino", "acima_da_carga", "risco_indisposicao" (0 a 1), "custo"}].
+func previsao_semana() -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	return SistemaTreino.previsao_semana(carreira, _dias_de_jogo(carreira.dia + 1, carreira.dia + 7))
+
+
+## Dias com jogo oficial do seu time entre dois dias (inclusive).
+func _dias_de_jogo(inicio: int, fim: int) -> Array:
+	var dias: Array = []
+	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(Organizacao.ID_JOGADOR))
+	if liga == null:
+		return dias
+	for jogo: Dictionary in liga.jogos:
+		var d: int = int(jogo["dia"])
+		if d >= inicio and d <= fim and (jogo["a"] == Organizacao.ID_JOGADOR or jogo["b"] == Organizacao.ID_JOGADOR):
+			dias.append(d)
+	for serie: Dictionary in liga.series:
+		var d2: int = int(serie["dia"])
+		if d2 >= inicio and d2 <= fim and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
+			dias.append(d2)
+	return dias
+
+
+## Conversa individual: "elogiar", "cobrar" ou "prometer" (tempo de jogo). Uma por jogador a cada 14 dias.
+## Retorno: {"ok": true, "jogador": resumo} ou erro em "tipo" / "jogador".
+func conversar(jogador_id: String, tipo: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	var jogador: Jogador = time.jogador_por_id(jogador_id)
+	if jogador == null:
+		return _erro("jogador", "jogador_inexistente", "Jogador não encontrado no elenco.")
+	if not tipo in SistemaTreino.TIPOS_CONVERSA:
+		return _erro("tipo", "tipo_invalido", "Conversa desconhecida.")
+	var r: Dictionary = SistemaTreino.regras()["conversa"]
+	var st: Dictionary = SistemaTreino.estado(jogador)
+	var espera: int = int(st["ultima_conversa"]) + int(r["intervalo_dias"]) - carreira.dia
+	if espera > 0:
+		return _erro("jogador", "conversa_recente", "Vocês conversaram há pouco. Espere mais %d dias." % espera)
+	var ego_alto: bool = jogador.ego > int(SistemaTreino.regras()["carga"]["ego_alto"])
+	match tipo:
+		"elogiar":
+			var ganho: float = float(r["elogiar"]["satisfacao"])
+			if carreira.dia - int(st["ultimo_elogio"]) < int(r["elogiar"]["repeticao_dias"]):
+				ganho *= float(r["elogiar"]["repeticao_fator"])
+			SistemaTreino.mudar_satisfacao(time, jogador, ganho)
+			if ego_alto:
+				SistemaTreino.mudar_ego(carreira, jogador, float(SistemaTreino.regras()["ego"]["elogio_ego_alto"]))
+			st["ultimo_elogio"] = carreira.dia
+		"cobrar":
+			var queda: float = float(r["cobrar"]["satisfacao"]) * (float(r["cobrar"]["multiplicador_ego_alto"]) if ego_alto else 1.0)
+			SistemaTreino.mudar_satisfacao(time, jogador, queda)
+			SistemaTreino.mudar_ego(carreira, jogador, float(SistemaTreino.regras()["ego"]["cobranca"]))
+			if int(jogador.atributos.get("mental", 0)) >= int(r["cobrar"]["mental_minimo"]):
+				st["cobrado_ate"] = carreira.dia + int(r["cobrar"]["bonus_dias"])
+		"prometer":
+			if time.eh_titular(jogador.id):
+				return _erro("tipo", "ja_titular", "%s já é titular." % jogador.apelido)
+			if not (st["promessa"] as Dictionary).is_empty():
+				return _erro("tipo", "promessa_ativa", "Já existe uma promessa para %s." % jogador.apelido)
+			SistemaTreino.mudar_satisfacao(time, jogador, float(r["prometer"]["satisfacao"]))
+			st["promessa"] = {"ate": carreira.dia + int(r["prometer"]["dias"]), "jogos": 0, "titular": 0}
+	st["ultima_conversa"] = carreira.dia
+	Eventos.elenco_mudou.emit()
+	return {"ok": true, "jogador": _resumo_elenco(jogador)}
+
+
+## Prêmio por desempenho (o "bicho"): satisfação + (valor ÷ salário) × 20, até +6, e lealdade +1. Um por jogador por mês.
+func dar_premio(jogador_id: String, valor: int) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var jogador: Jogador = carreira.organizacao.jogador_por_id(jogador_id)
+	if jogador == null:
+		return _erro("jogador", "jogador_inexistente", "Jogador não encontrado no elenco.")
+	if valor <= 0:
+		return _erro("valor", "valor_invalido", "Informe um valor positivo.")
+	if valor > carreira.organizacao.dinheiro:
+		return _erro("valor", "sem_dinheiro", "Não há dinheiro em caixa para esse prêmio.")
+	var st: Dictionary = SistemaTreino.estado(jogador)
+	if int(st["premio_mes"]) == _mes_atual():
+		return _erro("jogador", "premio_no_mes", "%s já recebeu um prêmio neste mês." % jogador.apelido)
+	var r: Dictionary = SistemaTreino.regras()["premio"]
+	var salario: float = maxf(1.0, float(jogador.contrato.salario if jogador.contrato else jogador.salario_pedido))
+	SistemaTreino.mudar_satisfacao(carreira.organizacao, jogador, minf(float(r["teto"]), float(valor) / salario * float(r["multiplicador"])))
+	SistemaTreino.mudar_lealdade(jogador, float(SistemaTreino.regras()["lealdade"]["premio"]))
+	st["premio_mes"] = _mes_atual()
+	_mudar_dinheiro(-valor, "Prêmio por desempenho para %s" % jogador.apelido, "treino")
+	Eventos.elenco_mudou.emit()
+	return {"ok": true, "jogador": _resumo_elenco(jogador)}
+
+
+## Confraternização do time: +4 de satisfação para todos. Uma por mês.
+func confraternizar() -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	var r: Dictionary = SistemaTreino.regras()["confraternizacao"]
+	if int(time.convivencia.get("confraternizacao_mes", -1)) == _mes_atual():
+		return _erro("time", "confraternizacao_no_mes", "Já houve uma confraternização neste mês.")
+	if int(r["custo"]) > time.dinheiro:
+		return _erro("time", "sem_dinheiro", "Não há dinheiro em caixa para a confraternização.")
+	for jogador: Jogador in time.elenco:
+		SistemaTreino.mudar_satisfacao(time, jogador, float(r["satisfacao"]))
+	time.convivencia["confraternizacao_mes"] = _mes_atual()
+	_mudar_dinheiro(-int(r["custo"]), "Confraternização do elenco", "treino")
+	Eventos.elenco_mudou.emit()
+	return {"ok": true}
+
+
+## Escolhe o capitão ("" para nenhum). O capitão destituído perde satisfação.
+func definir_capitao(jogador_id: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	if not jogador_id.is_empty() and time.jogador_por_id(jogador_id) == null:
+		return _erro("jogador", "jogador_inexistente", "Jogador não encontrado no elenco.")
+	var antigo: Jogador = time.jogador_por_id(time.capitao_id)
+	if antigo and antigo.id != jogador_id:
+		SistemaTreino.mudar_satisfacao(null, antigo, float(SistemaTreino.regras()["capitao"]["destituido"]))
+	time.capitao_id = jogador_id
+	Eventos.elenco_mudou.emit()
+	return {"ok": true}
+
+
+## Manda o técnico treinar um atributo dele ("macro", "conhecimento" ou "olheiro") por 7 ou 14 dias, fora dos
+## dias de jogo. Enquanto isso, o time treina como se não tivesse técnico. Retorno: {"ok", "volta_no_dia", "ganho"}.
+func treinar_tecnico(atributo: String, dias: int) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	var r: Dictionary = SistemaTreino.regras()["tecnico_treino"]
+	if time.tecnico == null:
+		return _erro("tecnico", "sem_tecnico", "O time não tem técnico.")
+	if SistemaTreino.tecnico_treinando(time, carreira.dia):
+		return _erro("tecnico", "ja_treinando", "O técnico já está treinando.")
+	if not atributo in Tecnico.ATRIBUTOS:
+		return _erro("atributo", "atributo_invalido", "Atributo do técnico desconhecido.")
+	if not r["opcoes"].has(str(dias)):
+		return _erro("dias", "duracao_invalida", "O treino do técnico dura 7 ou 14 dias.")
+	var custo: int = int(r["opcoes"][str(dias)]["custo"])
+	if custo > time.dinheiro:
+		return _erro("dias", "sem_dinheiro", "Não há dinheiro em caixa para o treino do técnico.")
+	if not _dias_de_jogo(carreira.dia, carreira.dia + dias).is_empty():
+		return _erro("dias", "dia_de_jogo", "O técnico não pode treinar em período com jogo oficial do time.")
+	var ganho: int = SistemaTreino.ganho_tecnico(time.tecnico, atributo, dias)
+	time.convivencia["tecnico_treino"] = {"atributo": atributo, "ate": carreira.dia + dias, "ganho": ganho}
+	_mudar_dinheiro(-custo, "Treino do técnico (%s)" % atributo, "treino")
+	return {"ok": true, "volta_no_dia": carreira.dia + dias + 1, "ganho": ganho}
+
 
 ## Troca o apelido e, se vier, o nome real de qualquer jogador do mundo (seu elenco, rivais ou mercado). O nome
 ## fica no jogador: vai junto quando ele muda de time e fica salvo na carreira. Apelido: 2 a 16 caracteres (letras,
@@ -1351,7 +1631,31 @@ func _resumo_elenco(jogador: Jogador) -> Dictionary:
 	# Só aparece quando o ego está revelado (senão entregaria o traço oculto).
 	if jogador.traco_revelado("ego"):
 		resumo["exige_titularidade"] = jogador.ego >= int(Dados.contratos()["negociacao"]["ego_exige_titular"])
+	resumo["convivencia"] = _convivencia_publica(jogador)
 	return resumo
+
+
+## Treino e convivência do jogador para a interface.
+func _convivencia_publica(jogador: Jogador) -> Dictionary:
+	var st: Dictionary = SistemaTreino.estado(jogador)
+	var promessa: Dictionary = st["promessa"]
+	return {
+		"indisposto": SistemaTreino.indisposto(jogador, carreira.dia),
+		"indisposto_ate": int(st["indisposto_ate"]) if SistemaTreino.indisposto(jogador, carreira.dia) else 0,
+		"motivo": str(st["motivo"]) if SistemaTreino.indisposto(jogador, carreira.dia) else "",
+		"x1_principal": st["x1_principal"], "x1_secundario": st["x1_secundario"],
+		"capitao": carreira.organizacao.capitao_id == jogador.id,
+		"promessa_ate": int(promessa.get("ate", 0)),
+		"pede_para_sair": int(st["pediu_saida_desde"]) >= 0,
+		"pede_vaga": bool(st["pediu_vaga"]),
+		"recusa_treinar": jogador.satisfacao < float(SistemaTreino.regras()["satisfacao"]["recusa_treinar"]),
+		"pode_conversar_em": maxi(0, int(st["ultima_conversa"]) + int(SistemaTreino.regras()["conversa"]["intervalo_dias"]) - carreira.dia),
+		"premio_disponivel": int(st["premio_mes"]) != _mes_atual(),
+	}
+
+
+func _mes_atual() -> int:
+	return (carreira.dia - 1) / Dados.dias_por_mes()
 
 
 func _remover_do_elenco(jogador: Jogador, motivo: String) -> void:
@@ -1391,9 +1695,11 @@ func _processar_dia() -> void:
 		Eventos.patch_novo.emit(patch)
 	_processar_anuncio()
 	_processar_contratos()
-	# Sem agenda ainda (etapa 3): todo dia é descanso.
-	for jogador: Jogador in carreira.organizacao.elenco:
-		SistemaEnergia.descansar_dia(jogador)
+	# Agenda do elenco: treinos, descanso, energia, indisposições, satisfação (SistemaTreino).
+	var treino: Dictionary = SistemaTreino.processar_dia(carreira)
+	if int(treino["custo"]) > 0:
+		_mudar_dinheiro(-int(treino["custo"]), "Bem-estar do elenco (relaxar e psicólogo)", "treino")
+	_emitir_avisos(treino["avisos"])
 	if (carreira.dia - 1) % Dados.dias_por_mes() == 0:
 		_dia_de_pagamento()
 		SistemaMercado.renovar(carreira)
@@ -1472,6 +1778,7 @@ func _pagar_salarios() -> void:
 	organizacao.reputacao = maxf(0.0, organizacao.reputacao - float(regra["queda_reputacao"]))
 	for jogador: Jogador in organizacao.elenco:
 		jogador.satisfacao = maxf(0.0, jogador.satisfacao - float(regra["queda_satisfacao"]))
+		SistemaTreino.mudar_lealdade(jogador, float(SistemaTreino.regras()["lealdade"]["salario_atrasado"]))
 	Eventos.salarios_atrasados.emit(organizacao.salarios_atrasados, organizacao.meses_em_atraso)
 
 

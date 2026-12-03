@@ -20,21 +20,50 @@ static func revela_favoritos(olheiro: int) -> bool:
 
 
 ## Maestria (0 a 100) que um time de olheiro `olheiro` supõe que o jogador tem no campeão.
-static func maestria_estimada(olheiro: int, jogador: Jogador, campeao_id: String) -> int:
+## dia: hoje (os jogos dos últimos 90 dias pesam inteiros, os antigos pela metade; -1 conta todos iguais).
+## semente: sorteio estável da descoberta parcial (olheiro de 40 a 59), por observador e semana.
+static func maestria_estimada(olheiro: int, jogador: Jogador, campeao_id: String, dia: int = -1, semente: int = 0) -> int:
 	var r: Dictionary = regras()
 	var real: int = int(jogador.dominio_campeoes.get(campeao_id, 0))
-	if revela_favoritos(olheiro) and DominioCampeoes.e_principal(real):
-		return real
+	if DominioCampeoes.e_principal(real):
+		if revela_favoritos(olheiro) or descobre_por_acaso(olheiro, jogador, campeao_id, semente):
+			return real
 	var estimativa: int = int(r["maestria_suposta"])
-	var partidas: int = int(jogador.partidas_por_campeao.get(campeao_id, 0))
-	if partidas > 0:
+	var partidas: float = partidas_efetivas(jogador, campeao_id, dia)
+	if partidas > 0.0:
 		estimativa = maxi(estimativa, mini(int(r["historico_maximo"]),
-			int(r["historico_base"]) + int(r["historico_por_partida"]) * partidas))
+			roundi(float(r["historico_base"]) + float(r["historico_por_partida"]) * partidas)))
 	return estimativa
 
 
-static func rendimento_estimado(olheiro: int, jogador: Jogador, campeao_id: String) -> float:
-	return DominioCampeoes.rendimento_da_maestria(maestria_estimada(olheiro, jogador, campeao_id))
+## Olheiro entre 40 e 59: cada Main ou Mono tem chance de ser descoberto (0% com 40, 50% com 59).
+static func descobre_por_acaso(olheiro: int, jogador: Jogador, campeao_id: String, semente: int) -> bool:
+	var r: Dictionary = regras()
+	var minimo: int = int(r["revela_parcial"])
+	if olheiro < minimo or revela_favoritos(olheiro):
+		return false
+	var chance: float = float(r["chance_parcial_maxima"]) * float(olheiro - minimo) / float(int(r["revela_favoritos"]) - 1 - minimo)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([semente, jogador.id, campeao_id, "olheiro"])
+	return rng.randf() < chance
+
+
+## Partidas oficiais com o campeão, com as antigas valendo menos (peso_antigos).
+static func partidas_efetivas(jogador: Jogador, campeao_id: String, dia: int) -> float:
+	var total: int = int(jogador.partidas_por_campeao.get(campeao_id, 0))
+	if total == 0 or dia < 0:
+		return float(total)
+	var r: Dictionary = regras()
+	var recentes: int = 0
+	for jogo: Variant in (jogador.treino.get("jogos_campeao", {}) as Dictionary).get(campeao_id, []):
+		if dia - int(jogo) <= int(r["recencia_dias"]):
+			recentes += 1
+	recentes = mini(recentes, total)
+	return float(recentes) + float(total - recentes) * float(r["peso_antigos"])
+
+
+static func rendimento_estimado(olheiro: int, jogador: Jogador, campeao_id: String, dia: int = -1, semente: int = 0) -> float:
+	return DominioCampeoes.rendimento_da_maestria(maestria_estimada(olheiro, jogador, campeao_id, dia, semente))
 
 
 ## Potencial que o time enxerga num jogador que quer contratar: olheiro bom erra pouco; ruim, muito.

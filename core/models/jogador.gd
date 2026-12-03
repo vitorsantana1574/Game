@@ -53,6 +53,10 @@ var aparencia: int = 0
 ## Frações de ponto acumuladas pela evolução mensal (SistemaEvolucao): atributo -> decimal entre -1 e 1.
 var progresso: Dictionary = {}
 
+## Estado do treino e da convivência (SistemaTreino, agenda de 03/12). Só o elenco do jogador usa quase tudo;
+## os rivais usam "uso_campeao" e "ultimo_jogo". Chaves em SistemaTreino.ESTADO_INICIAL.
+var treino: Dictionary = {}
+
 ## Contrato atual, ou null para agentes livres.
 var contrato: Contrato = null
 
@@ -163,6 +167,7 @@ func para_dicionario() -> Dictionary:
 		"partidas_por_campeao": partidas_por_campeao,
 		"aparencia": aparencia,
 		"progresso": progresso,
+		"treino": treino,
 		"contrato": contrato.para_dicionario() if contrato else {},
 	}
 
@@ -203,6 +208,7 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 	jogador.aparencia = int(dados["aparencia"]) if dados.has("aparencia") else aparencia_do_id(jogador.id)
 	for atributo: String in dados.get("progresso", {}):
 		jogador.progresso[atributo] = float(dados["progresso"][atributo])
+	jogador.treino = (dados.get("treino", {}) as Dictionary).duplicate(true)
 	var contrato_dados: Dictionary = dados.get("contrato", {})
 	if not contrato_dados.is_empty():
 		jogador.contrato = Contrato.de_dicionario(contrato_dados)

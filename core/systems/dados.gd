@@ -18,6 +18,7 @@ const MAPA: String = "res://data/config/mapa.json"
 const CURVAS: String = "res://data/campeoes/curvas_de_forca.json"
 const NARRACAO: String = "res://data/narracao/narracao.json"
 const LIGA: String = "res://data/config/liga.json"
+const TREINO: String = "res://data/config/treino.json"
 
 static var _cache: Dictionary = {}
 
@@ -36,6 +37,10 @@ static func carregar(caminho: String) -> Dictionary:
 
 static func liga() -> Dictionary:
 	return carregar(LIGA)
+
+
+static func treino() -> Dictionary:
+	return carregar(TREINO)
 
 
 static func dificuldades() -> Dictionary:

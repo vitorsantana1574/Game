@@ -529,13 +529,18 @@ Todas as ações devolvem `{"ok": true, "estado": {...}}` ou `{"ok": false, "err
          "dominio": {"meio": {"jogador_id", "apelido", "nivel", "nivel_nome", "conhecimento"}},   # os 5 titulares, sempre (conhecimento 0 a 100)
          "favorito_do_rival": ["meio"]},                     # rotas do rival em que o campeão é Main ou Mono; só com favoritos_do_rival_revelados = true
     ],
-    "favoritos_do_rival_revelados": false,   # true com olheiro do técnico a partir de 60 (GDD 8.7)
+    "favoritos_do_rival_revelados": false,   # true com olheiro do técnico a partir de 40 (03/12); de 40 a 59 a lista é parcial
     "oficial": false,                        # true = jogo da liga/série (o resultado conta)
     "indisponiveis": [ids],                  # campeões que você não pode escolher (fearless da série)
 }
 ```
 
-**O que cada time sabe do outro (vale para você e para os rivais):** os campeões Main e Mono dos adversários só ficam conhecidos com olheiro do técnico a partir de 60. Sem isso, o time só conhece o que viu em **partidas oficiais** (a lista `historico_campeoes.mais_jogados` da ficha é pública). A IA dos rivais bane e escolhe com essa mesma informação.
+**O que cada time sabe do outro (vale para você e para os rivais; revisto em 03/12):**
+- Olheiro do técnico a partir de 60: conhece todos os Main e Mono dos adversários.
+- De 40 a 59: cada Main ou Mono tem chance de ser descoberto (0% com 40, 50% com 59), sorteada por semana. `favorito_do_rival` traz só os descobertos.
+- Sem isso, o time só conhece o que viu em **partidas oficiais** (a lista `historico_campeoes.mais_jogados` da ficha é pública). Os jogos dos últimos 90 dias pesam inteiros; os mais antigos, metade.
+- Não existe tela de "o que eles sabem de você" (decisão do dono, 03/12): o tutorial vai explicar que os rivais observam com que campeões você joga.
+- A IA dos rivais bane e escolhe com essa mesma informação. Ao banir, ela desconta o valor que o campeão tem para o próprio time: um campeão forte para os dois lados fica aberto para ela tentar escolher primeiro.
 
 Ordem (GDD 8.1): 3 bans de cada lado, alternando; picks A B B A A B; 2 bans de cada lado, com o vermelho começando; picks B A A B.
 
@@ -554,7 +559,7 @@ A partida é **simulada inteira de uma vez** (regras + semente, sem IA de lingua
 
 Depois da partida, cada titular seu **gasta energia**: a de treino gasta como uma partida interna; a oficial, o dobro (GDD 6.1). Só a **oficial** conta no histórico de campeões (`campeoes_mais_jogados` na ficha). O sinal `Eventos.elenco_mudou` avisa para atualizar as fichas.
 
-Enquanto a agenda não existe, **cada dia avançado recupera energia** de todo o elenco (o campo `energia` da ficha, de 0 a 100). Energia só pesa no jogo abaixo de 70.
+A energia do elenco segue a agenda (seção 2.9): treino gasta, descanso e relaxar recuperam, e toda noite recupera um pouco. Energia só pesa no jogo abaixo de 70.
 
 ### Partida
 
@@ -740,7 +745,7 @@ Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fi
 
 **Experiência** não deixa o jogador mais forte: deixa mais estável. A forma do dia oscila menos, e nos playoffs o dia ruim de quem tem pouca experiência pesa mais (GDD 8.14). O campo `experiencia` da ficha sobe +1 por partida oficial da liga e +2 nos playoffs.
 
-Todo mês, todos os jogadores (os seus, os dos rivais e os agentes livres) evoluem ou caem: jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. Enquanto a agenda não existe, o seu time treina no plano padrão do seu técnico, o mesmo dos rivais. O `salario_pedido` acompanha a evolução. Cada jogador faz aniversário num dia do ano (`aniversario`). As decisões de idade usam a idade no fim da temporada, então ninguém sai no meio de um campeonato: no dia 1 do ano, quem termina a temporada com 32 ou mais pode anunciar a aposentadoria (sempre, aos 40); joga a temporada toda e sai no dia 331. Agentes livres fracos demais também param no fim da temporada.
+Jovens com potencial sobem mais; a partir dos 27 anos o Micro começa a cair, e o Macro e o Mental duram mais. **O seu elenco evolui pela agenda (seção 2.9)**; os rivais e os agentes livres seguem o plano automático do técnico, uma vez por mês. O `salario_pedido` acompanha a evolução. Cada jogador faz aniversário num dia do ano (`aniversario`). As decisões de idade usam a idade no fim da temporada, então ninguém sai no meio de um campeonato: no dia 1 do ano, quem termina a temporada com 32 ou mais pode anunciar a aposentadoria (sempre, aos 40); joga a temporada toda e sai no dia 331. Agentes livres fracos demais também param no fim da temporada.
 
 ### Nomes (02/12)
 
@@ -749,6 +754,52 @@ Apelidos são sorteados entre quatro estratégias (sílabas, palavra, derivado d
 | Função | Retorno |
 |---|---|
 | `Jogo.renomear_jogador(jogador_id, apelido, nome_real = "")` | `{"ok": true, "jogador": resumo}` ou `{"ok": false, "erros": {"apelido" ou "nome_real": mensagem}}`. Vale para qualquer jogador (seu elenco, rivais, mercado). Apelido: 2 a 16 caracteres, letras (com acento), números, `.`, `-`, `_`, sem repetir outro jogador (maiúsculas não contam). Nome real (opcional): 3 a 40 letras e espaços. O nome fica no jogador: vai com ele para outro time, fica no save e aparece nas notícias antigas. |
+
+## 2.9 Agenda, treino e convivência — **[PRONTO]** (03/12)
+
+Regras: `docs/propostas/agenda_treino_ego.md` (revisão 2, aprovada em 03/12) e `data/config/treino.json`. Cada jogador do seu elenco tem **dois turnos por dia** (manhã e tarde), 14 por semana. A semana do jogo começa na segunda (dia 1 da carreira) e o turno 0 é a manhã de segunda. No **dia de jogo oficial**, o elenco todo fica concentrado e ninguém treina.
+
+### Leitura
+
+| Função | Retorno |
+|---|---|
+| `Jogo.atividades_treino()` | `[{"id", "nome", "tipo" ("treino" \| "leve"), "ganhos": {atributo: por turno}, "energia" (por turno, Resistência 50; negativo gasta), "custo" (R$ por turno), "maestria_principal", "maestria_secundario", "exige_elenco" (10 na partida interna), "aviso_suporte" (farm puro)}]`. Ids: `x1`, `farm`, `analise`, `interna`, `descanso`, `relaxar`, `psicologico`. |
+| `Jogo.agenda()` | `{"modelo": "leve" \| "equilibrado" \| "intenso" \| "do_tecnico" \| "personalizado", "modelos": {id: [14]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id", "jogadores": [{"id", "apelido", "turnos": [14 ids], "proprios": bool, "x1_principal", "x1_secundario"}]}` |
+| `Jogo.previsao_semana()` | `[{"id", "apelido", "energia" (prevista em 7 dias), "turnos_de_treino", "acima_da_carga" (turnos acima de 8, que irritam), "risco_indisposicao" (0 a 1), "custo"}]`. Simula cópias: não muda nada. |
+
+A ficha do seu jogador (`listar_elenco`, `detalhe_jogador`) ganhou `"convivencia": {"indisposto", "indisposto_ate", "motivo", "x1_principal", "x1_secundario", "capitao", "promessa_ate" (0 = sem promessa), "pede_para_sair", "pede_vaga", "recusa_treinar", "pode_conversar_em" (dias; 0 = pode já), "premio_disponivel"}`.
+
+### Ações (todas devolvem `{"ok": true, ...}` ou `{"ok": false, "erros": {campo: mensagem}}`)
+
+| Função | O que faz |
+|---|---|
+| `Jogo.definir_agenda(modelo = null, por_jogador = {})` | `modelo`: id de modelo pronto ou lista de 14 atividades (null mantém). `por_jogador`: `{id: [14]}` para uma semana própria, ou `{id: null}` para voltar ao modelo. A carreira começa no `"do_tecnico"`, que não gasta dinheiro. |
+| `Jogo.copiar_agenda(de_id, [para_ids])` | Copia a semana de um jogador para outros. |
+| `Jogo.escolher_campeoes_x1(jogador_id, principal, secundario = "")` | Campeões treinados no X1. O principal ganha o dobro; treinar o próprio favorito deixa o jogador mais satisfeito. |
+| `Jogo.conversar(jogador_id, tipo)` | `"elogiar"`, `"cobrar"` ou `"prometer"` (tempo de jogo; só para reservas). Uma conversa por jogador a cada 14 dias. |
+| `Jogo.dar_premio(jogador_id, valor)` | Prêmio por desempenho (o "bicho"). Um por jogador por mês. |
+| `Jogo.confraternizar()` | R$ 1.500, +4 de satisfação para todos. Uma por mês. |
+| `Jogo.definir_capitao(jogador_id)` | `""` tira o capitão. Capitão de ego até 40 e Mental 60 ou mais segura o elenco; com ego alto, briga de egos. |
+| `Jogo.treinar_tecnico(atributo, dias)` | `"macro"`, `"conhecimento"` ou `"olheiro"`, por 7 ou 14 dias, sem jogo oficial no período. Devolve `{"volta_no_dia", "ganho"}`. Enquanto isso, o time treina como se não tivesse técnico. |
+
+**Dia de jogo e indisposição:** antes de um jogo oficial, o titular indisposto dá lugar ao melhor reserva disponível (da posição, se houver) e volta sozinho quando melhorar. Sem 5 disponíveis, `iniciar_draft()` devolve erro em `titulares` (código `sem_jogadores`) e o jogo no automático vira W.O. Entre os jogos de uma série, `definir_titulares` troca quem joga.
+
+**Lançamentos:** relaxar, psicólogo, prêmio, confraternização e treino do técnico entram no livro com a categoria `"treino"`.
+
+### Sinais
+
+| Sinal | Quando |
+|---|---|
+| `agenda_mudou()` | Modelo, semana de um jogador ou campeões do X1 mudaram |
+| `indisposicao(jogador_id, apelido, dias, motivo)` | Um jogador seu ficou de fora (gripe, dor no punho...) |
+| `resumo_semana(resumo)` | Todo domingo: `{"dia", "jogadores": [{"id", "apelido", "energia", "satisfacao", "carga", "indisposto", "motivo"}]}` |
+| `pede_para_sair(jogador_id, apelido)` | Satisfação abaixo de 25 |
+| `pede_vaga(jogador_id, apelido, posicao)` | Reserva venceu o titular em duas partidas internas seguidas |
+| `promessa_cumprida(jogador_id, apelido)` / `promessa_quebrada(jogador_id, apelido)` | Fim do prazo de 60 dias de uma promessa |
+| `maestria_mudou_de_faixa(jogador_id, apelido, campeao_id, faixa)` | Um Main ou Mono se desgastou por falta de uso |
+| `tecnico_voltou_do_treino(atributo, valor)` | O técnico voltou com o atributo melhorado |
+
+`avancar_ate_evento()` para em `indisposicao`, `pede_para_sair`, `pede_vaga`, `promessa_quebrada`, `maestria_mudou_de_faixa` e `tecnico_voltou_do_treino`.
 
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 

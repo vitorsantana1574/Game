@@ -39,6 +39,13 @@ var ultima_posicao: int = 0
 var emprestimo: Dictionary = {}
 ## Bandeira desenhada na criação: PNG em base64 (ver Bandeira.validar). "" = arte padrão.
 var bandeira_png: String = ""
+## Agenda semanal (SistemaTreino, 03/12). Só o time do jogador usa:
+## {"modelo": id do modelo ou lista de 14 atividades, "por_jogador": {id: lista de 14}}.
+var agenda: Dictionary = {}
+## Capitão do elenco ("" = nenhum).
+var capitao_id: String = ""
+## Convivência do time: {"confraternizacao_mes", "derrotas_seguidas", "tecnico_treino": {"atributo", "ate", "ganho"}}.
+var convivencia: Dictionary = {}
 
 
 func eh_jogador() -> bool:
@@ -116,6 +123,9 @@ func para_dicionario() -> Dictionary:
 		"ultima_posicao": ultima_posicao,
 		"emprestimo": emprestimo,
 		"bandeira_png": bandeira_png,
+		"agenda": agenda,
+		"capitao_id": capitao_id,
+		"convivencia": convivencia,
 	}
 
 
@@ -146,6 +156,9 @@ static func de_dicionario(dados: Dictionary) -> Organizacao:
 	organizacao.meses_em_atraso = int(dados.get("meses_em_atraso", 0))
 	organizacao.ultima_posicao = int(dados.get("ultima_posicao", 0))
 	organizacao.bandeira_png = str(dados.get("bandeira_png", ""))
+	organizacao.agenda = (dados.get("agenda", {}) as Dictionary).duplicate(true)
+	organizacao.capitao_id = str(dados.get("capitao_id", ""))
+	organizacao.convivencia = (dados.get("convivencia", {}) as Dictionary).duplicate(true)
 	var emprestimo_dados: Dictionary = dados.get("emprestimo", {})
 	for chave: String in emprestimo_dados:
 		organizacao.emprestimo[chave] = int(emprestimo_dados[chave])

@@ -1,24 +1,118 @@
 {
 	"_comentario": "Draft (GDD seção 8) e domínio de campeões (GDD 6.3). Números provisórios, a calibrar com a simulação de partidas.",
 	"ordem": [
-		{"acao": "ban", "time": "azul"}, {"acao": "ban", "time": "vermelho"},
-		{"acao": "ban", "time": "azul"}, {"acao": "ban", "time": "vermelho"},
-		{"acao": "ban", "time": "azul"}, {"acao": "ban", "time": "vermelho"},
-		{"acao": "pick", "time": "azul"}, {"acao": "pick", "time": "vermelho"},
-		{"acao": "pick", "time": "vermelho"}, {"acao": "pick", "time": "azul"},
-		{"acao": "pick", "time": "azul"}, {"acao": "pick", "time": "vermelho"},
-		{"acao": "ban", "time": "vermelho"}, {"acao": "ban", "time": "azul"},
-		{"acao": "ban", "time": "vermelho"}, {"acao": "ban", "time": "azul"},
-		{"acao": "pick", "time": "vermelho"}, {"acao": "pick", "time": "azul"},
-		{"acao": "pick", "time": "azul"}, {"acao": "pick", "time": "vermelho"}
+		{
+			"acao": "ban",
+			"time": "azul"
+		},
+		{
+			"acao": "ban",
+			"time": "vermelho"
+		},
+		{
+			"acao": "ban",
+			"time": "azul"
+		},
+		{
+			"acao": "ban",
+			"time": "vermelho"
+		},
+		{
+			"acao": "ban",
+			"time": "azul"
+		},
+		{
+			"acao": "ban",
+			"time": "vermelho"
+		},
+		{
+			"acao": "pick",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "vermelho"
+		},
+		{
+			"acao": "pick",
+			"time": "vermelho"
+		},
+		{
+			"acao": "pick",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "vermelho"
+		},
+		{
+			"acao": "ban",
+			"time": "vermelho"
+		},
+		{
+			"acao": "ban",
+			"time": "azul"
+		},
+		{
+			"acao": "ban",
+			"time": "vermelho"
+		},
+		{
+			"acao": "ban",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "vermelho"
+		},
+		{
+			"acao": "pick",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "azul"
+		},
+		{
+			"acao": "pick",
+			"time": "vermelho"
+		}
 	],
 	"dominio": {
 		"_comentario": "Maestria de 0 a 100 por campeão. Faixas aprovadas pelo dono (25/11): 95-100 Mono, 80-94 Main, 41-79 Conhecido, 0-40 Desconhecido. O rendimento (multiplicador do Micro na partida; o Farm sente metade) cresce dentro da faixa, de 'rendimento' no mínimo a 'rendimento_no_topo' no máximo, e dá um salto ao subir de faixa.",
 		"niveis": [
-			{"id": "mono", "nome": "Mono", "minimo": 95, "rendimento": 1.06, "rendimento_no_topo": 1.07},
-			{"id": "main", "nome": "Main", "minimo": 80, "rendimento": 1.02, "rendimento_no_topo": 1.04},
-			{"id": "conhecido", "nome": "Conhecido", "minimo": 41, "rendimento": 0.92, "rendimento_no_topo": 1.0},
-			{"id": "desconhecido", "nome": "Desconhecido", "minimo": 0, "rendimento": 0.8, "rendimento_no_topo": 0.86}
+			{
+				"id": "mono",
+				"nome": "Mono",
+				"minimo": 95,
+				"rendimento": 1.06,
+				"rendimento_no_topo": 1.07
+			},
+			{
+				"id": "main",
+				"nome": "Main",
+				"minimo": 80,
+				"rendimento": 1.02,
+				"rendimento_no_topo": 1.04
+			},
+			{
+				"id": "conhecido",
+				"nome": "Conhecido",
+				"minimo": 41,
+				"rendimento": 0.92,
+				"rendimento_no_topo": 1.0
+			},
+			{
+				"id": "desconhecido",
+				"nome": "Desconhecido",
+				"minimo": 0,
+				"rendimento": 0.8,
+				"rendimento_no_topo": 0.86
+			}
 		],
 		"campeoes_conhecidos_especialista": 4,
 		"campeoes_conhecidos_versatil": 11,
@@ -52,20 +146,26 @@
 		"ruido_qualidade_alta": 0.04,
 		"peso_meta_qualidade_baixa": 0.2,
 		"peso_meta_qualidade_alta": 1.0,
-		"peso_negar_rival": 0.6
+		"peso_negar_rival": 0.6,
+		"peso_protecao_proprio": 0.6,
+		"_comentario_protecao": "Ao banir, a IA desconta 'peso_protecao_proprio' × o valor que o campeão tem para o próprio time: campeão forte para os dois lados fica aberto para ela tentar escolher, em vez de banir (03/12)."
 	},
 	"_comentario_fearless": "Draft fearless nas séries (GDD 8.4): um time não pode repetir campeões que já usou na série. Com menos de 'fearless_completo_a_partir_de' campeões no catálogo, o fearless completo não fecha numa MD5, e o bloqueio vale só para os últimos 'fearless_jogos_anteriores' jogos. Quando o catálogo chegar lá (o dono decidiu criar pelo menos mais 20 campeões), o completo liga sozinho.",
 	"fearless_jogos_anteriores": 2,
 	"fearless_completo_a_partir_de": 40,
 	"olheiro": {
-		"_comentario": "O que um time sabe dos jogadores adversários (vale para o jogador e para os rivais). Com olheiro do técnico a partir de 'revela_favoritos', conhece os campeões Main e Mono (GDD 8.7). Sem isso, só sabe o que viu em partidas oficiais: cada partida com um campeão sobe a maestria que ele supõe. O resto é a 'maestria_suposta'. O erro ao avaliar o potencial de quem quer contratar vai de 'erro_potencial_maximo' (olheiro 0) a 'erro_potencial_minimo' (olheiro 100).",
+		"_comentario": "O que um time sabe dos jogadores adversários (vale para o jogador e para os rivais). Com olheiro do técnico a partir de 'revela_favoritos', conhece os campeões Main e Mono (GDD 8.7). Sem isso, só sabe o que viu em partidas oficiais: cada partida com um campeão sobe a maestria que ele supõe. O resto é a 'maestria_suposta'. O erro ao avaliar o potencial de quem quer contratar vai de 'erro_potencial_maximo' (olheiro 0) a 'erro_potencial_minimo' (olheiro 100). Desde 03/12: o histórico recente pesa mais (jogos dos últimos 'recencia_dias' valem inteiros; os mais antigos, 'peso_antigos'); com olheiro entre 'revela_parcial' e 'revela_favoritos', cada Main ou Mono tem chance de ser descoberto, de 0 até 'chance_parcial_maxima'. Não há vazamento de treino (decisão do dono, 03/12): o que acontece na sala de treino fica lá.",
 		"revela_favoritos": 60,
 		"maestria_suposta": 45,
 		"historico_base": 50,
 		"historico_por_partida": 8,
 		"historico_maximo": 88,
 		"erro_potencial_maximo": 14,
-		"erro_potencial_minimo": 2
+		"erro_potencial_minimo": 2,
+		"recencia_dias": 90,
+		"peso_antigos": 0.5,
+		"revela_parcial": 40,
+		"chance_parcial_maxima": 0.5
 	},
 	"treino": {
 		"_comentario": "Adversário de treino (enquanto a liga não existe): 5 jogadores gerados em torno do nível dos seus titulares.",

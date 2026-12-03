@@ -62,7 +62,8 @@ static func _processar_mes(carreira: Carreira) -> void:
 		GestaoRivais.processar_mes(carreira, time)
 		Transferencias.busca_mensal(carreira, time)
 	for jogador: Jogador in carreira.organizacao.elenco:
-		SistemaEvolucao.evoluir_mes(jogador, carreira.organizacao.tecnico)
+		# O elenco do jogador evolui pela agenda (SistemaTreino); aqui só a queda da idade.
+		SistemaEvolucao.queda_mes(jogador)
 		jogador.salario_pedido = GeradorJogadores.calcular_salario_pedido(jogador)
 	for jogador: Jogador in carreira.mercado:
 		SistemaEvolucao.evoluir_mes(jogador, null, true)
@@ -86,6 +87,7 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 			jogo["resultado"] = _jogar_md1(carreira, liga, jogo)
 			jogados.append(jogo)
 			if do_jogador:
+				SistemaTreino.resultado_oficial(carreira, jogo["resultado"]["vencedor"] == Organizacao.ID_JOGADOR)
 				avisos.append({"sinal": "jogo_automatico", "args": [jogo_publico(carreira, liga, jogo)]})
 		_atualizar_fase_de_liga(carreira, liga, avisos)
 		for serie: Dictionary in liga.series:
@@ -95,7 +97,10 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 			if do_jogador and int(serie["dia"]) == carreira.dia:
 				continue
 			while String(serie["vencedor"]).is_empty():
-				SistemaLiga.registrar_jogo_serie(serie, _jogar_jogo_de_serie(carreira, serie))
+				var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
+				SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
+				if do_jogador:
+					SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
 			if do_jogador:
 				avisos.append({"sinal": "jogo_automatico", "args": [serie_publica(carreira, serie)]})
 		if not jogados.is_empty():
@@ -127,12 +132,15 @@ static func _jogar_jogo_de_serie(carreira: Carreira, serie: Dictionary) -> Dicti
 static func _preparar_time_do_jogador(carreira: Carreira, time: Organizacao) -> void:
 	if not time.eh_jogador():
 		return
+	SistemaTreino.substituir_indispostos(time, carreira.dia)
 	var usados: Array = time.titulares.values()
 	for posicao: String in Jogador.POSICOES:
 		if time.jogador_por_id(str(time.titulares.get(posicao, ""))) != null:
 			continue
 		var melhor: Jogador = null
 		for jogador: Jogador in time.elenco:
+			if SistemaTreino.indisposto(jogador, carreira.dia):
+				continue
 			if not usados.has(jogador.id) and (melhor == null or jogador.nivel_geral(posicao) > melhor.nivel_geral(posicao)):
 				melhor = jogador
 		if melhor != null:
@@ -187,6 +195,7 @@ static func registrar_jogo_do_jogador(carreira: Carreira, resultado: Dictionary)
 	var compromisso: Dictionary = compromisso_pendente(carreira)
 	if compromisso.is_empty():
 		return avisos
+	SistemaTreino.resultado_oficial(carreira, resultado["vencedor"] == Organizacao.ID_JOGADOR)
 	if compromisso.has("jogo"):
 		compromisso["jogo"]["resultado"] = resultado
 		avisos.append({"sinal": "rodada_jogada", "args": [(compromisso["liga"] as Liga).nivel]})
@@ -226,6 +235,8 @@ static func _fechar_etapa(carreira: Carreira, avisos: Array[Dictionary]) -> void
 		var premios: Dictionary = r["premios"][liga.nivel]
 		carreira.campeoes.append({"ano": liga.ano, "etapa": liga.etapa, "liga": liga.nivel,
 			"campeao": liga.classificacao_final[0], "vice": liga.classificacao_final[1]})
+		if liga.classificacao_final[0] == Organizacao.ID_JOGADOR:
+			SistemaTreino.titulo(carreira)
 		for i: int in range(liga.classificacao_final.size()):
 			var time: Organizacao = carreira.organizacao_por_id(liga.classificacao_final[i])
 			var colocacao: int = i + 1

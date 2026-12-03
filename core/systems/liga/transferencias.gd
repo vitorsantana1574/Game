@@ -435,7 +435,7 @@ static func criar_proposta(carreira: Carreira, time: Organizacao, jogador: Jogad
 		"dia": carreira.dia, "expira_em": carreira.dia + int(r["proposta_validade_dias"])}
 	carreira.propostas.append(proposta)
 	carreira.bloqueios_proposta[jogador.id] = carreira.dia + int(r["bloqueio_depois_de_proposta_dias"])
-	jogador.ego = mini(100, jogador.ego + int(r["proposta_ego"]))
+	SistemaTreino.mudar_ego(carreira, jogador, float(r["proposta_ego"]))
 	return proposta
 
 
@@ -449,7 +449,12 @@ static func atleta_aceita(jogador: Jogador, time: Organizacao, salario: int) -> 
 		return false
 	if jogador.contrato == null:
 		return true
-	return jogador.lealdade < 60.0 or salario >= int(jogador.contrato.salario * 1.4)
+	# Lealdade alta exige um aumento maior para trocar de time (até +60% com lealdade 100); insatisfeito aceita mais fácil.
+	var regra: Dictionary = SistemaTreino.regras()["lealdade"]
+	var aumento: float = float(regra["aumento_exigido_maximo"]) * jogador.lealdade / 100.0
+	if jogador.satisfacao < float(SistemaTreino.regras()["satisfacao"]["nao_renova"]):
+		aumento -= float(regra["insatisfeito_desconto"])
+	return salario >= int(jogador.contrato.salario * (1.0 + maxf(0.0, aumento)))
 
 
 ## Executa uma proposta aceita (por você ou pela multa).

@@ -31,6 +31,8 @@ var posicoes: Dictionary = {"azul": {}, "vermelho": {}}
 var forcas: Dictionary = {}
 ## Cada draft vale uma partida (Jogo.simular_partida_do_draft).
 var partida_jogada: bool = false
+## Dia do jogo (para o histórico recente pesar mais no que cada time sabe do outro); -1 = sem data.
+var dia: int = -1
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -159,7 +161,10 @@ func decidir_ia(posicao: String = "") -> String:
 		if atual["acao"] == "ban":
 			if not usado_por(id).is_empty():
 				continue
-			nota = valor_para(outro(lado), id, q, abertas_rival, lado)
+			# Banir o que é perigoso para o rival, descontando o que o campeão vale para o próprio time:
+			# campeão forte para os dois lados fica aberto para tentar escolher, em vez de banir.
+			nota = valor_para(outro(lado), id, q, abertas_rival, lado) \
+				- float(ia.get("peso_protecao_proprio", 0.0)) * valor_para(lado, id, q, abertas_meu)
 		else:
 			if not disponivel(id, lado):
 				continue
@@ -193,7 +198,8 @@ func valor_para(lado: String, campeao_id: String, qualidade: float, abertas: Arr
 		if observador.is_empty() or observador == lado:
 			rend = DominioCampeoes.rendimento(jogador, campeao_id)
 		else:
-			rend = ConhecimentoOlheiro.rendimento_estimado(int(times[observador].get("olheiro", 0)), jogador, campeao_id)
+			var semente: int = hash([times[observador].get("id", observador), dia / 7])
+			rend = ConhecimentoOlheiro.rendimento_estimado(int(times[observador].get("olheiro", 0)), jogador, campeao_id, dia, semente)
 		melhor = maxf(melhor, rend * DominioCampeoes.adequacao(campeao_id, posicao))
 	var peso_meta: float = lerpf(float(ia["peso_meta_qualidade_baixa"]), float(ia["peso_meta_qualidade_alta"]), qualidade)
 	return melhor + peso_meta * (float(forcas.get(campeao_id, 1.0)) - 1.0) * 3.0

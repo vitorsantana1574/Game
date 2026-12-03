@@ -1,6 +1,6 @@
 # Proposta: agenda semanal, treino e ego (revisão 2)
 
-> **Situação:** segunda versão, escrita pelo Claude em 02/12/2026 com as respostas do dono do projeto à primeira. Completa as seções 6.1, 6.5 e 6.6 do GDD. Os números foram testados num modelo de balanceamento (`tools/prototipos/simulador_agenda.py`): uma temporada de liga com um jogo por semana e três MD5 no fim, simulada 300 vezes para cada plano. Depois da aprovação, a calibração final é feita no simulador de temporadas do jogo.
+> **Situação:** **aprovada pelo dono em 03/12/2026 e implementada** (`core/systems/treino.gd`, `data/config/treino.json`; contrato na seção 2.9 do CONTRATO). Diferenças da implementação: o modelo "Do técnico" não gasta dinheiro (o relaxar vira descanso), e o Intenso rende cerca de 20% a mais só para quem tem Resistência de 55 para cima. Segunda versão, escrita pelo Claude em 02/12/2026 com as respostas do dono do projeto à primeira. Completa as seções 6.1, 6.5 e 6.6 do GDD. Os números foram testados num modelo de balanceamento (`tools/prototipos/simulador_agenda.py`): uma temporada de liga com um jogo por semana e três MD5 no fim, simulada 300 vezes para cada plano. Depois da aprovação, a calibração final é feita no simulador de temporadas do jogo.
 
 **O que mudou desde a primeira versão, a pedido do dono:**
 - **Dois turnos por dia** (manhã e tarde).
