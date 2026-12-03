@@ -209,7 +209,7 @@ O treino tem várias modalidades, cada uma voltada para atributos diferentes.
 - Durante o período de treino, o técnico **fica indisponível**, dedicado ao atributo escolhido na aba de treino. Como nas férias, o time fica sem ele nesse período.
 
 **Decidido em 03/12** (`docs/propostas/agenda_treino_ego.md`, revisão 2; números em `data/config/treino.json`):
-- **Dois turnos por dia** (manhã e tarde). O gestor monta um modelo de semana (Leve, Equilibrado, Intenso ou "Do técnico") e muda turnos de jogadores específicos. A carreira começa no "Do técnico", que não gasta dinheiro.
+- **Dois turnos por dia** (manhã e tarde). O gestor monta um modelo de semana (Leve, Equilibrado, Intenso ou "Do técnico") e muda turnos de jogadores específicos. **A agenda começa vazia** (decisão do dono, 03/12): turno vazio é folga, sem treino, e o gestor precisa preenchê-la. Só um técnico monta a semana sozinho: o modelo "Do técnico" (que não gasta dinheiro) existe só com técnico, é ativado por ele na contratação se a agenda estiver vazia e volta a ser vazio se ele sair.
 - **Atividades por turno:** X1 (Micro, Farm e maestria dos campeões escolhidos), farm puro, análise (Macro e Mental), partida interna titulares × reservas (Macro; exige 10 jogadores), descanso (grátis), relaxar (R$ 60; recupera mais e dá satisfação) e psicólogo (R$ 150; Mental, Resistência e ego −0,3).
 - **Contra a escolha única:** a partir do 6º turno da mesma atividade na semana, rende metade; com energia abaixo de 50, o treino rende metade.
 - **Indisposições** (gripe, dor no punho...): chance diária que sobe com cansaço e com carga acima de 8 turnos na semana anterior; 1 a 10 dias fora. No dia de jogo, os reservas ficam concentrados e entram no lugar de quem passar mal.

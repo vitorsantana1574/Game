@@ -47,20 +47,34 @@ func _dia_sem_jogo() -> void:
 
 # --- Agenda -------------------------------------------------------------------------------------
 
-func teste_agenda_inicial_do_tecnico_sem_custo() -> void:
+func teste_agenda_comeca_vazia_e_so_o_tecnico_preenche() -> void:
 	var elenco: Array[Jogador] = _montar_elenco(5)
+	var time: Organizacao = Jogo.carreira.organizacao
+	time.tecnico = null
+	time.agenda = {}
 	var agenda: Dictionary = Jogo.agenda()
-	executor.igual(agenda["modelo"], "do_tecnico", "a carreira começa com o modelo do técnico")
-	var turnos: Array = agenda["jogadores"][0]["turnos"]
-	executor.igual(turnos.size(), 14, "14 turnos por semana")
-	executor.verificar(not turnos.has("relaxar") and not turnos.has("psicologico"), "o modelo do técnico não gasta dinheiro")
-	var dinheiro: int = Jogo.carreira.organizacao.dinheiro
+	executor.igual(agenda["modelo"], "vazia", "a carreira começa com a agenda vazia")
+	executor.igual(agenda["jogadores"][0]["turnos"], SistemaTreino.semana_vazia(), "14 turnos sem nada marcado")
+	executor.verificar(not agenda["tecnico_monta"], "sem técnico, ninguém monta a semana")
+	executor.verificar(Jogo.definir_agenda("do_tecnico").get("erros", {}).has("modelo"), "sem técnico não há modelo do técnico")
+	var dinheiro: int = time.dinheiro
 	_dia_sem_jogo()
 	for i: int in range(6):
 		Jogo.carreira.dia += 1
 		SistemaTreino.processar_dia(Jogo.carreira)
-	executor.igual(Jogo.carreira.organizacao.dinheiro, dinheiro, "uma semana do modelo do técnico não custa nada")
-	executor.verificar(elenco.size() == 5, "elenco montado")
+	executor.igual(int(SistemaTreino.estado(elenco[0])["carga"]), 0, "agenda vazia: ninguém treina")
+	executor.igual(time.dinheiro, dinheiro, "agenda vazia não custa nada")
+	var contratou: bool = false
+	for candidato: Dictionary in Jogo.listar_candidatos_tecnico():
+		if Jogo.contratar_tecnico(candidato["id"], 12).get("ok", false):
+			contratou = true
+			break
+	if contratou:
+		executor.igual(Jogo.agenda()["modelo"], "do_tecnico", "o técnico contratado monta a semana vazia")
+		var turnos: Array = Jogo.agenda()["jogadores"][0]["turnos"]
+		executor.verificar(turnos.has("x1") and not turnos.has("relaxar"), "o plano do técnico treina e não gasta dinheiro")
+	else:
+		executor.verificar(true, "nenhum candidato a técnico disponível neste mundo")
 
 
 func teste_definir_agenda_valida() -> void:

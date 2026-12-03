@@ -378,3 +378,5 @@ A agenda semanal foi aprovada e já funciona na lógica. O contrato completo est
 Duas decisões do dono que afetam as telas:
 - **Não existe tela de "o que os rivais sabem do seu time".** O tutorial (ainda não planejado) vai explicar que os rivais observam com que campeões você joga.
 - No draft, `favoritos_do_rival_revelados` agora vale a partir de olheiro 40. De 40 a 59, a lista `favorito_do_rival` é parcial.
+
+**Atualização (03/12, tarde):** o dono decidiu que **a agenda começa vazia**. Turno vazio (`""` em `turnos`) vale como folga, sem treino. O modelo "Do técnico" só existe com técnico: `agenda()["tecnico_monta"]` diz se ele está disponível. Ao ser contratado, o técnico preenche a agenda se ela estiver vazia. A tela precisa deixar claro que uma semana vazia não treina ninguém. Sugestão: um aviso discreto enquanto a agenda estiver vazia.

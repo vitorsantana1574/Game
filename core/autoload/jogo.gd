@@ -1174,6 +1174,10 @@ func contratar_tecnico(candidato_id: String, duracao_meses: int) -> Dictionary:
 			tecnico.contrato = contrato
 			carreira.organizacao.tecnico = tecnico
 			carreira.candidatos_tecnico.clear()
+			# Agenda ainda vazia: o técnico novo monta a semana (o gestor pode mudar quando quiser).
+			if SistemaTreino.agenda_vazia(carreira.organizacao):
+				carreira.organizacao.agenda["modelo"] = "do_tecnico"
+				Eventos.agenda_mudou.emit()
 			Eventos.tecnico_contratado.emit(tecnico.resumo(carreira.dia))
 			return {"ok": true}
 	return _erro("candidato", "candidato_inexistente", "Este candidato não está mais disponível.")
@@ -1266,8 +1270,10 @@ func atividades_treino() -> Array[Dictionary]:
 	return lista
 
 
-## Agenda da semana. Retorno: {"modelo": id ("leve" | "equilibrado" | "intenso" | "do_tecnico") ou
-## "personalizado", "modelos": {id: [14 turnos]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id",
+## Agenda da semana. A carreira começa com a semana vazia (turno "" = jogador livre: descansa e não treina);
+## só um técnico monta a semana sozinho ("do_tecnico", que ele ativa ao ser contratado se a agenda estiver vazia).
+## Retorno: {"modelo": id ("vazia" | "leve" | "equilibrado" | "intenso" | "do_tecnico") ou
+## "personalizado", "tecnico_monta": bool (há técnico para o modelo "do_tecnico"), "modelos": {id: [14 turnos]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id",
 ## "jogadores": [{"id", "apelido", "turnos": [14], "proprios": bool, "x1_principal", "x1_secundario"}]}.
 ## Turnos: manhã e tarde de segunda a domingo; cada turno é o id de uma atividade (atividades_treino()).
 func agenda() -> Dictionary:
@@ -1283,6 +1289,7 @@ func agenda() -> Dictionary:
 			"x1_principal": st["x1_principal"], "x1_secundario": st["x1_secundario"]})
 	var modelos: Dictionary = SistemaTreino.modelos().duplicate(true)
 	return {"modelo": modelo if modelo is String else "personalizado", "modelos": modelos,
+		"tecnico_monta": time.tecnico != null,
 		"dia_da_semana": SistemaTreino.dia_da_semana(carreira.dia), "capitao_id": time.capitao_id, "jogadores": jogadores}
 
 
@@ -1295,8 +1302,10 @@ func definir_agenda(modelo: Variant = null, por_jogador: Dictionary = {}) -> Dic
 	var time: Organizacao = carreira.organizacao
 	if modelo != null:
 		if modelo is String:
-			if not (SistemaTreino.modelos().has(modelo) or modelo == "do_tecnico"):
+			if not (SistemaTreino.modelos().has(modelo) or modelo == "do_tecnico" or modelo == "vazia"):
 				return _erro("modelo", "modelo_invalido", "Modelo de semana desconhecido.")
+			if modelo == "do_tecnico" and time.tecnico == null:
+				return _erro("modelo", "sem_tecnico", "Só um técnico monta a semana sozinho. Contrate um técnico ou preencha a agenda.")
 		else:
 			var erro: String = SistemaTreino.validar_turnos(modelo)
 			if not erro.is_empty():

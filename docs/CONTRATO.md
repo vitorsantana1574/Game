@@ -764,7 +764,7 @@ Regras: `docs/propostas/agenda_treino_ego.md` (revisão 2, aprovada em 03/12) e 
 | Função | Retorno |
 |---|---|
 | `Jogo.atividades_treino()` | `[{"id", "nome", "tipo" ("treino" \| "leve"), "ganhos": {atributo: por turno}, "energia" (por turno, Resistência 50; negativo gasta), "custo" (R$ por turno), "maestria_principal", "maestria_secundario", "exige_elenco" (10 na partida interna), "aviso_suporte" (farm puro)}]`. Ids: `x1`, `farm`, `analise`, `interna`, `descanso`, `relaxar`, `psicologico`. |
-| `Jogo.agenda()` | `{"modelo": "leve" \| "equilibrado" \| "intenso" \| "do_tecnico" \| "personalizado", "modelos": {id: [14]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id", "jogadores": [{"id", "apelido", "turnos": [14 ids], "proprios": bool, "x1_principal", "x1_secundario"}]}` |
+| `Jogo.agenda()` | `{"modelo": "vazia" \| "leve" \| "equilibrado" \| "intenso" \| "do_tecnico" \| "personalizado", "tecnico_monta": bool (há técnico para o "do_tecnico"), "modelos": {id: [14]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id", "jogadores": [{"id", "apelido", "turnos": [14 ids], "proprios": bool, "x1_principal", "x1_secundario"}]}` |
 | `Jogo.previsao_semana()` | `[{"id", "apelido", "energia" (prevista em 7 dias), "turnos_de_treino", "acima_da_carga" (turnos acima de 8, que irritam), "risco_indisposicao" (0 a 1), "custo"}]`. Simula cópias: não muda nada. |
 
 A ficha do seu jogador (`listar_elenco`, `detalhe_jogador`) ganhou `"convivencia": {"indisposto", "indisposto_ate", "motivo", "x1_principal", "x1_secundario", "capitao", "promessa_ate" (0 = sem promessa), "pede_para_sair", "pede_vaga", "recusa_treinar", "pode_conversar_em" (dias; 0 = pode já), "premio_disponivel"}`.
@@ -773,7 +773,7 @@ A ficha do seu jogador (`listar_elenco`, `detalhe_jogador`) ganhou `"convivencia
 
 | Função | O que faz |
 |---|---|
-| `Jogo.definir_agenda(modelo = null, por_jogador = {})` | `modelo`: id de modelo pronto ou lista de 14 atividades (null mantém). `por_jogador`: `{id: [14]}` para uma semana própria, ou `{id: null}` para voltar ao modelo. A carreira começa no `"do_tecnico"`, que não gasta dinheiro. |
+| `Jogo.definir_agenda(modelo = null, por_jogador = {})` | `modelo`: `"vazia"`, id de modelo pronto ou lista de 14 atividades (null mantém). Turno `""` = vazio. `por_jogador`: `{id: [14]}` para uma semana própria, ou `{id: null}` para voltar ao modelo. **A carreira começa com a agenda vazia** (decisão do dono, 03/12): turno vazio vale como descanso, sem treino. `"do_tecnico"` só existe com técnico (erro em `modelo` sem ele) e não gasta dinheiro; ao ser contratado, o técnico o ativa se a agenda estiver vazia. Se o técnico sair, esse modelo volta a ser a semana vazia. |
 | `Jogo.copiar_agenda(de_id, [para_ids])` | Copia a semana de um jogador para outros. |
 | `Jogo.escolher_campeoes_x1(jogador_id, principal, secundario = "")` | Campeões treinados no X1. O principal ganha o dobro; treinar o próprio favorito deixa o jogador mais satisfeito. |
 | `Jogo.conversar(jogador_id, tipo)` | `"elogiar"`, `"cobrar"` ou `"prometer"` (tempo de jogo; só para reservas). Uma conversa por jogador a cada 14 dias. |

@@ -62,16 +62,24 @@ static func turnos_da_semana(time: Organizacao, jogador: Jogador) -> Array:
 	return turnos_do_modelo(str(modelo), jogador, time)
 
 
-## Turnos de um modelo pronto. "do_tecnico": o Equilibrado com os treinos trocados pelo foco do jogador e sem
-## gastar dinheiro (o relaxar vira descanso); enquanto o técnico estiver fora treinando (ou não existir), os treinos
-## ficam os do Equilibrado.
+## Semana vazia: 14 turnos sem nada marcado (a agenda começa assim; decisão do dono, 03/12).
+static func semana_vazia() -> Array:
+	var vazia: Array = []
+	vazia.resize(14)
+	vazia.fill("")
+	return vazia
+
+
+## Turnos de um modelo pronto. "vazia": nada marcado. "do_tecnico": só com técnico; o Equilibrado com os treinos
+## trocados pelo foco do jogador e sem gastar dinheiro (o relaxar vira descanso). Sem técnico, vira a semana vazia;
+## com o técnico fora treinando, o plano que ele deixou continua valendo.
 static func turnos_do_modelo(modelo: String, jogador: Jogador, time: Organizacao) -> Array:
 	var prontos: Dictionary = modelos()
 	if prontos.has(modelo):
 		return prontos[modelo]
+	if modelo != "do_tecnico" or time.tecnico == null:
+		return semana_vazia()
 	var base: Array = (prontos["equilibrado"] as Array).map(func(a: Variant) -> String: return "descanso" if a == "relaxar" else str(a))
-	if modelo != "do_tecnico" or time.tecnico == null or tecnico_treinando(time, -1):
-		return base
 	var por_foco: Array = regras()["tecnico_por_foco"].get(SistemaEvolucao.foco_de_treino(jogador), [])
 	var indice: int = 0
 	for turno: int in range(base.size()):
@@ -81,10 +89,22 @@ static func turnos_do_modelo(modelo: String, jogador: Jogador, time: Organizacao
 	return base
 
 
+## Atividades do dia. Turno vazio ("") vale como descanso: o jogador fica livre, recupera energia e não treina.
+## Nada marcado: modelo vazio e nenhum jogador com semana própria preenchida.
+static func agenda_vazia(time: Organizacao) -> bool:
+	if str(time.agenda.get("modelo", regras()["modelo_inicial"])) != "vazia":
+		return false
+	for turnos: Variant in time.agenda.get("por_jogador", {}).values():
+		for atividade: Variant in turnos:
+			if not str(atividade).is_empty():
+				return false
+	return true
+
+
 static func atividades_do_dia(time: Organizacao, jogador: Jogador, dia: int) -> Array:
 	var semana: Array = turnos_da_semana(time, jogador)
 	var inicio: int = dia_da_semana(dia) * 2
-	return [str(semana[inicio]), str(semana[inicio + 1])]
+	return [str(semana[inicio]), str(semana[inicio + 1])].map(func(a: String) -> String: return "descanso" if a.is_empty() else a)
 
 
 ## Valida uma lista de 14 atividades. Devolve "" se estiver tudo certo, ou a mensagem do erro.
@@ -92,7 +112,7 @@ static func validar_turnos(turnos: Variant) -> String:
 	if not turnos is Array or (turnos as Array).size() != 14:
 		return "A semana precisa de 14 turnos (manhã e tarde de 7 dias)."
 	for atividade: Variant in turnos:
-		if not regras()["atividades"].has(str(atividade)):
+		if not str(atividade).is_empty() and not regras()["atividades"].has(str(atividade)):
 			return "Atividade desconhecida: %s." % str(atividade)
 	return ""
 

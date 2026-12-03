@@ -81,7 +81,7 @@
 		}
 	},
 	"modelos": {
-		"_comentario": "14 turnos: manhã e tarde de cada dia, de segunda (1º dia da semana do jogo) a domingo. O dia de jogo oficial troca os dois turnos por concentração, para o elenco todo.",
+		"_comentario": "14 turnos: manhã e tarde de cada dia, de segunda (1º dia da semana do jogo) a domingo. O dia de jogo oficial troca os dois turnos por concentração, para o elenco todo. A carreira começa com a agenda vazia ('vazia': turnos \"\", que valem como descanso, sem treino). O modelo 'do_tecnico' só existe com técnico; ele o ativa ao ser contratado se a agenda estiver vazia (decisão do dono, 03/12).",
 		"leve": [
 			"x1",
 			"descanso",
@@ -131,7 +131,7 @@
 			"descanso"
 		]
 	},
-	"modelo_inicial": "do_tecnico",
+	"modelo_inicial": "vazia",
 	"tecnico_por_foco": {
 		"_comentario": "Modelo do técnico: o Equilibrado, trocando os turnos de treino pelo foco do jogador (SistemaEvolucao.foco_de_treino).",
 		"micro": [
