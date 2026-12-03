@@ -260,7 +260,7 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 	for posicao: String in Draft.POSICOES:
 		var jogador: Jogador = carreira.organizacao.jogador_por_id(str(carreira.organizacao.titulares.get(posicao, "")))
 		if jogador == null:
-			if SistemaTreino.disponiveis(carreira.organizacao, carreira.dia) < 5:
+			if carreira.organizacao.elenco.size() >= 5 and SistemaTreino.disponiveis(carreira.organizacao, carreira.dia) < 5:
 				return _erro("titulares", "sem_jogadores", "Não há 5 jogadores disponíveis hoje. Jogue no automático (W.O.) ou contrate.")
 			return _erro("titulares", "titulares_incompletos", "Defina os 5 titulares antes do draft.")
 		if SistemaTreino.indisposto(jogador, carreira.dia):
