@@ -879,6 +879,7 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 - **Olheiros (vale para todos):** os campeões Main e Mono de um jogador só são conhecidos por quem tem técnico com olheiro a partir de 60 (a mesma regra do jogador).
   - Sem isso, o time só sabe o que viu em partidas oficiais. Cada partida com um campeão aumenta o respeito por ele.
   - A IA bane e escolhe com essa informação. Ao avaliar jovens para contratar, o olheiro também erra mais ou menos o potencial.
+  - **Sem tela de "o que eles sabem de você" (decidido em 03/12).** O jogador não vê o que os rivais sabem do time dele. O tutorial do começo do jogo explica que os rivais observam com o que cada jogador joga nas partidas oficiais, e um tutorial curto explica o olheiro. Blefar (jogar outro campeão para desviar os banimentos) fica por conta da leitura do próprio jogador.
 - **Diretoria e técnico:** colocação pior que a esperada pelo perfil (rico: 2º, estável: 4º, modesto: 6º), por mais de uma posição, em 2 etapas seguidas, derruba o técnico.
 - **Reputação de todos os times:** sobe com boas colocações (+6 o campeão) e cai com as ruins; subir de liga dá +4 e cair, −4. A cada etapa ela volta 8% para a base do time, para nenhum time virar ímã eterno só pelo passado.
 - **Base:** time com menos de 5 jogadores contrata na hora o agente livre mais em conta que aceitar ou sobe um jovem de 17 anos da base.
@@ -967,6 +968,7 @@ Detalhes: **[A DEFINIR]**
 
 ## 11. Decisões em aberto
 
+- Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
 - Valores de dinheiro inicial e de cada nível de dificuldade
 - Penalidade por jogar fora da posição principal
 - Detalhes dos acampamentos da selva (posição, reaparição, bônus)
