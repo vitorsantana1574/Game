@@ -981,6 +981,7 @@ Detalhes: **[A DEFINIR]**
 
 ## 11. Decisões em aberto
 
+- Plano de interface, animação e arte (04/12, aguardando o dono): [planejamento/interface_premium.md](planejamento/interface_premium.md), decisões na seção 7
 - Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
 - Valores de dinheiro inicial e de cada nível de dificuldade
 - Penalidade por jogar fora da posição principal
