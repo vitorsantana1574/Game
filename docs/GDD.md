@@ -946,6 +946,27 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
 - Apelido: uma de quatro estratégias, por peso: sílabas combinadas (Kazen, Vynar), palavra (Corvo, Faísca, Nexus), derivado do primeiro nome real (Gabzin, Clazin, Danito) e palavra com número (Drift51). **Nunca se repete** no mesmo mundo.
 - **O usuário pode renomear qualquer jogador** (do elenco dele, dos rivais ou do mercado). O nome fica no jogador: vai junto quando ele troca de time, fica salvo e aparece nas notícias antigas.
 
+## 8.15 Interface e apresentação (decidido em 04/12)
+
+Plano completo: [planejamento/interface_premium.md](planejamento/interface_premium.md).
+
+- **Liga em azul, com peso de competição.** A Nacional precisa parecer claramente maior que a Regional: aço e ouro velho na Regional, azul-cristal e platina na Nacional, prisma no Mundial. Topo de transmissão, faixa ao vivo, jogo da rodada e líderes na Nacional.
+- **Personagens na sede: aprovados.** Realistas isométricos, combinando com a arte atual, renderizados no Blender, com proporções diferentes e muitas combinações (corpo, pele, cabelo, barba, óculos, roupa do clube). Cada um aparece fazendo a atividade da agenda.
+- **Aprovados também:**
+  - coletiva depois do jogo;
+  - relatório do olheiro sobre o rival;
+  - notas, destaque e estatísticas da temporada;
+  - caixa de entrada;
+  - memória do clube;
+  - termômetro da torcida.
+- **Aprovados do plano:**
+  - estilo único;
+  - regras de movimento;
+  - draft com cara de transmissão;
+  - pós-jogo;
+  - Blender como estúdio de arte pré-renderizada.
+- **Campeões:** o lote 2 segue o processo de antes. O ideal é o Blender, para declarar menos arte de IA. Primeiro, um campeão de teste no Blender para comparar.
+
 ## 9. Camada de negócio (Fase 2)
 
 Entra depois que o núcleo estiver divertido. Feita em menus e painéis, não em 3D.
@@ -981,7 +1002,8 @@ Detalhes: **[A DEFINIR]**
 
 ## 11. Decisões em aberto
 
-- Plano de interface, animação e arte (04/12, aguardando o dono): [planejamento/interface_premium.md](planejamento/interface_premium.md), decisões na seção 7
+- Tamanho da versão de navegador (proposta na seção 12 de [planejamento/interface_premium.md](planejamento/interface_premium.md))
+- Troféus em 3D em tempo real: o dono vai ver a prévia antes de aprovar
 - Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
 - Valores de dinheiro inicial e de cada nível de dificuldade
 - Penalidade por jogar fora da posição principal

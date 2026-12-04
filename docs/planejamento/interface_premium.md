@@ -1,10 +1,10 @@
 # Plano de interface, animação e arte
 
-**Data:** 04/12/2026 · **Autor:** Claude · **Status:** em planejamento
+**Data:** 04/12/2026 · **Autor:** Claude · **Status:** aprovado pelo dono em 04/12, com as ressalvas da seção 7
 
-- A **parte A** é trabalho liberado: a lógica já está pronta e só falta a tela.
-- As **partes B a F** são sugestões e esperam a aprovação do dono.
-- As decisões que dependem dele estão na **seção 7**.
+- A **seção 1** é trabalho liberado: a lógica já está pronta e só falta a tela.
+- As **seções 2 a 6** foram aprovadas, com as mudanças da seção 7.
+- Ainda dependem do dono: o 3D em tempo real (seção 10) e o orçamento de tamanho (seção 12).
 
 Base da análise:
 - telas atuais (sede, Liga, draft, partida, resultado), capturadas em 1920×1080;
@@ -220,14 +220,15 @@ O GPT já usa o Blender: cadeados da abertura, estilhaços da derrota, troféus 
 
 ---
 
-## 7. Decisões do dono
+## 7. Decisões do dono (04/12)
 
-1. **Cor do draft:** unificar com a Liga, ou manter o azul como "tela de batalha" e usar o azul também na Liga e na partida (contexto "competição" da seção 2)?
-2. **Troféu e cristal:** só pré-renderizados, ou 3D em tempo real só nesses momentos? O GDD diz que o jogo é 2D. O Compatibility aceita 3D simples, mas pesa mais no navegador.
-3. **Personagens na sede:** aprova? Se sim, qual estilo: estilizado (proporções de "boneco", mais leve e expressivo) ou realista isométrico, combinando com a arte atual?
-4. **Funcionalidades novas da seção 4:** quais entram, e em que ordem.
-5. **Arte nova:** os retratos do lote 2 seguem o padrão atual, gerado com IA, para combinar com os 30 existentes? O resto (ícones, molduras, sede, personagens) passa a ser feito no Blender?
-6. **Tamanho máximo do jogo no navegador.**
+1. **Liga:** o azul fica, mas a mudança não é só de cor. A Liga precisa ter peso de competição de verdade, e a Nacional precisa parecer claramente maior que a Regional. Proposta na seção 9.
+2. **Troféus em 3D em tempo real:** o dono quer ver antes de aprovar. A prévia está na seção 10.
+3. **Personagens na sede: aprovados.** Estilo realista isométrico, combinando com a arte atual, renderizados no Blender. Precisam ter proporções diferentes, para cada pessoa parecer outra, e precisam ser muitos, para o jogador sentir o peso do elenco. Detalhes na seção 11.
+4. **Seção 4 inteira aprovada:** coletiva, relatório do olheiro, notas e estatísticas, caixa de entrada, memória do clube e torcida.
+5. **Campeões:** o lote 2 segue o processo de antes, para combinar com os 30 que existem. O ideal, para o dono, seria fazer os campeões no Blender e declarar menos arte de IA. Análise na seção 11.3.
+6. **Tamanho no navegador:** ainda em planejamento. Números e proposta na seção 12.
+7. **Todo o resto do plano está aprovado.**
 
 ## 8. Ordem sugerida
 
@@ -240,3 +241,171 @@ O GPT já usa o Blender: cadeados da abertura, estilhaços da derrota, troféus 
 | 5 | Draft de transmissão; pós-jogo; cerimônias | GPT |
 | 6 | Funcionalidades novas aprovadas (seção 4) | Claude (lógica e contrato), depois o GPT |
 | 7 | Versão de navegador: medir tamanho e desempenho e ajustar | Os dois |
+
+---
+
+## 9. Liga premium em azul
+
+**Maquete:** canvas "Liga premium em azul: proposta" (https://claude.ai/artifact/FQWg3tvmXHdzRJWFoyytou), com dois quadros:
+- a Liga Nacional na tela de classificação;
+- os três degraus lado a lado.
+
+A arte da arena na maquete é a atual, só tingida de azul. A final seria repintada.
+
+### 9.1 O que dá peso
+
+- **Topo de transmissão:**
+  - arena ao fundo e nome da liga em letra condensada grande;
+  - linha "Ao vivo · Ano · Etapa · Rodada X de 14";
+  - próximo jogo;
+  - prêmio da etapa;
+  - troféu girando à direita (3D, se aprovado).
+- **Classificação com leitura de tabela de campeonato:**
+  - faixa lateral azul na zona de playoffs e laranja na zona de rebaixamento;
+  - seta de quem subiu ou desceu na rodada;
+  - forma recente em quadradinhos V/D;
+  - escudos grandes;
+  - sua linha acesa.
+- **Jogo da rodada:** o confronto mais importante da rodada em destaque, com os dois escudos frente a frente.
+- **Líderes da liga:** mais abates, melhor KDA, mais vezes destaque, campeão mais escolhido. Precisa das estatísticas da seção 4.3, que já estão aprovadas.
+- **Faixa ao vivo no rodapé:** os resultados da rodada entram enquanto os dias avançam, com manchetes de `listar_noticias`.
+- **Menu lateral com a marca da liga:**
+  - "Sua posição" sempre visível;
+  - abas novas "Líderes" e "Notícias".
+
+### 9.2 Hierarquia entre os degraus
+
+A estrutura da tela é a mesma nos três degraus. O que muda é o palco.
+
+| | Regional | Nacional | Mundial (futuro) |
+|---|---|---|---|
+| Material | aço e ouro velho | azul-cristal e platina | prisma (azul, lilás e branco) |
+| Topo | baixo (≈ 200 px) | grande (≈ 320 px) | arena própria |
+| Faixa ao vivo, jogo da rodada, líderes | não | sim | sim, com as regiões |
+| Troféu | taça dourada | troféu de cristal em 3D | a definir |
+| Entrada na tela | corte simples | vinheta de 1 s com luz varrendo a marca | abertura de transmissão |
+| Som | vinheta curta | vinheta própria | tema próprio |
+
+**Momentos de passagem:**
+- Subir para a Nacional abre uma tela única de "Bem-vindo à Liga Nacional": a marca acende e o escudo do clube entra na tabela nova.
+- Cair para a Regional também tem uma tela própria, sóbria.
+
+### 9.3 Movimento da Liga
+
+Segue as regras da seção 6:
+- linhas da tabela em cascata ao abrir;
+- linha que muda de posição desliza até o lugar novo;
+- números de pontos contam;
+- a faixa ao vivo corre devagar e para quando o mouse passa por cima.
+
+## 10. Prévia do 3D em tempo real
+
+- **Script:** `tools/prototipos/trofeu_3d.gd`, rodando no renderizador **Compatibility**, o mesmo da versão de navegador. O vídeo foi gravado dele.
+- **O que a prévia mostra:**
+  - o troféu sobe do pedestal e gira;
+  - o cristal acende e flutua;
+  - brilhos caem em volta;
+  - o texto entra deslizando.
+- **Modelos provisórios:** feitos em código. Os finais seriam os troféus do GPT, exportados do Blender em `.glb`.
+- **Custo:**
+  - só existe nas telas da Liga e na premiação, dentro de um `SubViewport` pequeno;
+  - modelo leve: dezenas de milhares de triângulos, no máximo;
+  - pode girar com o mouse.
+- **No navegador:** precisa ser testado em máquina fraca antes de virar regra. Se pesar, a mesma cena vira um giro pré-renderizado de 48 a 64 quadros.
+
+## 11. Personagens
+
+### 11.1 Muitas pessoas diferentes sem explodir o tamanho
+
+A forma barata de ter centenas de pessoas é **montar cada personagem por partes** renderizadas no Blender, com a mesma câmera isométrica da sede:
+
+- **Biótipo:** altura (baixa, média, alta) × porte (magro, médio, forte).
+  - São 6 a 9 corpos.
+  - Cada um tem as próprias animações, porque proporção diferente muda o movimento.
+- **Cabeça e cabelo:** cerca de 10 cortes de cabelo, de 3 a 4 tipos de barba e óculos opcionais. São peças sobrepostas ao corpo, encaixadas num ponto de referência do pescoço em cada quadro.
+- **Pele, cor do cabelo e roupa:** sem arte nova. O Blender renderiza uma **máscara** de cada região e o Godot pinta na hora, com um shader simples:
+  - de 6 a 8 tons de pele;
+  - de 6 a 8 cores de cabelo;
+  - roupa com as cores do clube.
+
+**Conta:** 6 corpos × 6 tons × 10 cabelos × 6 cores × 4 barbas × 3 óculos dão cerca de **26 mil combinações**, com a arte de só 6 corpos e uns 15 acessórios.
+
+**Animações por corpo** (de 12 a 16 quadros cada, numa direção, espelhada para a outra):
+- sentado digitando;
+- discutindo na mesa;
+- relaxando;
+- andando;
+- parado;
+- comemorando.
+
+### 11.2 O que muda na lógica (Claude)
+
+Hoje `aparencia` é um número de 0 a 19. Passa a ser um conjunto estável por pessoa, guardado no save:
+
+```
+{"biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}
+```
+
+- As quantidades ficam num arquivo de configuração. Assim, o GPT pode aumentar as opções sem mexer em código.
+- Saves antigos ganham uma aparência derivada do número atual.
+- O contrato será atualizado antes de o GPT precisar.
+
+### 11.3 Campeões, Blender e a marcação de IA no itch.io
+
+**Fato:** no itch.io, a marcação é por categoria. Basta **uma** arte gerada por IA para a página receber a marca de gráficos gerados por IA. Diminuir a quantidade não tira a marca. Só a troca de toda a arte gerada tira:
+- abertura;
+- sede;
+- emblemas;
+- Caldeira;
+- retratos;
+- transmissão;
+- vitória e derrota;
+- Liga.
+
+**Proposta:**
+1. O lote 2 segue como antes, como o dono decidiu.
+2. Tudo que é **novo** passa a ser feito no Blender: personagens, sede em camadas, ícones, molduras e troféus.
+3. Antes de decidir sobre os 50 campeões, o GPT faz **um campeão de teste no Blender** (retrato e ficha) para comparar com os atuais.
+   - **Se ficar à altura:** migração gradual, começando pelo que aparece mais (fichas da partida e draft).
+   - **Se não ficar:** os campeões continuam como estão e a página do jogo declara gráficos de IA, que hoje já é obrigatório.
+
+## 12. Tamanho no navegador: números e proposta
+
+### 12.1 Onde estamos hoje
+
+| Parte | Tamanho |
+|---|---|
+| Pacote do jogo (`.pck`), exportado hoje com o preset Web | **14 MB** (gzip quase não reduz: as imagens WebP já são comprimidas) |
+| Motor (WebAssembly) | cerca de 35 MB sem compressão (relato do Godot 4.3); o itch.io compacta o `.wasm` sozinho, o que reduz bastante |
+| **Primeiro acesso hoje** | **≈ 25 MB de download**, estimado |
+
+### 12.2 Limites do itch.io para jogos no navegador
+
+Depois de descompactado o zip:
+- até 1.000 arquivos;
+- até 500 MB no total;
+- até 200 MB por arquivo.
+
+O `.pck` é um arquivo só. A contagem de arquivos não preocupa, mas **um pacote não pode passar de 200 MB**.
+
+### 12.3 Proposta de orçamento
+
+| Pacote | Quando carrega | Limite proposto |
+|---|---|---|
+| Motor + pacote base (menus, sede sem personagens, Liga, draft, retratos) | antes do menu | **≤ 60 MB** de download |
+| Sede viva (personagens) | em segundo plano, depois do menu | ≤ 40 MB |
+| Partida (Caldeira, animações, efeitos) | em segundo plano | ≤ 40 MB |
+| Cerimônias, troféus 3D, vídeos curtos | quando a carreira chega lá | ≤ 30 MB |
+| **Total da versão de navegador** | | **≤ 170 MB** |
+
+**Como:** o Godot carrega pacotes extras durante o jogo (`ProjectSettings.load_resource_pack`). O jogador entra no menu com cerca de 60 MB, e o resto chega enquanto ele monta o time.
+
+### 12.4 Cuidados que pesam mais que o download
+
+- **Memória de vídeo:** uma imagem de 4096 × 4096 ocupa 64 MB na placa de vídeo depois de aberta, mesmo que o arquivo tenha 3 MB.
+  - Atlas de animação no máximo em 2048 × 2048.
+  - Só ficam abertos os da tela atual.
+- **Resolução:** a arte do navegador sai em 1080p. Uma versão para baixar (Windows e Linux), que no itch.io não tem esses limites, pode levar arte em resolução maior.
+- **Medição contínua:** a cada etapa, exportar e anotar o tamanho de cada pacote. Uma peça nova entra no plano já com o tamanho.
+
+**Decisão pendente do dono:** aprovar esse orçamento, ou definir outro teto para o primeiro acesso, por exemplo 40 ou 80 MB.
