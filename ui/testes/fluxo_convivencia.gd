@@ -59,17 +59,18 @@ func _executar() -> void:
 	_checar(_jogo.resumo_carreira()["dinheiro"] == caixa - 180, "prêmio debita valor confirmado")
 	_checar(not _estado(reserva.id)["premio_disponivel"], "prêmio do mês fica indisponível")
 	_sede._rotulo_equipe.pressed.emit()
-	_apertar("Confraternizar")
+	var custo: int = _jogo.agenda()["confraternizacao"]["custo"]
+	var evento: String = "Confraternizar · %s" % _sede._reais(custo)
+	_apertar(evento)
+	_checar(_sede._confirmacao.dialog_text.contains(_sede._reais(custo)), "exibe o custo real antes de confirmar")
 	_cancelar()
 	_checar(_jogo.resumo_carreira()["dinheiro"] == caixa - 180, "cancelamento mantém caixa")
-	_apertar("Confraternizar")
+	_apertar(evento)
 	_confirmar()
 	var depois: int = _jogo.resumo_carreira()["dinheiro"]
-	_checar(depois < caixa - 180 and _sede._aviso.text == "Confraternização realizada.", "lógica aplica a confraternização")
-	_apertar("Confraternizar")
-	_confirmar()
-	_checar(_jogo.resumo_carreira()["dinheiro"] == depois and _sede._aviso.text == "Já houve uma confraternização neste mês.",
-		"erro do evento repetido aparece sem novo débito")
+	_checar(depois == caixa - 180 - custo and _sede._aviso.text == "Confraternização realizada.", "lógica aplica o custo exibido")
+	_checar(_localizar_botao(_sede._ficha, evento).disabled, "bloqueia o evento repetido")
+	checar_caixa_insuficiente(reserva)
 	_jogo.saves.excluir(0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_jogo.saves.pasta))
 	if DisplayServer.get_name() != "headless":
@@ -89,6 +90,15 @@ func _jogador_teste(gerador: GeradorJogadores, apelido: String) -> Jogador:
 
 func _estado(id: String) -> Dictionary:
 	return _jogo.detalhe_jogador(id)["convivencia"]
+
+
+func checar_caixa_insuficiente(jogador: Jogador) -> void:
+	_jogo.carreira.dia = 32
+	_jogo.carreira.organizacao.dinheiro = 0
+	_sede._rotulo_equipe.pressed.emit()
+	var custo: int = _jogo.agenda()["confraternizacao"]["custo"]
+	_checar(_estado(jogador.id)["premio_disponivel"], "carreira avançou para outro mês")
+	_checar(_localizar_botao(_sede._ficha, "Confraternizar · %s" % _sede._reais(custo)).disabled, "sem caixa não abre a confirmação")
 
 
 func _confirmar() -> void:

@@ -40,10 +40,13 @@ func _executar() -> void:
 	_checar(_texto(_agenda, "Agenda aplicada"), "mostra previsão da agenda salva")
 	for i: int in range(14):
 		_checar(_opcoes("Turno%d" % i) != null, "turno %d" % i)
+	var dia_antes: int = _jogo.resumo_carreira()["dia"]
 	_selecionar(_opcoes("Turno0"), 1)
 	_checar(_jogo.agenda()["jogadores"][0]["turnos"][0] == "", "rascunho não altera a agenda")
 	_checar(_botao(_agenda, "Voltar à sede").disabled, "preserva rascunho até salvar ou descartar")
-	_checar(_texto(_agenda, "Salve os turnos para atualizar"), "não mostra previsão antiga como se fosse a do rascunho")
+	_checar(_texto(_agenda, "Prévia do rascunho") and not _texto(_agenda, "Agenda aplicada"), "mostra a previsão do rascunho")
+	_checar(_jogo.resumo_carreira()["dia"] == dia_antes, "prévia não avança o dia")
+	await _capturar("agenda-previa")
 	_botao(_agenda, "Descartar").pressed.emit()
 	_checar(_opcoes("Turno0").get_selected_metadata() == "", "descartar restaura o turno")
 	_selecionar(_opcoes("Turno0"), 1)
@@ -65,6 +68,7 @@ func _executar() -> void:
 			_jogo.agenda()["jogadores"][2]["turnos"][0] == atividade, "cópia para dois jogadores")
 	_selecionar(_opcoes("ModeloAgenda"), 2)
 	var id_modelo: String = _opcoes("ModeloAgenda").get_selected_metadata()
+	_checar(_texto(_agenda, "Prévia do rascunho") and _jogo.agenda()["modelo"] != id_modelo, "modelo é previsto sem aplicar")
 	_botao(_agenda, "Aplicar modelo").pressed.emit()
 	_checar(_jogo.agenda()["modelo"] == id_modelo, "aplica modelo")
 	_checar(_jogo.agenda()["jogadores"][0]["turnos"][0] == atividade, "modelo preserva agenda individual")
@@ -82,7 +86,7 @@ func _executar() -> void:
 		_jogo.agenda()["jogadores"][0]["x1_secundario"] == ids.keys()[1], "grava duas escolhas válidas")
 	_selecionar(_opcoes("JogadorAgenda"), 1)
 	_checar(_opcoes("JogadorAgenda").get_selected_metadata() == jogadores[1]["id"], "troca jogador da grade")
-	await _capturar()
+	await _capturar("agenda")
 	_botao(_agenda, "Voltar à sede").pressed.emit()
 	_checar(sede._agenda_visual == null and sede._espaco.visible, "volta ao quadro")
 	_jogo.saves.excluir(0)
@@ -98,13 +102,13 @@ func _quadros() -> void:
 	await process_frame
 
 
-func _capturar() -> void:
+func _capturar(nome: String) -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if DisplayServer.get_name() == "headless" or args.is_empty():
 		return
 	await create_timer(0.7).timeout
 	await RenderingServer.frame_post_draw
-	_checar(root.get_texture().get_image().save_png(args[0].path_join("agenda.png")) == OK, "registra captura")
+	_checar(root.get_texture().get_image().save_png(args[0].path_join(nome + ".png")) == OK, "registra captura de " + nome)
 	await create_timer(0.5).timeout
 
 

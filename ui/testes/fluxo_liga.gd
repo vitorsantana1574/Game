@@ -386,6 +386,11 @@ func _pressionar(sede: Control, texto: String) -> void:
 func _botao(sede: Control, texto: String) -> Button:
 	if is_instance_valid(sede._liga_visual):
 		return _achar(sede._liga_visual, texto)
+	if sede._ficha.lateral:
+		if texto == "Avançar dia":
+			return sede._avanco_rodape
+		if texto == "Avançar até o próximo evento":
+			return sede._evento_rodape
 	return _achar(sede._ficha.corpo, texto)
 
 

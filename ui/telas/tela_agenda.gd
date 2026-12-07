@@ -26,7 +26,7 @@ var _restaurar: Button
 var _copiar: Button
 var _salvar_x1: Button
 var _previsao: VBoxContainer
-var _previsao_pendente: Label
+var _turnos: Array[OptionButton]
 
 
 func _ready() -> void:
@@ -67,6 +67,7 @@ func _atualizar(aviso: String = "") -> void:
 		_jogador = jogadores.front()
 	_id = _jogador.get("id", "")
 	_rascunho = _jogador.get("turnos", []).duplicate()
+	_turnos.clear()
 	for antigo: Node in _corpo.get_children():
 		_corpo.remove_child(antigo)
 		antigo.queue_free()
@@ -129,8 +130,6 @@ func _atualizar(aviso: String = "") -> void:
 	var previsao: VBoxContainer = _painel(detalhes)
 	_rotulo(previsao, "Previsão dos próximos 7 dias", "TituloPainel")
 	_previsao = _coluna(previsao, 5)
-	_montar_previsao()
-	_previsao_pendente = _rotulo(previsao, "Salve os turnos para atualizar a previsão.", "Legenda")
 	_atualizar_acoes()
 
 
@@ -171,6 +170,7 @@ func _montar_grade(semana: VBoxContainer, hoje: int, inicio: int) -> void:
 			for atividade: Dictionary in atividades:
 				_item(escolha, atividade["nome"], atividade["id"], _rascunho[turno])
 			escolha.tooltip_text = escolha.text
+			_turnos.append(escolha)
 			escolha.item_selected.connect(_editar.bind(escolha, turno))
 
 
@@ -205,11 +205,22 @@ func _campeoes(pai: Container, campeoes: Array, titulo: String, atual: String) -
 	return seletor
 
 
-func _montar_previsao() -> void:
-	for pessoa: Dictionary in Jogo.previsao_semana():
+func _montar_previsao(modelo: Variant, por_jogador: Dictionary) -> void:
+	for no: Node in _previsao.get_children():
+		_previsao.remove_child(no)
+		no.queue_free()
+	var rascunho: bool = modelo != null or not por_jogador.is_empty()
+	var resultado: Dictionary = Jogo.prever_agenda(modelo, por_jogador)
+	if not resultado.get("ok", false):
+		var erro: Label = _rotulo(_previsao, _mensagens_erro(resultado), "Legenda")
+		erro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		erro.add_theme_color_override("font_color", Estilo.PERIGO)
+		return
+	for pessoa: Dictionary in resultado["previsao"]:
 		if pessoa["id"] == _id:
 			var risco: int = roundi(float(pessoa["risco_indisposicao"]) * 100.0)
-			_rotulo(_previsao, "Agenda aplicada", "Legenda")
+			var origem: Label = _rotulo(_previsao, "Prévia do rascunho" if rascunho else "Agenda aplicada", "Legenda")
+			origem.add_theme_color_override("font_color", Estilo.VERDE if rascunho else Estilo.APAGADO)
 			var indicadores: HBoxContainer = _linha(_previsao, 8)
 			_indicador(indicadores, "Energia", String.num(float(pessoa["energia"]), 1).replace(".", ","))
 			_indicador(indicadores, "Risco de indisposição", "%d%%" % risco)
@@ -234,20 +245,25 @@ func _editar(indice: int, seletor: OptionButton, turno: int) -> void:
 
 
 func _atualizar_acoes() -> void:
-	var pendente: bool = _rascunho != _jogador["turnos"]
-	_salvar.disabled = not pendente
+	var turnos_editados: bool = _rascunho != _jogador["turnos"]
+	var novo_modelo: String = _valor(_modelo)
+	var modelo_editado: bool = novo_modelo not in [_dados["modelo"], "personalizado"]
+	var pendente: bool = turnos_editados or modelo_editado
+	_salvar.disabled = not turnos_editados
 	_descartar.disabled = not pendente
 	_seletor.disabled = pendente
-	_seletor.tooltip_text = "Salve ou descarte os turnos para trocar de jogador." if pendente else ""
+	_seletor.tooltip_text = "Conclua a edição para trocar de jogador." if pendente else ""
 	_voltar.disabled = pendente
-	_voltar.tooltip_text = "Salve ou descarte os turnos antes de voltar." if pendente else ""
-	_aplicar_modelo.disabled = pendente or _valor(_modelo) in [_dados["modelo"], "personalizado"]
+	_voltar.tooltip_text = "Conclua a edição antes de voltar." if pendente else ""
+	_modelo.disabled = turnos_editados
+	_aplicar_modelo.disabled = turnos_editados or not modelo_editado
+	for turno: OptionButton in _turnos:
+		turno.disabled = modelo_editado
 	_restaurar.disabled = pendente or not _jogador["proprios"]
 	_copiar.disabled = pendente or _dados["jogadores"].size() < 2
 	_salvar_x1.disabled = pendente
-	_salvar_x1.tooltip_text = "Salve ou descarte os turnos antes de salvar o X1." if pendente else ""
-	_previsao.visible = not pendente
-	_previsao_pendente.visible = pendente
+	_salvar_x1.tooltip_text = "Conclua a edição da Agenda antes de salvar o X1." if pendente else ""
+	_montar_previsao(novo_modelo if modelo_editado else null, {_id: _rascunho} if turnos_editados else {})
 
 
 func _salvar_turnos() -> void:
@@ -297,13 +313,17 @@ func _status(resultado: Dictionary, sucesso: String) -> void:
 		AudioUI.tocar(get_tree(), "confirmar")
 		_atualizar(sucesso)
 		return
-	var mensagens: PackedStringArray = []
-	for mensagem: Variant in resultado.get("erros", {}).values():
-		mensagens.append(str(mensagem))
-	_mensagem.text = "\n".join(mensagens)
+	_mensagem.text = _mensagens_erro(resultado)
 	_mensagem.add_theme_color_override("font_color", Estilo.PERIGO)
 	_mensagem.show()
 	AudioUI.tocar(get_tree(), "erro")
+
+
+func _mensagens_erro(resultado: Dictionary) -> String:
+	var mensagens: PackedStringArray = []
+	for mensagem: Variant in resultado.get("erros", {}).values():
+		mensagens.append(str(mensagem))
+	return "\n".join(mensagens)
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:

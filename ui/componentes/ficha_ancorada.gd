@@ -14,6 +14,7 @@ var seta: Button
 var painel: PanelContainer
 var abrir_mais_alto: bool
 var expandir_altura: bool
+var lateral: bool
 var _coluna: VBoxContainer
 var _rolagem: ScrollContainer
 var _linha: Line2D
@@ -91,6 +92,9 @@ func abrir(origem: Control, animar: bool) -> void:
 	AudioUI.tocar(get_tree(), "janela")
 	if not animar:
 		return
+	if lateral:
+		_animacao = Movimento.entrada(painel, Movimento.PAINEL, Vector2.ZERO)
+		return
 	painel.modulate.a = 0.0
 	_desenhar(0.0)
 	if Movimento.reduzido():
@@ -105,6 +109,11 @@ func abrir(origem: Control, animar: bool) -> void:
 
 func reposicionar() -> void:
 	if not visible or not is_instance_valid(_origem):
+		return
+	_linha.visible = not lateral
+	if lateral:
+		painel.position = Vector2(size.x - largura_lateral(size.x), 0.0)
+		ajustar_altura()
 		return
 	var centro: Vector2 = get_global_transform().affine_inverse() * _origem.get_global_rect().get_center()
 	var largura: float = minf(470.0, size.x - 28.0)
@@ -136,9 +145,19 @@ func reposicionar() -> void:
 func ajustar_altura() -> void:
 	if not visible:
 		return
+	if lateral:
+		_rolagem.custom_minimum_size.y = 0.0
+		_rolagem.size_flags_vertical = SIZE_EXPAND_FILL
+		painel.size = Vector2(largura_lateral(size.x), size.y)
+		return
+	_rolagem.size_flags_vertical = SIZE_FILL
 	var altura_disponivel: float = maxf(95.0, size.y - painel.position.y - 18.0)
 	_rolagem.custom_minimum_size.y = minf(corpo.get_combined_minimum_size().y + 2.0, maxf(30.0, altura_disponivel - 115.0))
 	painel.size = Vector2(minf(470.0, size.x - 28.0), 0.0)
+
+
+static func largura_lateral(largura: float) -> float:
+	return clampf(largura * 0.26, 340.0, 455.0)
 
 
 func _desenhar(fracao: float) -> void:
