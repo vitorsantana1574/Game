@@ -95,6 +95,7 @@
 		"chance_vaga": 0.5,
 		"chance_rico": 0.1,
 		"melhora_minima": 4,
+		"dias_sem_revenda": 180,
 		"peso_potencial_jovem": 0.35,
 		"idade_jovem": 21,
 		"tentativas_por_vez": 3,

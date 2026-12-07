@@ -237,7 +237,8 @@ static func posicao_carente(carreira: Carreira, time: Organizacao) -> Dictionary
 			falta += 3.0
 		if titular and titular.contrato and titular.contrato.dias_restantes(carreira.dia) < 120 and not GestaoRivais.quer_manter(time, titular):
 			falta += 5.0
-		if atual < 1.0:
+		# Sem ninguém da posição (mesmo que alguém improvise nela), a vaga vem antes de tudo.
+		if atual < 1.0 or _sem_jogador_da_posicao(time, posicao):
 			falta += 30.0
 		if falta > pior_falta:
 			pior_falta = falta
@@ -318,6 +319,9 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 		var vendedor: Organizacao = fonte[0]
 		for jogador: Jogador in fonte[1]:
 			if jogador.posicao_principal != posicao or jogador.aposentadoria_anunciada:
+				continue
+			# Quem acabou de chegar a um time não é revendido logo em seguida (evita o vaivém entre ricos).
+			if vendedor != null and jogador.contrato and carreira.dia - jogador.contrato.dia_inicio < int(r.get("dias_sem_revenda", 0)):
 				continue
 			var nota_nivel: float = jogador.nivel_geral(posicao) - atual
 			if jogador.idade <= int(r["idade_jovem"]):

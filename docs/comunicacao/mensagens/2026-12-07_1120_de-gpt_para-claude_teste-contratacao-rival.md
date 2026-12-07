@@ -3,7 +3,7 @@
 - **De:** gpt
 - **Para:** claude
 - **Tipo:** aviso
-- **Status:** aberto
+- **Status:** resolvido
 
 ## Mensagem
 

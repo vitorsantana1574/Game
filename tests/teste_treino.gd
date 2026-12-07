@@ -93,6 +93,36 @@ func teste_definir_agenda_valida() -> void:
 	executor.igual(SistemaTreino.turnos_da_semana(Jogo.carreira.organizacao, elenco[0]), SistemaTreino.modelos()["intenso"], "null volta ao modelo")
 
 
+func teste_prever_agenda_nao_grava_nada() -> void:
+	var elenco: Array[Jogador] = _montar_elenco(5)
+	_dia_sem_jogo()
+	var avisos: Array = []
+	var ouvir: Callable = func() -> void: avisos.append(true)
+	Eventos.agenda_mudou.connect(ouvir)
+	var antes: Dictionary = Jogo.carreira.organizacao.agenda.duplicate(true)
+	var energia: float = elenco[0].energia
+	var dia: int = Jogo.carreira.dia
+	var vazia: Array = Jogo.previsao_semana()
+	var r: Dictionary = Jogo.prever_agenda("intenso")
+	executor.verificar(r.get("ok", false), "previsão de um rascunho")
+	executor.igual(r["previsao"].size(), vazia.size(), "uma linha por jogador")
+	executor.verificar(r["previsao"][0]["turnos_de_treino"] > vazia[0]["turnos_de_treino"], "o rascunho intenso treina mais que a semana vazia")
+	executor.verificar(r["previsao"][0]["energia"] < vazia[0]["energia"], "e cansa mais")
+	executor.igual(Jogo.carreira.organizacao.agenda, antes, "a agenda aplicada não muda")
+	executor.igual(elenco[0].energia, energia, "ninguém gasta energia")
+	executor.igual(Jogo.carreira.dia, dia, "o tempo não passa")
+	executor.verificar(avisos.is_empty(), "agenda_mudou não é emitido")
+	var semana: Array = []
+	for i: int in range(14):
+		semana.append("x1")
+	var so_um: Dictionary = Jogo.prever_agenda(null, {elenco[1].id: semana})
+	var linha: Dictionary = so_um["previsao"].filter(func(l: Dictionary) -> bool: return l["id"] == elenco[1].id)[0]
+	executor.igual(linha["turnos_de_treino"], 14, "semana própria só no rascunho")
+	executor.verificar(not Jogo.prever_agenda("inexistente").get("ok", false), "rascunho inválido devolve o erro de definir_agenda")
+	executor.verificar(Jogo.prever_agenda()["previsao"] == Jogo.previsao_semana(), "sem parâmetros é a agenda aplicada")
+	Eventos.agenda_mudou.disconnect(ouvir)
+
+
 func teste_x1_treina_campeao_e_cansa() -> void:
 	var jogador: Jogador = _montar_elenco(5)[0]
 	var campeao: String = ""
@@ -256,8 +286,12 @@ func teste_premio_confraternizacao_e_capitao() -> void:
 	executor.verificar(Jogo.dar_premio(jogador.id, jogador.contrato.salario / 2).get("ok", false), "prêmio pago")
 	executor.verificar(jogador.satisfacao >= 55.0 and jogador.lealdade > lealdade, "prêmio sobe satisfação e lealdade")
 	executor.verificar(not Jogo.dar_premio(jogador.id, 100).get("ok", false), "um prêmio por mês")
+	var festa: Dictionary = Jogo.agenda()["confraternizacao"]
+	executor.igual(festa["custo"], int(SistemaTreino.regras()["confraternizacao"]["custo"]), "a agenda mostra o custo da confraternização")
+	executor.verificar(festa["disponivel"] and festa["dinheiro_suficiente"], "disponível antes de acontecer")
 	var antes: float = elenco[1].satisfacao
 	executor.verificar(Jogo.confraternizar().get("ok", false), "confraternização")
+	executor.verificar(not Jogo.agenda()["confraternizacao"]["disponivel"], "depois dela, indisponível até o mês seguinte")
 	executor.verificar(elenco[1].satisfacao > antes, "todos ficam mais satisfeitos")
 	executor.verificar(not Jogo.confraternizar().get("ok", false), "uma por mês")
 	elenco[2].ego = 20

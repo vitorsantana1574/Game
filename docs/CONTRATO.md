@@ -716,7 +716,7 @@ Um **time** dentro de outros formatos é `{"id", "nome", "sigla", "cor", "eh_jog
 
 Fora das janelas, os rivais também contratam agentes livres (busca mensal, no máximo um por fase), como você pode fazer a qualquer dia. Comprar jogador de outro time é só com a janela aberta.
 
-Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fica com a decisão do jogador, que vai se o salário oferecido compensar e a lealdade estiver baixa. Depois de uma proposta, o mesmo jogador fica 180 dias sem ser procurado. Receber proposta sobe um pouco o ego do jogador (GDD 6.5).
+Proposta sem resposta vence em 5 dias. A normal cai sozinha. A **pela multa** fica com a decisão do jogador, que vai se o salário oferecido compensar e a lealdade estiver baixa. Depois de uma proposta, o mesmo jogador fica 180 dias sem ser procurado. Quem acabou de chegar a um time rival não é revendido nos primeiros 180 dias do contrato (07/12). Receber proposta sobe um pouco o ego do jogador (GDD 6.5).
 
 **Contratos que vencem no meio de uma etapa** vão até o fim dela: a saída acontece na pausa seguinte (vale para todos os times).
 
@@ -764,8 +764,9 @@ Regras: `docs/propostas/agenda_treino_ego.md` (revisão 2, aprovada em 03/12) e 
 | Função | Retorno |
 |---|---|
 | `Jogo.atividades_treino()` | `[{"id", "nome", "tipo" ("treino" \| "leve"), "ganhos": {atributo: por turno}, "energia" (por turno, Resistência 50; negativo gasta), "custo" (R$ por turno), "maestria_principal", "maestria_secundario", "exige_elenco" (10 na partida interna), "aviso_suporte" (farm puro)}]`. Ids: `x1`, `farm`, `analise`, `interna`, `descanso`, `relaxar`, `psicologico`. |
-| `Jogo.agenda()` | `{"modelo": "vazia" \| "leve" \| "equilibrado" \| "intenso" \| "do_tecnico" \| "personalizado", "tecnico_monta": bool (há técnico para o "do_tecnico"), "modelos": {id: [14]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id", "jogadores": [{"id", "apelido", "turnos": [14 ids], "proprios": bool, "x1_principal", "x1_secundario"}]}` |
+| `Jogo.agenda()` | `{"modelo": "vazia" \| "leve" \| "equilibrado" \| "intenso" \| "do_tecnico" \| "personalizado", "tecnico_monta": bool (há técnico para o "do_tecnico"), "confraternizacao": {"custo", "disponivel" (ainda não houve neste mês), "dinheiro_suficiente"} (07/12), "modelos": {id: [14]}, "dia_da_semana": 0 a 6 (0 = segunda), "capitao_id", "jogadores": [{"id", "apelido", "turnos": [14 ids], "proprios": bool, "x1_principal", "x1_secundario"}]}` |
 | `Jogo.previsao_semana()` | `[{"id", "apelido", "energia" (prevista em 7 dias), "turnos_de_treino", "acima_da_carga" (turnos acima de 8, que irritam), "risco_indisposicao" (0 a 1), "custo"}]`. Simula cópias: não muda nada. |
+| `Jogo.prever_agenda(modelo = null, por_jogador = {})` | **(07/12)** Previsão de um **rascunho**, com os mesmos parâmetros de `definir_agenda`, antes de salvar. `{"ok": true, "previsao": [mesmo formato de previsao_semana()]}` ou os mesmos erros de `definir_agenda`. Não grava nada, não avança o tempo e não emite `agenda_mudou`. Sem parâmetros, prevê a agenda aplicada. |
 
 A ficha do seu jogador (`listar_elenco`, `detalhe_jogador`) ganhou `"convivencia": {"indisposto", "indisposto_ate", "motivo", "x1_principal", "x1_secundario", "capitao", "promessa_ate" (0 = sem promessa), "pede_para_sair", "pede_vaga", "recusa_treinar", "pode_conversar_em" (dias; 0 = pode já), "premio_disponivel"}`.
 

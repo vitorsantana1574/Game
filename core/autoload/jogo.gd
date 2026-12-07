@@ -1288,8 +1288,12 @@ func agenda() -> Dictionary:
 			"proprios": time.agenda.get("por_jogador", {}).has(jogador.id),
 			"x1_principal": st["x1_principal"], "x1_secundario": st["x1_secundario"]})
 	var modelos: Dictionary = SistemaTreino.modelos().duplicate(true)
+	var festa: Dictionary = SistemaTreino.regras()["confraternizacao"]
+	var confraternizacao: Dictionary = {"custo": int(festa["custo"]),
+		"disponivel": int(time.convivencia.get("confraternizacao_mes", -1)) != _mes_atual(),
+		"dinheiro_suficiente": int(festa["custo"]) <= time.dinheiro}
 	return {"modelo": modelo if modelo is String else "personalizado", "modelos": modelos,
-		"tecnico_monta": time.tecnico != null,
+		"tecnico_monta": time.tecnico != null, "confraternizacao": confraternizacao,
 		"dia_da_semana": SistemaTreino.dia_da_semana(carreira.dia), "capitao_id": time.capitao_id, "jogadores": jogadores}
 
 
@@ -1300,6 +1304,32 @@ func definir_agenda(modelo: Variant = null, por_jogador: Dictionary = {}) -> Dic
 	if not bloqueio.is_empty():
 		return bloqueio
 	var time: Organizacao = carreira.organizacao
+	var erro: Dictionary = _validar_agenda(time, modelo, por_jogador)
+	if not erro.is_empty():
+		return erro
+	time.agenda = _agenda_com(time.agenda, modelo, por_jogador)
+	Eventos.agenda_mudou.emit()
+	return {"ok": true, "agenda": agenda()}
+
+
+## Previsão de 7 dias para um rascunho de agenda (mesmos parâmetros de definir_agenda), sem gravar nada,
+## sem avançar o tempo e sem emitir agenda_mudou. Sem parâmetros, prevê a agenda aplicada.
+## Retorno: {"ok": true, "previsao": [mesmo formato de previsao_semana()]} ou os erros de definir_agenda.
+func prever_agenda(modelo: Variant = null, por_jogador: Dictionary = {}) -> Dictionary:
+	if carreira == null:
+		return _erro("carreira", "sem_carreira", "Nenhuma carreira aberta.")
+	var time: Organizacao = carreira.organizacao
+	var erro: Dictionary = _validar_agenda(time, modelo, por_jogador)
+	if not erro.is_empty():
+		return erro
+	var aplicada: Dictionary = time.agenda
+	time.agenda = _agenda_com(aplicada, modelo, por_jogador)
+	var previsao: Array[Dictionary] = previsao_semana()
+	time.agenda = aplicada
+	return {"ok": true, "previsao": previsao}
+
+
+func _validar_agenda(time: Organizacao, modelo: Variant, por_jogador: Dictionary) -> Dictionary:
 	if modelo != null:
 		if modelo is String:
 			if not (SistemaTreino.modelos().has(modelo) or modelo == "do_tecnico" or modelo == "vazia"):
@@ -1317,17 +1347,22 @@ func definir_agenda(modelo: Variant = null, por_jogador: Dictionary = {}) -> Dic
 			var erro_jogador: String = SistemaTreino.validar_turnos(por_jogador[id])
 			if not erro_jogador.is_empty():
 				return _erro("por_jogador", "turnos_invalidos", erro_jogador)
+	return {}
+
+
+## Cópia da agenda com as mudanças aplicadas (não mexe na original).
+func _agenda_com(base: Dictionary, modelo: Variant, por_jogador: Dictionary) -> Dictionary:
+	var nova: Dictionary = base.duplicate(true)
 	if modelo != null:
-		time.agenda["modelo"] = modelo if modelo is String else (modelo as Array).map(func(a: Variant) -> String: return str(a))
-	var proprios: Dictionary = time.agenda.get("por_jogador", {})
+		nova["modelo"] = modelo if modelo is String else (modelo as Array).map(func(a: Variant) -> String: return str(a))
+	var proprios: Dictionary = nova.get("por_jogador", {})
 	for id: String in por_jogador:
 		if por_jogador[id] == null:
 			proprios.erase(id)
 		else:
 			proprios[id] = (por_jogador[id] as Array).map(func(a: Variant) -> String: return str(a))
-	time.agenda["por_jogador"] = proprios
-	Eventos.agenda_mudou.emit()
-	return {"ok": true, "agenda": agenda()}
+	nova["por_jogador"] = proprios
+	return nova
 
 
 ## Copia a semana de um jogador para outros.

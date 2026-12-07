@@ -887,6 +887,8 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
   - Time rico com caixa paga a multa, e aí não dá para recusar.
   - Sem resposta em 5 dias, a normal cai; a pela multa fica com a decisão do jogador (lealdade e salário).
   - Depois de uma proposta, o jogador fica 180 dias sem ser procurado, e o ego dele sobe um pouco.
+  - Quem acabou de chegar a um time rival não é revendido nos primeiros 180 dias do contrato. Isso evita o vaivém do mesmo jogador entre os ricos.
+  - Um time sem nenhum jogador de uma posição vai ao mercado por ela antes de qualquer outra carência, mesmo que alguém improvise ali.
 - **Olheiros (vale para todos):** os campeões Main e Mono de um jogador só são conhecidos por quem tem técnico com olheiro a partir de 60 (a mesma regra do jogador).
   - Sem isso, o time só sabe o que viu em partidas oficiais. Cada partida com um campeão aumenta o respeito por ele.
   - A IA bane e escolhe com essa informação. Ao avaliar jovens para contratar, o olheiro também erra mais ou menos o potencial.
