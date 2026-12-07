@@ -427,7 +427,7 @@ func _voltar() -> void:
 		match _detalhe:
 			"cancelar_contrato": _navegar(_retorno_cancelamento, _id_pessoa)
 			"renovar": _navegar("contrato_jogador", _id_pessoa)
-			"contrato_jogador", "campeoes_jogador":
+			"contrato_jogador", "campeoes_jogador", "convivencia_jogador":
 				_navegar("contratos" if _volta_perfil == "contratos" else "perfil", _id_pessoa)
 			"perfil": _navegar(_volta_perfil)
 			"comparar": _navegar("escalar")
@@ -443,6 +443,10 @@ func _montar_ficha() -> void:
 		"tecnico": _tecnico()
 		"equipe": _equipe()
 		_: _estacao()
+	var expandir: bool = _detalhe == "convivencia_jogador"
+	if _ficha.expandir_altura != expandir:
+		_ficha.expandir_altura = expandir
+		_ficha.reposicionar()
 	_ficha.ajustar_altura.call_deferred()
 
 
@@ -755,7 +759,7 @@ func _equipe() -> void:
 			_mercado_equipe()
 		"contratos":
 			_lista_contratos()
-		"perfil", "campeoes_jogador", "contrato_jogador", "renovar", "cancelar_contrato":
+		"perfil", "campeoes_jogador", "contrato_jogador", "convivencia_jogador", "renovar", "cancelar_contrato":
 			var jogador: Dictionary = Jogo.detalhe_jogador(_id_pessoa)
 			if bool(jogador.get("no_elenco", false)):
 				_perfil_jogador("Equipe", jogador)
@@ -785,13 +789,16 @@ func _lista_equipe() -> void:
 			escalar.accessibility_name = "Escalar %s" % POSICOES[posicao]
 	_texto(corpo, "Reservas", 19, Tema.VERDE)
 	var tem_reservas: bool = false
-	for jogador: Dictionary in Jogo.listar_elenco():
+	var elenco: Array[Dictionary] = Jogo.listar_elenco()
+	for jogador: Dictionary in elenco:
 		if not jogador["titular"]:
 			tem_reservas = true
 			_botao(corpo, "%s · Nível %d" % [jogador["apelido"], jogador["nivel_geral"]],
 				_navegar.bind("perfil", jogador["id"]))
 	if not tem_reservas:
 		_texto(corpo, "Sem reservas.", 17, Tema.SUAVE)
+	if not elenco.is_empty():
+		_botao(corpo, "Confraternizar", _pedir_confraternizacao)
 	_botao(corpo, "Contratos", _navegar.bind("contratos"))
 	_botao(corpo, "Ver agentes livres", _navegar.bind("mercado_equipe"))
 
@@ -909,11 +916,15 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 	corpo.add_child(abas)
 	_aba_jogador(abas, "Ficha", "perfil", id, aba)
 	_aba_jogador(abas, "Campeões", "campeoes_jogador", id, aba)
+	if not jogador.get("convivencia", {}).is_empty():
+		_aba_jogador(abas, "Convivência", "convivencia_jogador", id, aba)
 	if not contrato.is_empty():
 		_aba_jogador(abas, "Contrato", "contrato_jogador", id, aba)
 	match aba:
 		"campeoes_jogador":
 			_campeoes_jogador(corpo, jogador)
+		"convivencia_jogador":
+			_convivencia_jogador(corpo, jogador)
 		"contrato_jogador":
 			_linha(corpo, "Salário mensal", _reais(int(contrato["salario"])))
 			_linha(corpo, "Fim do contrato", "Dia %d" % int(contrato["dia_fim"]))
@@ -938,6 +949,108 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 				estado[ESTADOS[chave]] = jogador[chave]
 			_barras(corpo, estado)
 			_atributos_jogador(corpo, jogador)
+
+
+func _convivencia_jogador(corpo: VBoxContainer, jogador: Dictionary) -> void:
+	var estado: Dictionary = jogador["convivencia"]
+	var id: String = jogador["id"]
+	var capitulo: VBoxContainer = _secao_convivencia(corpo, "No elenco")
+	if estado["capitao"]:
+		Tema.selo(capitulo, "Capitão")
+	if estado["indisposto"]:
+		Tema.selo(capitulo, "Indisposto")
+		var ate: String = str(Calendario.data(estado["indisposto_ate"])["texto"])
+		_texto(capitulo, "%s · Até %s" % [estado["motivo"], ate], Tema.LEGENDA, Tema.SUAVE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if estado["pede_para_sair"]:
+		_texto(capitulo, "Pediu para sair da equipe.", Tema.LEGENDA, Tema.ALERTA)
+	if estado["pede_vaga"]:
+		_texto(capitulo, "Pediu uma vaga entre os titulares.", Tema.LEGENDA, Tema.VERDE)
+	if estado["recusa_treinar"]:
+		_texto(capitulo, "Está se recusando a treinar.", Tema.LEGENDA, Tema.ALERTA)
+	var promessa: int = estado["promessa_ate"]
+	if promessa > 0:
+		_texto(capitulo, "Tempo de jogo prometido até %s" % Calendario.data(promessa)["texto"], Tema.LEGENDA, Tema.VERDE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var rotulo_capitao: String = "Retirar da capitania" if estado["capitao"] else "Nomear capitão"
+	_botao(capitulo, rotulo_capitao, _pedir_capitao.bind(jogador))
+	var conversa: VBoxContainer = _secao_convivencia(corpo, "Conversa individual")
+	var espera: int = estado["pode_conversar_em"]
+	if espera > 0:
+		var prazo: String = "amanhã" if espera == 1 else "em %d dias" % espera
+		_texto(conversa, "Próxima conversa %s." % prazo, Tema.LEGENDA, Tema.SUAVE)
+	var acoes: HBoxContainer = HBoxContainer.new()
+	conversa.add_child(acoes)
+	var opcoes: Dictionary = {"elogiar": "Elogiar", "cobrar": "Cobrar"}
+	if not jogador["titular"] and promessa == 0:
+		opcoes["prometer"] = "Prometer tempo de jogo"
+	for tipo: String in opcoes:
+		var botao: Button = _botao(acoes, opcoes[tipo], _conversar.bind(id, tipo))
+		botao.size_flags_horizontal = SIZE_EXPAND_FILL
+		botao.add_theme_font_size_override("font_size", Tema.LEGENDA)
+		botao.disabled = espera > 0
+	var premio: VBoxContainer = _secao_convivencia(corpo, "Prêmio por desempenho")
+	if estado["premio_disponivel"]:
+		var pagamento: HBoxContainer = HBoxContainer.new()
+		premio.add_child(pagamento)
+		var valor: SpinBox = SpinBox.new()
+		valor.name = "ValorPremio"
+		valor.prefix = "R$"
+		valor.allow_greater = true
+		valor.rounded = true
+		valor.accessibility_name = "Valor do prêmio em reais"
+		valor.size_flags_horizontal = SIZE_EXPAND_FILL
+		pagamento.add_child(valor)
+		_botao(pagamento, "Dar prêmio", func() -> void: _pedir_premio(jogador, int(valor.value)))
+	else:
+		_texto(premio, "O jogador já recebeu um prêmio neste mês.", Tema.LEGENDA, Tema.SUAVE)
+
+
+func _secao_convivencia(corpo: VBoxContainer, titulo: String) -> VBoxContainer:
+	var painel: PanelContainer = PanelContainer.new()
+	painel.add_theme_stylebox_override("panel", Tema.caixa(Tema.SUPERFICIE, Tema.BORDA, 10))
+	corpo.add_child(painel)
+	var secao: VBoxContainer = VBoxContainer.new()
+	secao.add_theme_constant_override("separation", 6)
+	painel.add_child(secao)
+	_texto(secao, titulo, Tema.CORPO, Tema.VERDE)
+	return secao
+
+
+func _conversar(id: String, tipo: String) -> void:
+	var resultado: Dictionary = Jogo.conversar(id, tipo)
+	var retorno: Dictionary = {"elogiar": "Elogio registrado.", "cobrar": "Cobrança registrada.", "prometer": "Promessa registrada."}
+	_retorno_convivencia(resultado, retorno[tipo])
+
+
+func _pedir_capitao(jogador: Dictionary) -> void:
+	var tirando: bool = jogador["convivencia"]["capitao"]
+	var nome: String = jogador["apelido"]
+	var mensagem: String = "Retirar %s da capitania?" % nome if tirando else "Nomear %s como capitão?" % nome
+	var id: String = "" if tirando else jogador["id"]
+	_confirmar_compromisso("Capitania", mensagem, "Confirmar", func() -> void:
+		_retorno_convivencia(Jogo.definir_capitao(id), "Capitania atualizada."))
+
+
+func _pedir_premio(jogador: Dictionary, valor: int) -> void:
+	var id: String = jogador["id"]
+	var mensagem: String = "Pagar %s de prêmio a %s?" % [_reais(valor), jogador["apelido"]]
+	_confirmar_compromisso("Prêmio por desempenho", mensagem, "Pagar prêmio", func() -> void:
+		_retorno_convivencia(Jogo.dar_premio(id, valor), "Prêmio pago."))
+
+
+func _pedir_confraternizacao() -> void:
+	_confirmar_compromisso("Confraternização", "Reunir a equipe? A despesa será debitada do caixa do clube.",
+		"Confirmar", func() -> void:
+			_retorno_convivencia(Jogo.confraternizar(), "Confraternização realizada."))
+
+
+func _retorno_convivencia(resultado: Dictionary, sucesso: String) -> void:
+	if not resultado.get("ok", false):
+		_erro(resultado)
+		return
+	AudioUI.tocar(get_tree(), "confirmar")
+	_montar_ficha()
+	_ficha.seta.grab_focus()
+	_mostrar_aviso(sucesso)
 
 
 func _campeoes_jogador(corpo: VBoxContainer, jogador: Dictionary) -> void:
@@ -968,7 +1081,8 @@ func _aba_jogador(pai: Container, rotulo: String, destino: String, id: String, a
 	var selecionada: bool = destino == atual
 	var acao: Button = _botao(pai, rotulo, _navegar.bind(destino, id))
 	acao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	acao.add_theme_font_size_override("font_size", 17)
+	acao.add_theme_font_size_override("font_size", 15)
+	acao.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	acao.add_theme_stylebox_override("normal", Tema.caixa(
 		Color("#284437") if selecionada else FUNDO, Tema.VERDE if selecionada else Tema.BORDA, 6))
 
