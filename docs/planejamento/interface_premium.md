@@ -4,7 +4,7 @@
 
 - A **seção 1** é trabalho liberado: a lógica já está pronta e só falta a tela.
 - As **seções 2 a 6** foram aprovadas, com as mudanças da seção 7.
-- Ainda dependem do dono: o 3D em tempo real (seção 10) e o orçamento de tamanho (seção 12).
+- Em 07/12 o dono recusou o 3D em tempo real (troféus giram em quadros pré-renderizados, seção 10) e aprovou o orçamento de tamanho (seção 12).
 
 Base da análise:
 - telas atuais (sede, Liga, draft, partida, resultado), capturadas em 1920×1080;
@@ -183,7 +183,7 @@ O GPT já usa o Blender: cadeados da abertura, estilhaços da derrota, troféus 
 |---|---|---|
 | **Sede em camadas** | A sede é modelada uma vez, com câmera isométrica ortográfica fixa. Cada parte é renderizada separada: piso e paredes, móveis, primeiro plano. Saem também os passes de normal e de emissão. | Os personagens passam **entre** os móveis, com a oclusão certa. A luz do turno e o brilho das telas ficam dinâmicos no Godot, com luz 2D. Um móvel novo (Fase 2: gaming house) não obriga a refazer a imagem inteira. |
 | **Personagens da sede** | Um boneco base estilizado com 20 aparências (rosto, cabelo, pele, roupa com a cor do clube). Uma animação curta por atividade, de 12 a 24 quadros: digitar, discutir na mesa, relaxar, andar. Renderizadas em 2 direções. | Liga a agenda à tela (3.1). As 20 aparências já existem na lógica. |
-| **Troféus, cristal e prêmios** | Giro de 48 a 64 quadros, ou 3D em tempo real só nesse momento (decisão 7.2). | Cerimônia lisa e brilho que acompanha o giro. |
+| **Troféus, cristal e prêmios** | Giro pré-renderizado de 48 quadros (decidido em 07/12, seção 10). | Cerimônia lisa e brilho que acompanha o giro. |
 | **Ícones de habilidades e de itens** | Os 200 ícones de habilidade e os de itens renderizados com a mesma luz, a mesma lente e a mesma moldura. | Coerência que a geração de imagem não garante em 200 peças. |
 | **Molduras e ornamentos** | Cantoneiras e filetes metálicos com cristal, usados como `NinePatchRect`. | Dá o acabamento "premium" sem pesar. |
 | **Transições** | Sequências curtas de 1 a 1,5 s: porta da sala de jogos abrindo antes do draft, câmera descendo na arena antes da partida oficial. | A troca de tela vira passagem de lugar. |
@@ -223,11 +223,11 @@ O GPT já usa o Blender: cadeados da abertura, estilhaços da derrota, troféus 
 ## 7. Decisões do dono (04/12)
 
 1. **Liga:** o azul fica, mas a mudança não é só de cor. A Liga precisa ter peso de competição de verdade, e a Nacional precisa parecer claramente maior que a Regional. Proposta na seção 9.
-2. **Troféus em 3D em tempo real:** o dono quer ver antes de aprovar. A prévia está na seção 10.
+2. **Troféus:** a prévia em 3D em tempo real foi recusada em 07/12. O giro é pré-renderizado (seção 10).
 3. **Personagens na sede: aprovados.** Estilo realista isométrico, combinando com a arte atual, renderizados no Blender. Precisam ter proporções diferentes, para cada pessoa parecer outra, e precisam ser muitos, para o jogador sentir o peso do elenco. Detalhes na seção 11.
 4. **Seção 4 inteira aprovada:** coletiva, relatório do olheiro, notas e estatísticas, caixa de entrada, memória do clube e torcida.
 5. **Campeões:** o lote 2 segue o processo de antes, para combinar com os 30 que existem. O ideal, para o dono, seria fazer os campeões no Blender e declarar menos arte de IA. Análise na seção 11.3.
-6. **Tamanho no navegador:** ainda em planejamento. Números e proposta na seção 12.
+6. **Tamanho no navegador:** orçamento da seção 12 aprovado em 07/12.
 7. **Todo o resto do plano está aprovado.**
 
 ## 8. Ordem sugerida
@@ -259,7 +259,7 @@ A arte da arena na maquete é a atual, só tingida de azul. A final seria repint
   - linha "Ao vivo · Ano · Etapa · Rodada X de 14";
   - próximo jogo;
   - prêmio da etapa;
-  - troféu girando à direita (3D, se aprovado).
+  - troféu girando à direita, em quadros pré-renderizados.
 - **Classificação com leitura de tabela de campeonato:**
   - faixa lateral azul na zona de playoffs e laranja na zona de rebaixamento;
   - seta de quem subiu ou desceu na rodada;
@@ -282,7 +282,7 @@ A estrutura da tela é a mesma nos três degraus. O que muda é o palco.
 | Material | aço e ouro velho | azul-cristal e platina | prisma (azul, lilás e branco) |
 | Topo | baixo (≈ 200 px) | grande (≈ 320 px) | arena própria |
 | Faixa ao vivo, jogo da rodada, líderes | não | sim | sim, com as regiões |
-| Troféu | taça dourada | troféu de cristal em 3D | a definir |
+| Troféu | taça dourada | troféu de cristal girando (pré-renderizado) | a definir |
 | Entrada na tela | corte simples | vinheta de 1 s com luz varrendo a marca | abertura de transmissão |
 | Som | vinheta curta | vinheta própria | tema próprio |
 
@@ -298,20 +298,13 @@ Segue as regras da seção 6:
 - números de pontos contam;
 - a faixa ao vivo corre devagar e para quando o mouse passa por cima.
 
-## 10. Prévia do 3D em tempo real
+## 10. Troféus: giro pré-renderizado (decidido em 07/12)
 
-- **Script:** `tools/prototipos/trofeu_3d.gd`, rodando no renderizador **Compatibility**, o mesmo da versão de navegador. O vídeo foi gravado dele.
-- **O que a prévia mostra:**
-  - o troféu sobe do pedestal e gira;
-  - o cristal acende e flutua;
-  - brilhos caem em volta;
-  - o texto entra deslizando.
-- **Modelos provisórios:** feitos em código. Os finais seriam os troféus do GPT, exportados do Blender em `.glb`.
-- **Custo:**
-  - só existe nas telas da Liga e na premiação, dentro de um `SubViewport` pequeno;
-  - modelo leve: dezenas de milhares de triângulos, no máximo;
-  - pode girar com o mouse.
-- **No navegador:** precisa ser testado em máquina fraca antes de virar regra. Se pesar, a mesma cena vira um giro pré-renderizado de 48 a 64 quadros.
+- **A prévia em 3D em tempo real foi recusada** pelo dono ("não ficou bom"). O protótipo foi apagado.
+- **Os troféus giram em quadros pré-renderizados no Blender**, a partir dos modelos que o GPT já tem.
+  - Hoje o atlas de 16 quadros (`trofeu_*.webp`) mostra o troféu **se montando**, não girando. O giro completo é peça nova.
+  - Sugestão: 48 quadros numa volta inteira, cada quadro com 320 a 340 px de largura, divididos em até 2 atlas de no máximo 2048 × 2048 (seção 12.4).
+- **Onde aparece:** no topo da Liga, girando devagar; na premiação, a montagem atual seguida do giro.
 
 ## 11. Personagens
 
@@ -395,7 +388,7 @@ O `.pck` é um arquivo só. A contagem de arquivos não preocupa, mas **um pacot
 | Motor + pacote base (menus, sede sem personagens, Liga, draft, retratos) | antes do menu | **≤ 60 MB** de download |
 | Sede viva (personagens) | em segundo plano, depois do menu | ≤ 40 MB |
 | Partida (Caldeira, animações, efeitos) | em segundo plano | ≤ 40 MB |
-| Cerimônias, troféus 3D, vídeos curtos | quando a carreira chega lá | ≤ 30 MB |
+| Cerimônias, giros dos troféus, sequências curtas | quando a carreira chega lá | ≤ 30 MB |
 | **Total da versão de navegador** | | **≤ 170 MB** |
 
 **Como:** o Godot carrega pacotes extras durante o jogo (`ProjectSettings.load_resource_pack`). O jogador entra no menu com cerca de 60 MB, e o resto chega enquanto ele monta o time.
@@ -408,4 +401,4 @@ O `.pck` é um arquivo só. A contagem de arquivos não preocupa, mas **um pacot
 - **Resolução:** a arte do navegador sai em 1080p. Uma versão para baixar (Windows e Linux), que no itch.io não tem esses limites, pode levar arte em resolução maior.
 - **Medição contínua:** a cada etapa, exportar e anotar o tamanho de cada pacote. Uma peça nova entra no plano já com o tamanho.
 
-**Decisão pendente do dono:** aprovar esse orçamento, ou definir outro teto para o primeiro acesso, por exemplo 40 ou 80 MB.
+**Aprovado pelo dono em 07/12:** até 60 MB para entrar no menu e até 170 MB no total da versão de navegador.

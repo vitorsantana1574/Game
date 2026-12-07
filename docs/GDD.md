@@ -965,6 +965,8 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
   - draft com cara de transmissão;
   - pós-jogo;
   - Blender como estúdio de arte pré-renderizada.
+- **Troféus (07/12):** sem 3D em tempo real; o giro é pré-renderizado no Blender.
+- **Tamanho no navegador (07/12):** até 60 MB para chegar ao menu e até 170 MB no total. O resto vem em pacotes que carregam durante o jogo; nenhum pacote passa de 200 MB; atlas de no máximo 2048 × 2048.
 - **Campeões:** o lote 2 segue o processo de antes. O ideal é o Blender, para declarar menos arte de IA. Primeiro, um campeão de teste no Blender para comparar.
 
 ## 9. Camada de negócio (Fase 2)
@@ -1002,8 +1004,6 @@ Detalhes: **[A DEFINIR]**
 
 ## 11. Decisões em aberto
 
-- Tamanho da versão de navegador (proposta na seção 12 de [planejamento/interface_premium.md](planejamento/interface_premium.md))
-- Troféus em 3D em tempo real: o dono vai ver a prévia antes de aprovar
 - Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
 - Valores de dinheiro inicial e de cada nível de dificuldade
 - Penalidade por jogar fora da posição principal
