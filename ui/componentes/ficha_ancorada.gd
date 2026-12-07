@@ -3,8 +3,9 @@ extends Control
 
 signal voltar
 
-const Tema = preload("res://ui/temas/tema_abertura.gd")
-const BORDA: Color = Color("#789c85")
+const Tema = preload("res://ui/temas/estilo.gd")
+const Movimento = preload("res://ui/temas/movimento.gd")
+const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 
 var corpo: VBoxContainer
 var titulo: Label
@@ -29,7 +30,7 @@ func _ready() -> void:
 	add_child(_linha)
 
 	painel = PanelContainer.new()
-	painel.add_theme_stylebox_override("panel", Tema.caixa(Color("#13221cfb"), BORDA, 15))
+	painel.add_theme_stylebox_override("panel", Tema.janela())
 	add_child(painel)
 	_coluna = VBoxContainer.new()
 	_coluna.add_theme_constant_override("separation", 12)
@@ -51,6 +52,7 @@ func _ready() -> void:
 	categoria.add_theme_color_override("font_color", Tema.VERDE)
 	titulos.add_child(categoria)
 	titulo = Label.new()
+	titulo.theme_type_variation = "TituloPainel"
 	titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	titulo.add_theme_font_size_override("font_size", 29)
 	titulos.add_child(titulo)
@@ -85,13 +87,19 @@ func abrir(origem: Control, animar: bool) -> void:
 	_parar_animacao()
 	reposicionar()
 	seta.grab_focus()
+	AudioUI.tocar(get_tree(), "janela")
 	if not animar:
 		return
 	painel.modulate.a = 0.0
 	_desenhar(0.0)
-	_animacao = create_tween()
-	_animacao.tween_method(_desenhar, 0.0, 1.0, 0.13)
-	_animacao.tween_property(painel, "modulate:a", 1.0, 0.14)
+	if Movimento.reduzido():
+		_desenhar(1.0)
+		_animacao = Movimento.entrada(painel)
+	else:
+		_animacao = Movimento.criar(self).set_parallel(true)
+		var tempo: float = Movimento.PAINEL / Movimento.velocidade()
+		_animacao.tween_method(_desenhar, 0.0, 1.0, tempo)
+		_animacao.tween_property(painel, "modulate:a", 1.0, tempo)
 
 
 func reposicionar() -> void:

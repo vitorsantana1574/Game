@@ -1,6 +1,8 @@
 extends Control
 
-const Tema = preload("res://ui/temas/tema_abertura.gd")
+const Tema = preload("res://ui/temas/estilo.gd")
+const Movimento = preload("res://ui/temas/movimento.gd")
+const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const Ficha = preload("res://ui/componentes/ficha_ancorada.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const BandeiraNaSede = preload("res://ui/componentes/bandeira_na_sede.gd")
@@ -35,7 +37,7 @@ const ESTADOS: Dictionary = {
 }
 const VERMELHO: Color = Color("#ffa39b")
 const AMBAR: Color = Color("#e6c597")
-const FUNDO: Color = Color("#101a17")
+const FUNDO: Color = Tema.SUPERFICIE
 
 var _espaco: Control
 var _arte: TextureRect
@@ -71,17 +73,12 @@ var _avancando: bool
 var _saindo: bool
 var _confirmacao: ConfirmationDialog
 var _liga_visual: LigaVisual
+var _animacao_caixa: Tween
 
 
 func _ready() -> void:
 	theme = Tema.criar()
-	theme.default_font_size = 20
-	var fonte_base: Font = get_theme_font("font", "Label")
-	if fonte_base is FontFile:
-		# A sede amplia os controles em retrato depois da escala da janela.
-		var fonte: FontFile = fonte_base.duplicate()
-		fonte.multichannel_signed_distance_field = true
-		theme.default_font = fonte
+	AudioUI.instalar(get_tree())
 	var preferencias: ConfigFile = ConfigFile.new()
 	if preferencias.load("user://preferencias_apresentacao.cfg") == OK:
 		_animar = bool(preferencias.get_value("abertura", "animacao", true))
@@ -164,6 +161,7 @@ func _montar_cena() -> void:
 	cabecalho.add_child(identidade)
 	_texto(identidade, "MOBA MANAGER", 14, Tema.VERDE)
 	_nome = _texto(identidade, "", 26)
+	_nome.theme_type_variation = "TituloPainel"
 	_nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_data_compacta = _texto(identidade, "", 15, Tema.SUAVE)
 	_data_compacta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -194,7 +192,7 @@ func _montar_cena() -> void:
 	_ficha.voltar.connect(_voltar)
 	_aviso = _texto(_espaco, "", 18, Color("#ffe5be"))
 	_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_aviso.add_theme_stylebox_override("normal", Tema.caixa(Color("#30271d"), AMBAR, 10))
+	_aviso.add_theme_stylebox_override("normal", Tema.aviso(AMBAR))
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aviso.hide()
 	_tempo_aviso = Timer.new()
@@ -261,6 +259,8 @@ func _posicionar_area() -> void:
 
 
 func _atualizar_sede() -> void:
+	var anterior: int = int(_resumo.get("dinheiro", 0))
+	var exibia_saldo: bool = not _resumo.is_empty()
 	_resumo = Jogo.resumo_carreira()
 	_titulares = Jogo.titulares()
 	var dia: Dictionary = _resumo.get("data", {})
@@ -269,7 +269,17 @@ func _atualizar_sede() -> void:
 	_data.text = "%s  ·  %s" % [_data_compacta.text, dia.get("fase_nome", "")]
 	_data.tooltip_text = _data.text
 	_data_compacta.tooltip_text = _data_compacta.text
-	_dinheiro.text = "Dinheiro   %s" % _reais(int(_resumo.get("dinheiro", 0)))
+	var atual: int = int(_resumo.get("dinheiro", 0))
+	if exibia_saldo and anterior != atual:
+		AudioUI.tocar(get_tree(), "entrada" if atual > anterior else "saida")
+		if _animar and not Movimento.reduzido():
+			if _animacao_caixa and _animacao_caixa.is_running():
+				_animacao_caixa.kill()
+			_animacao_caixa = Movimento.contar(_dinheiro, anterior, atual, _escrever_saldo)
+		else:
+			_escrever_saldo(atual)
+	elif not _animacao_caixa or not _animacao_caixa.is_running():
+		_escrever_saldo(atual)
 	_atualizar_rotulo_transferencias()
 	_atualizar_compromisso(Jogo.proximo_compromisso())
 	for id: String in POSICOES:
@@ -280,6 +290,10 @@ func _atualizar_sede() -> void:
 		botao.add_theme_color_override("icon_normal_color", AMBAR if vazio else Tema.VERDE)
 		botao.add_theme_stylebox_override("normal", Tema.caixa(
 			Color("#32291e") if vazio else FUNDO, Color("#a88962") if vazio else Tema.BORDA, 5))
+
+
+func _escrever_saldo(valor: int) -> void:
+	_dinheiro.text = "Dinheiro   %s" % _reais(valor)
 
 
 func _atualizar_rotulo_transferencias() -> void:
@@ -1182,6 +1196,7 @@ func _encerrar(_dados: Dictionary) -> void:
 func _salvar() -> void:
 	var resultado: Dictionary = Jogo.salvar()
 	if bool(resultado.get("ok", false)):
+		AudioUI.tocar(get_tree(), "confirmar")
 		_mostrar_aviso("Carreira salva.")
 	else:
 		_erro(resultado)
@@ -1227,6 +1242,7 @@ func _ir_menu() -> void:
 
 
 func _erro(resultado: Dictionary) -> void:
+	AudioUI.tocar(get_tree(), "erro")
 	var mensagens: PackedStringArray = []
 	var erros: Dictionary = resultado.get("erros", {})
 	for mensagem: Variant in erros.values():

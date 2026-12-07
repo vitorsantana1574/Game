@@ -6,6 +6,8 @@ signal voltar
 const V = preload("res://ui/componentes/estilo_liga.gd")
 const RESUMO = preload("res://ui/componentes/classificacao_liga.gd")
 const BANDEIRAS = preload("res://ui/componentes/bandeira_da_carreira.gd")
+const Movimento = preload("res://ui/temas/movimento.gd")
+const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const ARENA: Texture2D = preload("res://assets/sprites/liga/arena.webp")
 const CRISTAL: Texture2D = preload("res://assets/sprites/liga/cristal_rodadas.webp")
 const PADRAO: Texture2D = preload("res://assets/sprites/liga/clubes/bandeira_padrao.webp")
@@ -51,7 +53,7 @@ func preparar(ultimo_resultado: bool = false) -> void:
 
 
 func _ready() -> void:
-	theme = V.TEMA.criar()
+	theme = V.TEMA.criar(true)
 	var fundo: ColorRect = ColorRect.new()
 	fundo.color = V.FUNDO
 	add_child(fundo)
@@ -61,9 +63,9 @@ func _ready() -> void:
 	add_child(_base)
 	resized.connect(_ajustar)
 	_ajustar()
+	AudioUI.tocar(get_tree(), _nivel)
 	if animar:
-		modulate.a = 0.3
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
+		Movimento.entrada(self, Movimento.TELA)
 
 
 func _ajustar() -> void:
@@ -135,7 +137,7 @@ func _montar() -> void:
 
 
 func _menu(pai: Node) -> void:
-	var trilho: PanelContainer = V.painel(pai, Color("#12201a"), Color("#2e4539"), 13)
+	var trilho: PanelContainer = V.painel(pai, V.PAINEL, V.BORDA, 13)
 	trilho.custom_minimum_size.x = 0 if _estreita else 178
 	var margem: BoxContainer = V.linha(trilho, 13, true)
 	var topo: BoxContainer = V.linha(margem, 10, not _estreita)
@@ -163,8 +165,8 @@ func _menu(pai: Node) -> void:
 
 func _cabecalho(pai: Node) -> void:
 	var nacional: bool = _nivel == "nacional"
-	var borda: Color = Color("#626d91") if nacional else Color("#496453")
-	var painel: PanelContainer = V.painel(pai, Color("#14281c"), borda, 0)
+	var borda: Color = Color("#626d91") if nacional else Color("#17305A")
+	var painel: PanelContainer = V.painel(pai, Color("#081631"), borda, 0)
 	painel.clip_contents = true
 	var faixa: Control = Control.new()
 	faixa.custom_minimum_size.y = 144 if _estreita else 174
@@ -174,7 +176,7 @@ func _cabecalho(pai: Node) -> void:
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	arena.modulate = Color("#a0afd6") if nacional else Color.WHITE
 	var sombra: ColorRect = ColorRect.new()
-	sombra.color = Color("#141a38a9") if nacional else Color("#0817105c")
+	sombra.color = Color("#141a38a9") if nacional else Color("#040a1670")
 	sombra.mouse_filter = MOUSE_FILTER_IGNORE
 	faixa.add_child(sombra)
 	sombra.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -187,7 +189,8 @@ func _cabecalho(pai: Node) -> void:
 	texto.size_flags_horizontal = SIZE_EXPAND_FILL
 	var subtom: Color = V.AZUL if nacional else V.MENTA
 	V.rotulo(texto, "ANO %d  ·  ETAPA %d" % [_liga.get("ano", 1), _liga.get("etapa", 1)], 14, subtom)
-	V.rotulo(texto, "Liga " + _nivel.capitalize(), 39 if _estreita else 49)
+	var titulo: Label = V.rotulo(texto, "Liga " + _nivel.capitalize(), 39 if _estreita else V.TEMA.TITULO)
+	titulo.theme_type_variation = "TituloTela"
 	V.rotulo(texto, "%s  ·  %d rodadas" % [V.TITULOS.get(_liga.get("fase", "pontos"), ""), _liga.get("rodadas", 0)], 15, subtom)
 	var premio: Dictionary = _liga.get("premios", {})
 	if premio.is_empty():
@@ -274,7 +277,7 @@ func _mostrar_rodadas(pai: BoxContainer) -> void:
 		estado = "%d de %d partidas concluídas" % [concluidos, jogos.size()] if concluidos < jogos.size() else "%d partidas concluídas" % concluidos
 	V.rotulo(titulos, estado, 14, V.SUAVE)
 	V.botao(topo, "Ir para a rodada atual", _selecionar_rodada.bind(_rodada_atual()), false, 13)
-	var barra: BoxContainer = V.linha(V.painel(pai, Color("#101e18"), V.BORDA, 8), 6)
+	var barra: BoxContainer = V.linha(V.painel(pai, Color("#071226"), V.BORDA, 8), 6)
 	var anterior: Button = V.botao(barra, "", _selecionar_rodada.bind(_rodada - 1))
 	_icone(anterior, "back.png", 17)
 	anterior.accessibility_name = "Rodada anterior"
@@ -294,7 +297,7 @@ func _mostrar_rodadas(pai: BoxContainer) -> void:
 		var a: Dictionary = jogo["a"]
 		var b: Dictionary = jogo["b"]
 		var minha: bool = a.get("eh_jogador", false) or b.get("eh_jogador", false)
-		var linha: BoxContainer = V.linha(V.painel(pai, Color("#21392d") if minha else Color("#1a2a23"), Color("#648b73") if minha else V.BORDA, 6))
+		var linha: BoxContainer = V.linha(V.painel(pai, Color("#0f2a4a") if minha else Color("#081631"), Color("#4c8dff") if minha else V.BORDA, 6))
 		_time(linha, a)
 		var placar: Button = V.botao(linha, "", _mostrar_partida.bind(jogo))
 		placar.custom_minimum_size = Vector2(176 if _estreita else 235, 57)
@@ -361,6 +364,8 @@ func _mostrar_tabela(pai: BoxContainer) -> void:
 		for chave: String in ["jogos", "vitorias", "derrotas", "saldo", "pontos"]:
 			var valor: int = fila[chave]
 			_celula(tabela, str(valor) if chave != "saldo" or valor <= 0 else "+%d" % valor, V.MENTA if chave == "pontos" else V.TEXTO)
+	if animar and not Movimento.reduzido():
+		Movimento.entrada_lista(tabela.get_children(), 7)
 	V.texto_longo(pai, "1º ao 4º · Vaga nos playoffs", 14, V.MENTA)
 	if nacional and quedas > 0:
 		V.texto_longo(pai, "Últimos %d · Rebaixamento" % quedas, 14, V.ALERTA)
@@ -399,7 +404,7 @@ func _mostrar_playoffs(pai: BoxContainer) -> void:
 
 
 func _serie(pai: Node, titulo: String, serie: Dictionary, data: int) -> void:
-	var corpo: BoxContainer = V.linha(V.painel(pai, Color("#1a2b23"), V.BORDA, 10), 6, true)
+	var corpo: BoxContainer = V.linha(V.painel(pai, Color("#081631"), V.BORDA, 10), 6, true)
 	var cab: BoxContainer = V.linha(corpo)
 	V.rotulo(cab, titulo, 17, V.TEXTO, true)
 	V.rotulo(cab, V.dia(data), 12, V.SUAVE)
@@ -442,7 +447,7 @@ func _mostrar_ficha(pai: BoxContainer) -> void:
 		return
 	var time: Dictionary = fila["time"]
 	var cor: Color = Color.from_string(str(time.get("cor", "")), V.MENTA).lightened(0.33)
-	var painel: PanelContainer = V.painel(pai, Color("#192a22"), Color("#435c4c"), 14)
+	var painel: PanelContainer = V.painel(pai, Color("#081631"), Color("#17305a"), 14)
 	painel.name = "FichaEquipe"
 	painel.custom_minimum_size.x = 0 if _estreita else 292
 	painel.size_flags_vertical = SIZE_SHRINK_BEGIN
@@ -461,11 +466,11 @@ func _mostrar_ficha(pai: BoxContainer) -> void:
 	V.rotulo(titulos, "Liga " + _nivel.capitalize(), 12, cor)
 	var nome: Label = V.texto_longo(titulos, time["nome"], 21, V.TEXTO)
 	nome.name = "NomeEquipe"
-	var medida: BoxContainer = V.linha(V.painel(corpo, Color("#122019"), V.BORDA, 7), 8)
+	var medida: BoxContainer = V.linha(V.painel(corpo, Color("#071226"), V.BORDA, 7), 8)
 	_metrica(medida, "Posição", "%dº" % fila["posicao"], V.TEXTO)
 	_metrica(medida, "Pontuação", "%d pts" % fila["pontos"], cor)
 	_metrica(medida, "Vitórias–derrotas", "%d–%d" % [fila["vitorias"], fila["derrotas"]], V.TEXTO)
-	var desempenho: BoxContainer = V.linha(V.painel(corpo, Color("#15251d"), V.BORDA, 8), 5, true)
+	var desempenho: BoxContainer = V.linha(V.painel(corpo, Color("#071226"), V.BORDA, 8), 5, true)
 	var jogos: int = fila["jogos"]
 	var vitorias: int = fila["vitorias"]
 	var percentual: int = roundi(vitorias * 100.0 / jogos) if jogos > 0 else 0
@@ -474,7 +479,7 @@ func _mostrar_ficha(pai: BoxContainer) -> void:
 	barra.value = percentual
 	barra.show_percentage = false
 	barra.custom_minimum_size.y = 7
-	barra.add_theme_stylebox_override("background", V.caixa(Color("#30473a")))
+	barra.add_theme_stylebox_override("background", V.caixa(Color("#17305a")))
 	barra.add_theme_stylebox_override("fill", V.caixa(V.MENTA.darkened(0.18)))
 	desempenho.add_child(barra)
 	V.rotulo(desempenho, "%d de %d partidas vencidas" % [vitorias, jogos], 12, V.SUAVE)
@@ -539,8 +544,8 @@ func _marca_resultado(pai: BoxContainer, jogo: Dictionary) -> void:
 	var botao: Button = V.botao(pai, "V" if venceu else "D", func() -> void: pass, false, 14)
 	botao.name = "Resultado"
 	botao.custom_minimum_size = Vector2(38, 33)
-	var borda: Color = Color("#446854") if venceu else Color("#775045")
-	botao.add_theme_stylebox_override("normal", V.caixa(Color("#233e30") if venceu else Color("#352922"), borda, 5))
+	var borda: Color = Color("#355d97") if venceu else Color("#775045")
+	botao.add_theme_stylebox_override("normal", V.caixa(Color("#1e5fb8") if venceu else Color("#352922"), borda, 5))
 	botao.add_theme_stylebox_override("hover", V.caixa(V.PAINEL.lerp(borda, 0.47), V.MENTA if venceu else V.ALERTA, 5))
 	botao.add_theme_color_override("font_color", V.MENTA if venceu else V.ALERTA)
 	botao.accessibility_name = "%s contra %s, %s" % ["Vitória" if venceu else "Derrota", rival["nome"], placar]
@@ -561,7 +566,7 @@ func _mostrar_cartao(botao: Control, meu: Dictionary, rival: Dictionary, placar:
 		return
 	_fechar_cartao()
 	_origem_cartao = botao
-	_cartao = V.painel(_base, Color("#16271f"), Color("#628975") if venceu else Color("#957469"), 12)
+	_cartao = V.painel(_base, Color("#0b1b35"), Color("#6fb6ff") if venceu else Color("#957469"), 12)
 	_cartao.name = "PlacarRecente"
 	_cartao.custom_minimum_size = Vector2(128, 128)
 	_cartao.z_index = 4
@@ -583,8 +588,7 @@ func _mostrar_cartao(botao: Control, meu: Dictionary, rival: Dictionary, placar:
 	_posicionar_cartao(_cartao, botao)
 	_posicionar_cartao.call_deferred(_cartao, botao)
 	if animar:
-		_cartao.modulate.a = 0.25
-		create_tween().tween_property(_cartao, "modulate:a", 1.0, 0.14)
+		Movimento.entrada(_cartao, Movimento.BOTAO)
 
 
 func _posicionar_cartao(painel: PanelContainer, botao: Control) -> void:
@@ -592,7 +596,11 @@ func _posicionar_cartao(painel: PanelContainer, botao: Control) -> void:
 		return
 	var centro: Vector2 = _base.get_global_transform().affine_inverse() * botao.get_global_rect().get_center()
 	var abaixo: float = centro.y + botao.size.y * 0.5 + 7
-	painel.position = Vector2(clampf(centro.x - 64, 6, _base.size.x - 134), abaixo if abaixo + 134 < _base.size.y else maxf(6, centro.y - botao.size.y * 0.5 - 135))
+	var esquerda: float = centro.x - botao.size.x / 2.0 - 136.0
+	if esquerda >= 6:
+		painel.position = Vector2(esquerda, clampf(centro.y - 64, 6, maxf(6, _base.size.y - 134)))
+	else:
+		painel.position = Vector2(clampf(centro.x - 64, 6, _base.size.x - 134), abaixo if abaixo + 134 < _base.size.y else maxf(6, centro.y - botao.size.y * 0.5 - 135))
 
 
 func _fechar_cartao() -> void:
@@ -623,6 +631,7 @@ func _trocar_nivel(nivel: String) -> void:
 	if _nivel == nivel:
 		return
 	_nivel = nivel
+	AudioUI.tocar(get_tree(), _nivel)
 	_liga = Jogo.estado_liga(_nivel)
 	_rodada = _rodada_atual()
 	_equipe = _equipe_inicial()
@@ -668,6 +677,7 @@ func _dialogo(titulo: String, largura: int = 456, ancora: Control = null) -> VBo
 	_fechar_cartao()
 	var aberta: bool = is_instance_valid(_caixa_janela)
 	if not aberta:
+		AudioUI.tocar(get_tree(), "janela")
 		_foco_janela = ancora if ancora else get_viewport().gui_get_focus_owner()
 	_fechar_janela(false)
 	_janela = ColorRect.new()
@@ -678,7 +688,8 @@ func _dialogo(titulo: String, largura: int = 456, ancora: Control = null) -> VBo
 	_janela.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 			_fechar_janela())
-	_caixa_janela = V.painel(_janela, Color("#192a22"), Color("#62806d"), 16)
+	_caixa_janela = V.painel(_janela, Color("#081631"), Color("#17305a"), 16)
+	_caixa_janela.add_theme_stylebox_override("panel", V.TEMA.janela())
 	_caixa_janela.name = "JanelaLiga"
 	var area: ScrollContainer = ScrollContainer.new()
 	area.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -694,9 +705,18 @@ func _dialogo(titulo: String, largura: int = 456, ancora: Control = null) -> VBo
 	fechar.grab_focus()
 	_posicionar_janela.call_deferred(_caixa_janela, area, corpo, ancora)
 	if animar:
-		_caixa_janela.modulate.a = 0.25
-		create_tween().tween_property(_caixa_janela, "modulate:a", 1.0, 0.16)
+		_caixa_janela.modulate.a = 0.18
+		_animar_janela.call_deferred(_caixa_janela, ancora)
 	return corpo
+
+
+func _animar_janela(janela: PanelContainer, ancora: Control) -> void:
+	if janela != _caixa_janela:
+		return
+	var origem: Vector2 = janela.size / 2.0
+	if is_instance_valid(ancora):
+		origem = janela.get_global_transform().affine_inverse() * ancora.get_global_rect().get_center()
+	Movimento.entrada(janela, Movimento.PAINEL, origem)
 
 
 func _posicionar_janela(caixa: PanelContainer, area: ScrollContainer, corpo: VBoxContainer, controle: Control) -> void:
@@ -775,6 +795,7 @@ func _mostrar_premio() -> void:
 	var nacional: bool = _nivel == "nacional"
 	var premio: Dictionary = _liga.get("premios", {})
 	var corpo: BoxContainer = _dialogo("Premiação da etapa", 435)
+	V.TEMA.moldura(_caixa_janela)
 	V.rotulo(corpo, "Liga " + _nivel.capitalize(), 15, V.AZUL if nacional else V.MENTA)
 	var fundo: Color = Color("#273451") if nacional else Color("#3a3021")
 	var palco: BoxContainer = V.linha(V.painel(corpo, fundo, V.AZUL if nacional else Color("#86724a"), 3), 2, true)
@@ -787,8 +808,10 @@ func _mostrar_premio() -> void:
 	var colocacao: Array = _liga.get("classificacao_final", [])
 	if colocacao.size() >= 2:
 		V.texto_longo(corpo, "Campeão · %s\nVice-campeão · %s" % [colocacao[0]["nome"], colocacao[1]["nome"]], 14)
-	var nota: String = "Os dois últimos da fase de pontos caem para a Liga Regional." if nacional else "Campeão e vice conquistam o acesso à Liga Nacional."
-	V.texto_longo(corpo, nota, 14)
+	var vagas: int = int(_liga.get("caem" if nacional else "sobem", 0))
+	if vagas > 0:
+		var nota: String = "%d equipes da fase de pontos caem para a Liga Regional." if nacional else "%d equipes conquistam o acesso à Liga Nacional."
+		V.texto_longo(corpo, nota % vagas, 14)
 
 
 func _animacao_atlas(pai: Node, textura: Texture2D, quadro: Vector2, tamanho: Vector2, tempo: float) -> void:

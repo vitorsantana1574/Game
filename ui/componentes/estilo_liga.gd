@@ -2,23 +2,21 @@ extends RefCounted
 ## Aparência e elementos reutilizados pelas telas da Liga.
 
 const BASE: String = "res://assets/sprites/liga/"
-const TEMA = preload("res://ui/temas/tema_abertura.gd")
-const FUNDO: Color = Color("#0e1815")
-const PAINEL: Color = Color("#17241f")
-const BORDA: Color = Color("#31493d")
-const TEXTO: Color = Color("#f0f5ef")
-const SUAVE: Color = Color("#b4c9ba")
-const MENTA: Color = Color("#bcf1cf")
-const OURO: Color = Color("#edd098")
-const ALERTA: Color = Color("#eeada1")
-const AZUL: Color = Color("#bfcdf5")
+const TEMA = preload("res://ui/temas/estilo.gd")
+const FUNDO: Color = TEMA.FUNDO
+const PAINEL: Color = TEMA.SUPERFICIE
+const BORDA: Color = TEMA.BORDA
+const TEXTO: Color = TEMA.TEXTO
+const SUAVE: Color = TEMA.SECUNDARIO
+const MENTA: Color = TEMA.AZUL
+const OURO: Color = TEMA.OURO
+const ALERTA: Color = TEMA.ALERTA
+const AZUL: Color = TEMA.AZUL
 const TITULOS: Dictionary = {"pontos": "Fase de pontos", "playoffs": "Playoffs", "encerrada": "Etapa encerrada"}
 
 
 static func caixa(fundo: Color, borda: Color = BORDA, margem: int = 0, raio: int = 8) -> StyleBoxFlat:
-	var estilo: StyleBoxFlat = TEMA.caixa(fundo, borda, margem)
-	estilo.set_corner_radius_all(raio)
-	return estilo
+	return TEMA.caixa(fundo, borda, margem, raio)
 
 
 static func painel(pai: Node, fundo: Color = PAINEL, borda: Color = BORDA, margem: int = 14) -> PanelContainer:
@@ -41,6 +39,10 @@ static func rotulo(pai: Node, texto: String, tamanho: int, cor: Color = TEXTO, f
 	novo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	novo.add_theme_color_override("font_color", cor)
 	novo.add_theme_font_size_override("font_size", tamanho)
+	if tamanho >= 38:
+		novo.theme_type_variation = "TituloTela"
+	elif tamanho >= 18:
+		novo.theme_type_variation = "NumeroGrande" if texto.left(1).is_valid_int() else "TituloPainel"
 	if flex:
 		novo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		novo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -59,10 +61,10 @@ static func botao(pai: Node, texto: String, acao: Callable, ativo: bool = false,
 	novo.text = texto
 	novo.custom_minimum_size.y = 38
 	novo.add_theme_font_size_override("font_size", tamanho)
-	novo.add_theme_stylebox_override("normal", caixa(Color("#284537") if ativo else Color("#1b2e25"), Color("#76a489") if ativo else BORDA, 7))
-	novo.add_theme_stylebox_override("hover", caixa(Color("#305141"), Color("#83b79a"), 7))
-	novo.add_theme_stylebox_override("pressed", caixa(Color("#3d654f"), MENTA, 7))
-	novo.add_theme_stylebox_override("disabled", caixa(Color("#15231d"), BORDA, 7))
+	novo.add_theme_stylebox_override("normal", caixa(Color("#153660") if ativo else TEMA.ELEVADA, TEMA.AZUL_ATIVO if ativo else BORDA, 7))
+	novo.add_theme_stylebox_override("hover", caixa(Color("#1c4072"), TEMA.AZUL_ATIVO, 7))
+	novo.add_theme_stylebox_override("pressed", caixa(TEMA.AZUL_FORTE, MENTA, 7))
+	novo.add_theme_stylebox_override("disabled", caixa(TEMA.SUPERFICIE, BORDA, 7))
 	novo.add_theme_stylebox_override("focus", caixa(Color.TRANSPARENT, OURO))
 	novo.pressed.connect(acao)
 	pai.add_child(novo)

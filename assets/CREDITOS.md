@@ -27,4 +27,8 @@
 | `sprites/liga/*trofeu*.webp` e `sprites/liga/cristal_rodadas.webp` | Taça da Regional, troféu da Nacional e cristal do seletor. Modelados e renderizados no Blender, com atlas de 16 quadros e ícones derivados das taças. | Uso autorizado no MOBA Manager. |
 | `sprites/liga/*.png` | Ícones de navegação originais da Liga. | Uso autorizado no MOBA Manager. |
 
+| `fontes/inter/` | Inter, de The Inter Project Authors. Instância regular com o repertório latino e os sinais da interface. | [SIL OFL 1.1](fontes/inter/OFL.txt), fonte do [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter). |
+| `fontes/barlow_condensed/` | Barlow Condensed, de The Barlow Project Authors. Pesos 500, 600 e 700. | [SIL OFL 1.1](fontes/barlow_condensed/OFL.txt), fonte do [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). |
+| `sprites/interface/moldura_premium.webp` | Cantoneiras de aço, frisos e cristais modelados e renderizados no Blender. | Uso autorizado no MOBA Manager. |
+
 Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial, dos retratos de campeões e da transmissão, dos ícones do placar, das ilustrações de vitória e derrota e da arte da Liga na página do jogo no itch.io.

@@ -3,6 +3,7 @@ extends Control
 const Tema = preload("res://ui/temas/tema_draft.gd")
 const Mapa = preload("res://ui/partida/mapa_caldeira.gd")
 const Reproducao = preload("res://ui/partida/reproducao_partida.gd")
+const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const PainelNarracao = preload("res://ui/partida/painel_narracao.gd")
 const PlacarTransmissao = preload("res://ui/partida/placar_transmissao.gd")
 const GraficoOuro = preload("res://ui/partida/grafico_ouro.gd")
@@ -435,6 +436,7 @@ func _mostrar_resultado() -> void:
 
 func _abrir_resultado() -> void:
 	_margens.hide()
+	AudioUI.tocar(get_tree(), "vitoria" if _partida.get("venceu", false) else "derrota")
 	_resultado.entrar()
 
 

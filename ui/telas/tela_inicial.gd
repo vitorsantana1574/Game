@@ -3,6 +3,9 @@ extends Control
 enum Tela { MENU, EQUIPE, SAVES, OPCOES, CREDITOS, SUBSTITUIR, BANDEIRA }
 
 const TemaAbertura = preload("res://ui/temas/tema_abertura.gd")
+const Estilo = preload("res://ui/temas/estilo.gd")
+const Movimento = preload("res://ui/temas/movimento.gd")
+const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const SeletorDificuldade = preload("res://ui/componentes/seletor_dificuldade.gd")
 const ListaSaves = preload("res://ui/componentes/lista_saves.gd")
 const EditorBandeira = preload("res://ui/componentes/editor_bandeira.gd")
@@ -40,6 +43,7 @@ var _foco_inicial: Control
 
 func _ready() -> void:
 	theme = TemaAbertura.criar()
+	AudioUI.instalar(get_tree())
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(PREFERENCIAS) == OK:
 		_animar = bool(config.get_value("abertura", "animacao", true))
@@ -245,11 +249,41 @@ func _montar_saves(substituir: bool = false) -> void:
 
 func _montar_opcoes() -> void:
 	var bloco: VBoxContainer = _cartao("Opções")
+	bloco.theme = Estilo.criar()
 	var escolha: CheckButton = CheckButton.new()
 	escolha.text = "Animação do menu"
 	escolha.button_pressed = _animar
 	escolha.toggled.connect(_guardar_animacao)
 	bloco.add_child(escolha)
+	var reducao: CheckButton = CheckButton.new()
+	reducao.text = "Reduzir animações"
+	reducao.button_pressed = Movimento.reduzido()
+	reducao.toggled.connect(func(ativa: bool) -> void: Movimento.configurar_reducao(ativa))
+	bloco.add_child(reducao)
+	var velocidade: OptionButton = OptionButton.new()
+	velocidade.accessibility_name = "Velocidade das transições"
+	var fatores: Array[float] = [0.75, 1.0, 1.5]
+	var rotulos: Array[String] = ["Mais lenta", "Normal", "Mais rápida"]
+	for i: int in range(fatores.size()):
+		velocidade.add_item(rotulos[i])
+		if is_equal_approx(fatores[i], Movimento.velocidade()):
+			velocidade.select(i)
+	velocidade.item_selected.connect(func(indice: int) -> void: Movimento.configurar_velocidade(fatores[indice]))
+	_texto(bloco, "Velocidade das transições", Estilo.LEGENDA, Estilo.SECUNDARIO)
+	bloco.add_child(velocidade)
+	var audio: Node = AudioUI.instalar(get_tree())
+	for id: String in AudioUI.CANAIS:
+		var nome: String = {"geral": "Volume geral", "efeitos": "Efeitos", "musica": "Música"}[id]
+		_texto(bloco, nome, Estilo.LEGENDA, Estilo.SECUNDARIO)
+		var volume: HSlider = HSlider.new()
+		volume.name = "Volume_" + id
+		volume.accessibility_name = nome
+		volume.custom_minimum_size.y = 23
+		volume.max_value = 1.0
+		volume.step = 0.01
+		volume.value = audio.volume(id)
+		volume.value_changed.connect(func(valor: float) -> void: audio.definir_volume(id, valor))
+		bloco.add_child(volume)
 	_foco_inicial = escolha
 	_botao(bloco, "Voltar", abrir.bind(Tela.MENU))
 
@@ -417,6 +451,7 @@ func _rotulo_erro(pai: Container) -> Label:
 func _guardar_animacao(ativa: bool) -> void:
 	_animar = ativa
 	var config: ConfigFile = ConfigFile.new()
+	config.load(PREFERENCIAS)
 	config.set_value("abertura", "animacao", ativa)
 	config.save(PREFERENCIAS)
 
