@@ -9,6 +9,7 @@ const BandeiraNaSede = preload("res://ui/componentes/bandeira_na_sede.gd")
 const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
 const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
 const LigaVisual = preload("res://ui/telas/tela_liga.gd")
+const AgendaVisual = preload("res://ui/telas/tela_agenda.gd")
 const ARTE: String = "res://assets/sprites/sede/aurora.webp"
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
 const DRAFT: String = "res://ui/telas/tela_draft.tscn"
@@ -73,6 +74,7 @@ var _avancando: bool
 var _saindo: bool
 var _confirmacao: ConfirmationDialog
 var _liga_visual: LigaVisual
+var _agenda_visual: AgendaVisual
 var _animacao_caixa: Tween
 
 
@@ -378,7 +380,7 @@ func _mostrar_aviso(mensagem: String) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if is_instance_valid(_liga_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
+	if is_instance_valid(_liga_visual) or is_instance_valid(_agenda_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_voltar()
@@ -458,6 +460,8 @@ func _calendario() -> void:
 		_texto(corpo, str(dia.get("fase_nome", "")), 19, Tema.SUAVE)
 	_mostrar_compromisso(corpo, compromisso)
 	_botao(corpo, "Abrir Liga", _abrir_liga)
+	if not hoje:
+		_botao(corpo, "Agenda semanal", _abrir_agenda)
 	var liga: Dictionary = Jogo.estado_liga()
 	var ultimo: Dictionary = Classificacao.ultimo_resultado(liga)
 	if not ultimo.is_empty():
@@ -469,6 +473,8 @@ func _calendario() -> void:
 	_linha(corpo, "Transferências", "Abertas" if _janela_aberta() else "Fechadas")
 	_botao(corpo, "Avançar dia", _avancar, true)
 	_botao(corpo, "Avançar até o próximo evento", _avancar.bind(true))
+	if hoje:
+		_botao(corpo, "Agenda semanal", _abrir_agenda)
 
 
 func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void:
@@ -509,6 +515,26 @@ func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void
 		botao.add_theme_font_size_override("font_size", 16)
 
 
+func _abrir_agenda() -> void:
+	if _fim or _saindo or is_instance_valid(_agenda_visual):
+		return
+	_agenda_visual = AgendaVisual.new()
+	_agenda_visual.name = "Agenda"
+	_agenda_visual.voltar.connect(_fechar_agenda)
+	_espaco.hide()
+	_topo.hide()
+	_rodape.hide()
+	add_child(_agenda_visual)
+	_agenda_visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _fechar_agenda() -> void:
+	_agenda_visual.hide()
+	_agenda_visual.queue_free()
+	_agenda_visual = null
+	_restaurar_quadro()
+
+
 func _abrir_liga(ultimo_resultado: bool = false) -> void:
 	if _fim or _saindo or is_instance_valid(_liga_visual):
 		return
@@ -528,6 +554,10 @@ func _fechar_liga() -> void:
 	_liga_visual.hide()
 	_liga_visual.queue_free()
 	_liga_visual = null
+	_restaurar_quadro()
+
+
+func _restaurar_quadro() -> void:
 	_espaco.show()
 	_topo.show()
 	_rodape.show()
