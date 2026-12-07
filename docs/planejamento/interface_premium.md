@@ -1,6 +1,6 @@
 # Plano de interface, animação e arte
 
-**Roteiro pronto para o GPT:** [prompt_gpt_interface.md](prompt_gpt_interface.md)
+**Roteiro pronto para o GPT:** [prompt_gpt_interface.md](prompt_gpt_interface.md) · **Maquetes de todas as telas:** [maquetes/](maquetes/)
 
 **Data:** 04/12/2026 · **Autor:** Claude · **Status:** aprovado pelo dono em 04/12, com as ressalvas da seção 7
 

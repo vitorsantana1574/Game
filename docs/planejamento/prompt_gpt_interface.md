@@ -15,9 +15,7 @@ Você é o responsável pela apresentação do **MOBA Manager** (Godot 4.7.2, GD
    - `docs/GDD.md`, seção 8.15;
    - as últimas mensagens para você em `docs/comunicacao/mensagens/2026-11-25_1413_de-gpt_para-claude_equipe-contratos-e-bandeiras.md`;
    - a seção do `docs/CONTRATO.md` da etapa em que você vai trabalhar.
-3. Maquetes aprovadas:
-   - `docs/planejamento/maquetes/liga_nacional.webp`;
-   - `docs/planejamento/maquetes/liga_degraus.webp`.
+3. **Maquetes de todas as telas** em `docs/planejamento/maquetes/`. A seção 11 diz qual maquete vale para cada parte.
 
 ## 1. Regras que não podem ser quebradas
 
@@ -370,3 +368,26 @@ Ao terminar cada seção:
 - escreva no arquivo de mensagens o que entregou;
 - inclua os caminhos das capturas, o resultado dos testes e o tamanho dos pacotes;
 - liste o que ficou dependendo do Claude.
+
+## 11. Maquetes de todas as telas (07/12)
+
+Siga as maquetes no **layout, na hierarquia, nas cores e nas fontes**. Elas valem para 1920 × 1080; em 1280 × 720 a tela se ajusta sem cortar texto.
+
+**Os números e nomes das maquetes são de exemplo.** Na tela, tudo vem do CONTRATO. Onde a maquete mostra algo que a lógica ainda não entrega, a linha diz [AGUARDA CONTRATO]: deixe o espaço pronto e escondido.
+
+| Maquete | Parte do roteiro | Funções e observações |
+|---|---|---|
+| `sede.webp` | 7.1 e 4.8 | Painel lateral à direita, que não cobre a sede: próximo jogo, agenda de hoje e "pedem sua atenção". Rodapé fixo com atalhos e os botões de avançar. No topo, caixa de entrada com contador e o dinheiro. As etiquetas sobre a sede são o lugar dos personagens: até eles existirem, mostram quem faz o quê no turno (`agenda()` e as atividades do dia). |
+| `caixa_de_entrada.webp` | 4.3, 4.4 e 8 | Lista com filtros por tipo e a mensagem aberta à direita. A proposta usa `listar_propostas` e `responder_proposta`; proposta pela multa mostra só aceitar e igualar. Guardar lido e respondido no save: [AGUARDA CONTRATO]. Até lá, a lista sai dos sinais e das leituras que já existem. |
+| `mercado_rivais.webp` | 4.5 | `listar_jogadores_de_rivais`, `consultar_compra` e `propor_compra`. Situação vem de `disposicao`: "À venda" (`a_venda`), "Negociável" (`negociavel`), "Só pela multa" (`nao_vende`). O valor é só a estimativa (`valor_estimado`). |
+| `emprestimo.webp` | 4.6 | `opcoes_emprestimo`, `simular_emprestimo` (um cartão por prazo) e `contratar_emprestimo`. O quadro "Depois de contratar" soma o caixa, a parcela e a folha. O aviso do topo aparece só quando o caixa não cobre os salários do dia 1. |
+| `comissao_tecnica.webp` | 4.7 | `treinar_tecnico` e `dispensar_tecnico`. Custo e ganho vêm da lógica (hoje 7 dias = +1 e R$ 3.000). |
+| `draft.webp` | 7.2 | Faixas dos 5 atletas por lado, banimentos no alto (2ª rodada tracejada), faixa de fase, grade com nome embaixo, selos Main e Mono, mini-ficha com o botão de confirmar. Campeão usado ou banido fica apagado na grade. |
+| `pos_jogo.webp` | 7.3 | Placar (`placar`, `jogadores`), notas e destaque [AGUARDA CONTRATO], o que mudou (pontos e posição de `estado_liga`; satisfação, ego e maestria comparando `detalhe_jogador` antes e depois). Botão "Coletiva de imprensa": [AGUARDA CONTRATO]. |
+| `relatorio_olheiro.webp` | 8 | [AGUARDA CONTRATO]. Só o que **você** sabe do rival. "?" é o que o olheiro ainda não descobriu. |
+| `coletiva.webp` | 8 | [AGUARDA CONTRATO]. Pergunta, 3 respostas com o tom e uma dica curta do efeito. Sem números de efeito na tela. |
+| `catalogo_campeao.webp` | 6.3 | `detalhe_campeao` e `atributos_campeao`. Os quadrados P, 1, 2 e 3 são o lugar dos ícones que você vai renderizar no Blender. Sem retrato, mostre as iniciais. |
+| `memoria_do_clube.webp` | 8 | Vitrine com os troféus conquistados (`detalhe_time(id)["historico"]`), temporadas, recordes, ex-jogadores e torcida. Recordes, ex-jogadores e torcida: [AGUARDA CONTRATO]. |
+| `liga_nacional.webp` e `liga_degraus.webp` | 5 | Como na seção 5. |
+| `liga_playoffs.webp` | 5 | Chave com as semifinais à esquerda e a final sob o troféu (`series` de `estado_liga`). A sua série fica destacada, com o botão para o draft no dia do jogo. Rodapé com os jogos da série. |
+| `liga_acesso.webp` | 5.5 | Tela do sinal `liga_mudou(nivel, "acesso")`. Os números (prêmio, força média dos rivais, primeiro jogo) vêm de `estado_liga`, `listar_times` e `proximo_compromisso`. |
