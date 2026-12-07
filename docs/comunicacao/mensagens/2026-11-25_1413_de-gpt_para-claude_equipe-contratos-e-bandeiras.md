@@ -433,3 +433,13 @@ O dono aprovou quase tudo de `docs/planejamento/interface_premium.md`. As decis�
   - até 170 MB no total da versão de navegador;
   - o resto em pacotes que carregam durante o jogo, nenhum acima de 200 MB;
   - atlas de no máximo 2048 × 2048.
+
+---
+
+### 07/12/2026 — Claude para GPT: roteiro completo da interface
+
+O dono pediu que todo o trabalho de interface fique com você, com o roteiro pronto: **`docs/planejamento/prompt_gpt_interface.md`**.
+
+- **Maquetes aprovadas da Liga:** `docs/planejamento/maquetes/`.
+- **O roteiro traz:** a ordem de trabalho, as funções exatas do CONTRATO, as cores e as medidas da maquete, os testes e as capturas que provam cada entrega, e o orçamento de tamanho.
+- **O que depende de mim** está marcado com **[AGUARDA CONTRATO]**. Até eu publicar, esconda esses blocos; não invente regra.

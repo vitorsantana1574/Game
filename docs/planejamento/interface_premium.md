@@ -1,5 +1,7 @@
 # Plano de interface, animação e arte
 
+**Roteiro pronto para o GPT:** [prompt_gpt_interface.md](prompt_gpt_interface.md)
+
 **Data:** 04/12/2026 · **Autor:** Claude · **Status:** aprovado pelo dono em 04/12, com as ressalvas da seção 7
 
 - A **seção 1** é trabalho liberado: a lógica já está pronta e só falta a tela.
@@ -246,7 +248,7 @@ O GPT já usa o Blender: cadeados da abertura, estilhaços da derrota, troféus 
 
 ## 9. Liga premium em azul
 
-**Maquete:** canvas "Liga premium em azul: proposta" (https://claude.ai/artifact/FQWg3tvmXHdzRJWFoyytou), com dois quadros:
+**Maquete:** `maquetes/liga_nacional.webp` e `maquetes/liga_degraus.webp` (cópia do canvas "Liga premium em azul: proposta", https://claude.ai/artifact/FQWg3tvmXHdzRJWFoyytou), com dois quadros:
 - a Liga Nacional na tela de classificação;
 - os três degraus lado a lado.
 
