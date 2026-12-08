@@ -51,6 +51,8 @@ var campeoes: Array[Dictionary] = []
 
 ## Livro de lançamentos (entradas e saídas de dinheiro), do mais antigo para o mais novo.
 ## Cada item: {"dia", "descricao", "valor", "categoria"}. Guarda só os últimos MAXIMO_LANCAMENTOS.
+## Vida do clube do jogador (SistemaClube, 08/12): torcida, memória, caixa de entrada e coletiva.
+var clube: Dictionary = {}
 var lancamentos: Array[Dictionary] = []
 const MAXIMO_LANCAMENTOS: int = 200
 
@@ -158,6 +160,7 @@ func para_dicionario() -> Dictionary:
 		"contador_propostas": contador_propostas,
 		"bloqueios_proposta": bloqueios_proposta,
 		"campeoes": campeoes,
+		"clube": clube,
 	}
 
 
@@ -219,6 +222,7 @@ static func de_dicionario(dados: Dictionary) -> Carreira:
 	carreira.contador_propostas = int(dados.get("contador_propostas", 0))
 	for id: String in dados.get("bloqueios_proposta", {}):
 		carreira.bloqueios_proposta[id] = int(dados["bloqueios_proposta"][id])
+	carreira.clube = (dados.get("clube", {}) as Dictionary).duplicate(true)
 	for item: Dictionary in dados.get("campeoes", []):
 		carreira.campeoes.append({"ano": int(item["ano"]), "etapa": int(item["etapa"]), "liga": str(item["liga"]),
 			"campeao": str(item["campeao"]), "vice": str(item["vice"])})

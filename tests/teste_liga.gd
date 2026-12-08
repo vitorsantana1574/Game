@@ -132,6 +132,55 @@ func teste_tabela_e_desempates() -> void:
 	executor.verificar(_posicao(tabela, "e") < _posicao(tabela, "f"), "com os mesmos pontos, o saldo maior fica na frente")
 
 
+func teste_posicao_anterior_forma_e_jogo_da_rodada() -> void:
+	var liga: Liga = _liga_de_teste()
+	executor.igual(SistemaLiga.ultima_rodada_jogada(liga), 0, "nenhuma rodada jogada")
+	var tabela0: Array[Dictionary] = SistemaLiga.tabela(liga)
+	var antes0: Dictionary = SistemaLiga.posicoes_anteriores(liga, tabela0)
+	executor.verificar(tabela0.all(func(l: Dictionary) -> bool: return antes0[l["id"]] == l["posicao"]), "sem jogos, posição anterior = atual")
+	# Joga a rodada 1 inteira com o primeiro de cada jogo vencendo.
+	for jogo: Dictionary in liga.jogos.filter(func(j: Dictionary) -> bool: return int(j["rodada"]) == 1):
+		jogo["resultado"] = _resultado(jogo["a"], jogo["b"], 10, 5, 1800)
+	var tabela1: Array[Dictionary] = SistemaLiga.tabela(liga)
+	var antes1: Dictionary = SistemaLiga.posicoes_anteriores(liga, tabela1)
+	executor.verificar(tabela1.all(func(l: Dictionary) -> bool: return antes1[l["id"]] == l["posicao"]), "depois só da 1ª rodada, sem setas")
+	# Rodada 2: o último colocado vence com folga e sobe.
+	var ultimo: String = tabela1[7]["id"]
+	for jogo: Dictionary in liga.jogos.filter(func(j: Dictionary) -> bool: return int(j["rodada"]) == 2):
+		var vence: String = ultimo if (jogo["a"] == ultimo or jogo["b"] == ultimo) else jogo["a"]
+		var perde: String = jogo["b"] if vence == jogo["a"] else jogo["a"]
+		jogo["resultado"] = _resultado(vence, perde, 30 if vence == ultimo else 10, 2 if vence == ultimo else 5, 1800)
+	var tabela2: Array[Dictionary] = SistemaLiga.tabela(liga)
+	var antes2: Dictionary = SistemaLiga.posicoes_anteriores(liga, tabela2)
+	executor.igual(antes2[ultimo], 8, "antes da rodada 2 ele era o 8º")
+	executor.verificar(_posicao(tabela2, ultimo) < 8, "e subiu na tabela")
+	var igual_antes: Array[Dictionary] = SistemaLiga.tabela_antes_da_rodada(liga, 2)
+	executor.igual(_posicao(igual_antes, ultimo), 8, "tabela antes da rodada 2 = tabela depois da rodada 1")
+	var forma: Dictionary = SistemaLiga.forma(liga)
+	executor.igual(forma[ultimo], ["D", "V"], "forma em ordem do mais antigo ao mais recente")
+	executor.verificar(forma.values().all(func(f: Array) -> bool: return f.size() == 2), "dois jogos para cada um")
+	# Jogo da rodada 3: o de menor soma de posições entre os jogos ainda não jogados.
+	var destaque: Dictionary = SistemaLiga.jogo_da_rodada(liga, 3, tabela2)
+	executor.verificar(not destaque.is_empty() and int(destaque["rodada"]) == 3, "há um jogo da rodada 3")
+	var soma_destaque: int = _posicao(tabela2, destaque["a"]) + _posicao(tabela2, destaque["b"])
+	for jogo: Dictionary in liga.jogos.filter(func(j: Dictionary) -> bool: return int(j["rodada"]) == 3):
+		executor.verificar(_posicao(tabela2, jogo["a"]) + _posicao(tabela2, jogo["b"]) >= soma_destaque, "nenhum jogo da rodada reúne times mais bem colocados")
+	executor.verificar(SistemaLiga.jogo_da_rodada(liga, 2, tabela2).is_empty(), "rodada já jogada não tem jogo da rodada")
+	# Forma guarda no máximo 5 jogos.
+	for r: int in range(3, 9):
+		for jogo: Dictionary in liga.jogos.filter(func(j: Dictionary) -> bool: return int(j["rodada"]) == r):
+			jogo["resultado"] = _resultado(jogo["a"], jogo["b"], 10, 5, 1800)
+	executor.verificar(SistemaLiga.forma(liga).values().all(func(f: Array) -> bool: return f.size() == 5), "forma com no máximo 5 jogos")
+
+
+func teste_estado_liga_traz_os_dados_novos() -> void:
+	var estado: Dictionary = Jogo.estado_liga()
+	executor.verificar(estado["tabela"].all(func(l: Dictionary) -> bool: return l.has("posicao_anterior") and l.has("forma")), "cada linha tem posicao_anterior e forma")
+	executor.verificar(estado.has("jogo_da_rodada"), "estado_liga traz o jogo da rodada")
+	var jr: Dictionary = estado["jogo_da_rodada"]
+	executor.verificar(not jr.is_empty() and jr.has("posicao_a") and jr.has("pontos_b") and int(jr["rodada"]) == int(estado["rodada_atual"]), "jogo da rodada é da próxima rodada, com posição e pontos")
+
+
 func teste_playoffs_e_colocacao() -> void:
 	var liga: Liga = _liga_de_teste()
 	var forca: Dictionary = {"a": 8, "b": 7, "c": 6, "d": 5, "e": 4, "f": 3, "g": 2, "h": 1}

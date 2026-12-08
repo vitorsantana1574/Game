@@ -13,6 +13,12 @@ var _dificuldade: String = "normal"
 var _propostas: Array[String] = []
 
 
+var _torcida_mes: Array = []
+var _reputacao_mes: Array = []
+var _coletivas: int = 0
+var _respostas: Dictionary = {}
+
+
 func _initialize() -> void:
 	await process_frame
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -43,12 +49,27 @@ func _initialize() -> void:
 	root.get_node("Eventos").etapa_encerrada.connect(func(resumo: Dictionary) -> void: etapas.append(resumo))
 	root.get_node("Eventos").proposta_recebida.connect(func(p: Dictionary) -> void:
 		_propostas.append("%s por %s: R$ %d%s" % [p["time"]["sigla"], p["apelido"], p["valor"], " (multa)" if p["pela_multa"] else ""]))
+	var acaso: RandomNumberGenerator = RandomNumberGenerator.new()
+	acaso.seed = 7
+	root.get_node("Eventos").coletiva_aberta.connect(func(col: Dictionary) -> void:
+		_coletivas += 1
+		if acaso.randf() < 0.25:
+			jogo.pular_coletiva()
+			return
+		for pergunta: Dictionary in col["perguntas"]:
+			var respostas: Array = pergunta["respostas"]
+			var escolha: Dictionary = respostas[acaso.randi_range(0, respostas.size() - 1)]
+			_respostas[escolha["id"]] = int(_respostas.get(escolha["id"], 0)) + 1
+			jogo.responder_coletiva(pergunta["id"], escolha["id"]))
 	var total_dias: int = _anos * 360
 	for dia: int in range(total_dias):
 		jogo.avancar_dia(1)
 		_reforcar_meu_time(jogo, c)
 		for time: Organizacao in c.rivais.values():
 			dinheiro_minimo[time.id] = mini(int(dinheiro_minimo.get(time.id, time.dinheiro)), time.dinheiro)
+		if Calendario.dia_do_ano(c.dia) % 30 == 0:
+			_torcida_mes.append(int(round(float(SistemaClube.estado(c)["torcida"]))))
+			_reputacao_mes.append(int(round(c.organizacao.reputacao)))
 		if Calendario.dia_do_ano(c.dia) == 360:
 			evolucao.append(_forca_media_por_liga(c))
 			_mostrar_times(c, "Fim do ano %d" % Calendario.ano(c.dia))
@@ -60,6 +81,7 @@ func _initialize() -> void:
 	_relatorio_dinheiro(c, dinheiro_minimo)
 	_relatorio_mercado(c)
 	_relatorio_jogadores(c)
+	_relatorio_clube(jogo, c)
 	quit()
 
 
@@ -186,6 +208,25 @@ func _relatorio_jogadores(c: Carreira) -> void:
 	niveis.sort()
 	print("  idade: mediana %d (min %d, max %d) · nível: mediana %.0f (min %.0f, max %.0f) · %d jogadores" % [
 		idades[idades.size() / 2], idades[0], idades[-1], niveis[niveis.size() / 2], niveis[0], niveis[-1], idades.size()])
+
+
+func _relatorio_clube(jogo: Node, c: Carreira) -> void:
+	print("\n== Vida do clube")
+	print("  torcida por mês: %s" % str(_torcida_mes))
+	print("  reputação por mês: %s" % str(_reputacao_mes))
+	print("  coletivas abertas: %d · respostas: %s" % [_coletivas, str(_respostas)])
+	var satisfacao: Array = c.organizacao.elenco.map(func(j: Jogador) -> int: return int(round(j.satisfacao)))
+	print("  satisfação do elenco no fim: %s" % str(satisfacao))
+	var memoria: Dictionary = jogo.memoria_do_clube()
+	print("  recordes: %s" % str(memoria["recordes"]))
+	print("  ex-jogadores: %d · acessos: %d · títulos: %d" % [memoria["ex_jogadores"].size(), memoria["acessos"], memoria["titulos"].size()])
+	var caixa_dados: Dictionary = jogo.caixa_de_entrada("", 1000)
+	var caixa: Array = caixa_dados["mensagens"]
+	var por_tipo: Dictionary = {}
+	for m: Dictionary in caixa:
+		por_tipo[m["tipo"]] = int(por_tipo.get(m["tipo"], 0)) + 1
+	print("  caixa: %d mensagens (%d não lidas) · por tipo: %s" % [caixa.size(),
+		caixa.filter(func(m: Dictionary) -> bool: return not m["lida"]).size(), str(por_tipo)])
 
 
 func _serie(valores: Array) -> String:

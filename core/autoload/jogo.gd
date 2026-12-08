@@ -19,6 +19,11 @@ var saves: SistemaSaves = SistemaSaves.new()
 
 # --- Leitura -----------------------------------------------------------------
 
+
+func _ready() -> void:
+	_ligar_caixa()
+
+
 func tem_carreira() -> bool:
 	return carreira != null
 
@@ -448,6 +453,8 @@ func simular_partida_do_draft(opcoes: Dictionary = {}) -> Dictionary:
 		"decisiva": decisiva})
 	partida["lado_jogador"] = _lado_jogador
 	partida["venceu"] = Draft.LADOS[int(partida["vencedor"])] == _lado_jogador
+	partida["notas"] = Estatisticas.notas(partida)
+	partida["destaque"] = Estatisticas.destaque(partida, partida["notas"])
 	partida["treino"] = not _draft_oficial
 	partida["oficial"] = _draft_oficial
 	var avisos: Array[Dictionary] = []
@@ -552,9 +559,15 @@ func estado_liga(nivel: String = "") -> Dictionary:
 	if liga == null:
 		return {}
 	var tabela: Array[Dictionary] = []
-	for linha: Dictionary in SistemaLiga.tabela(liga, GestaoLiga._anteriores(carreira, liga)):
+	var anteriores: Dictionary = GestaoLiga._anteriores(carreira, liga)
+	var tabela_atual: Array[Dictionary] = SistemaLiga.tabela(liga, anteriores)
+	var antes: Dictionary = SistemaLiga.posicoes_anteriores(liga, tabela_atual, anteriores)
+	var forma: Dictionary = SistemaLiga.forma(liga)
+	for linha: Dictionary in tabela_atual:
 		var item: Dictionary = linha.duplicate()
 		item["time"] = GestaoLiga.nome_do_time(carreira, linha["id"])
+		item["posicao_anterior"] = int(antes.get(linha["id"], linha["posicao"]))
+		item["forma"] = forma.get(linha["id"], [])
 		tabela.append(item)
 	var jogos: Array[Dictionary] = []
 	var rodada_atual: int = 0
@@ -569,11 +582,238 @@ func estado_liga(nivel: String = "") -> Dictionary:
 	for id: String in liga.classificacao_final:
 		classificacao.append(GestaoLiga.nome_do_time(carreira, id))
 	var premios: Dictionary = Dados.liga()["premios"][liga.nivel]
-	return {"nivel": liga.nivel, "ano": liga.ano, "etapa": liga.etapa, "fase": liga.fase, "minha_liga": liga.times.has(Organizacao.ID_JOGADOR),
+	var destaque: Dictionary = {}
+	if rodada_atual > 0:
+		var jogo_destaque: Dictionary = SistemaLiga.jogo_da_rodada(liga, rodada_atual, tabela_atual)
+		if not jogo_destaque.is_empty():
+			destaque = GestaoLiga.jogo_publico(carreira, liga, jogo_destaque)
+			for lado: String in ["a", "b"]:
+				var linha_lado: Array = tabela_atual.filter(func(l: Dictionary) -> bool: return l["id"] == jogo_destaque[lado])
+				destaque["posicao_" + lado] = int(linha_lado[0]["posicao"]) if not linha_lado.is_empty() else 0
+				destaque["pontos_" + lado] = int(linha_lado[0]["pontos"]) if not linha_lado.is_empty() else 0
+	return {"nivel": liga.nivel, "jogo_da_rodada": destaque, "lideres": _lideres_publicos(liga), "ano": liga.ano, "etapa": liga.etapa, "fase": liga.fase, "minha_liga": liga.times.has(Organizacao.ID_JOGADOR),
 		"tabela": tabela, "rodada_atual": rodada_atual, "rodadas": 14, "jogos": jogos, "series": series,
 		"dia_semifinal": SistemaLiga.dia_semifinal(liga), "dia_final": SistemaLiga.dia_final(liga),
 		"classificacao_final": classificacao, "premios": {"campeao": int(premios["campeao"]), "vice": int(premios["vice"])},
 		"sobem": int(Dados.liga()["acesso"]["sobem"]), "caem": int(Dados.liga()["acesso"]["caem"])}
+
+
+# --- Vida do clube (08/12): coletiva, relatório do olheiro, memória, torcida e caixa de entrada -------
+
+## A coletiva de hoje, depois de um jogo oficial seu: {"dia", "rival", "placar", "venceu", "torcida", "reputacao",
+## "perguntas": [{"id", "texto", "respondida": id da resposta ou "", "respostas": [{"id", "tom", "texto", "dica"}]}]}.
+## {} se não houver. Vale só no dia do jogo.
+func coletiva() -> Dictionary:
+	if carreira == null:
+		return {}
+	return SistemaClube.coletiva_publica(carreira)
+
+
+## Responde uma pergunta da coletiva. Os efeitos (satisfação, ego, lealdade, torcida) valem na hora.
+func responder_coletiva(pergunta_id: String, resposta_id: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var r: Dictionary = SistemaClube.responder_coletiva(carreira, pergunta_id, resposta_id)
+	match str(r.get("erro", "")):
+		"sem_coletiva":
+			return _erro("coletiva", "sem_coletiva", "Não há coletiva hoje.")
+		"ja_respondida":
+			return _erro("pergunta", "ja_respondida", "Esta pergunta já foi respondida.")
+		"pergunta_invalida":
+			return _erro("pergunta", "pergunta_invalida", "Pergunta desconhecida.")
+		"resposta_invalida":
+			return _erro("resposta", "resposta_invalida", "Resposta desconhecida.")
+	Eventos.elenco_mudou.emit()
+	Eventos.caixa_mudou.emit()
+	return r
+
+
+## Pula a coletiva de hoje (sem efeito nenhum).
+func pular_coletiva() -> Dictionary:
+	if carreira == null or not SistemaClube.pular_coletiva(carreira):
+		return _erro("coletiva", "sem_coletiva", "Não há coletiva hoje.")
+	Eventos.caixa_mudou.emit()
+	return {"ok": true}
+
+
+## O que o seu olheiro sabe de um rival (sem id: o adversário do próximo jogo). {} se não houver rival.
+## Formato no CONTRATO 2.10. Nunca mostra o que o rival sabe de você.
+func relatorio_olheiro(time_id: String = "") -> Dictionary:
+	if carreira == null or carreira.ligas.size() < 2:
+		return {}
+	var id: String = time_id
+	if id.is_empty():
+		var proximo: Dictionary = proximo_compromisso()
+		if proximo.is_empty():
+			return {}
+		id = str(proximo["adversario"]["id"])
+	var time: Organizacao = carreira.rivais.get(id)
+	if time == null:
+		return {}
+	return SistemaClube.relatorio(carreira, time)
+
+
+## Memória do clube: temporadas, títulos, acessos, recordes, ex-jogadores, torcida e reputação.
+func memoria_do_clube() -> Dictionary:
+	if carreira == null:
+		return {}
+	return SistemaClube.memoria_publica(carreira)
+
+
+## Caixa de entrada: {"mensagens": [{"id", "dia", "tipo", "categoria", "titulo", "texto", "lida", "pede_resposta",
+## "respondida", "ref"}], "nao_lidas", "pedem_resposta"}. categoria: "" (todas), "pedem_resposta", "proposta",
+## "elenco", "liga", "mercado", "financas" ou "clube". Da mais nova para a mais antiga.
+func caixa_de_entrada(categoria: String = "", limite: int = 100) -> Dictionary:
+	if carreira == null:
+		return {"mensagens": [], "nao_lidas": 0, "pedem_resposta": 0}
+	return SistemaClube.caixa_publica(carreira, categoria, limite)
+
+
+func marcar_mensagem_lida(id: String) -> Dictionary:
+	if carreira == null or not SistemaClube.marcar_lida(carreira, id):
+		return _erro("mensagem", "mensagem_inexistente", "Mensagem não encontrada.")
+	Eventos.caixa_mudou.emit()
+	return {"ok": true}
+
+
+func marcar_todas_lidas() -> Dictionary:
+	if carreira == null:
+		return _erro("carreira", "sem_carreira", "Nenhuma carreira aberta.")
+	SistemaClube.marcar_todas_lidas(carreira)
+	Eventos.caixa_mudou.emit()
+	return {"ok": true}
+
+
+## Avisos do jogo viram mensagens na caixa de entrada (ligados em _ready).
+func _ligar_caixa() -> void:
+	Eventos.proposta_recebida.connect(_cx_proposta_recebida)
+	Eventos.proposta_expirou.connect(_cx_proposta_expirou)
+	Eventos.jogador_vendido.connect(_cx_jogador_vendido)
+	Eventos.pede_para_sair.connect(func(_id: String, apelido: String) -> void: _caixa("pede_para_sair", {"apelido": apelido}))
+	Eventos.pede_vaga.connect(func(_id: String, apelido: String, posicao: String) -> void:
+		_caixa("pede_vaga", {"apelido": apelido, "posicao": SistemaClube.NOMES_POSICAO.get(posicao, posicao)}))
+	Eventos.promessa_cumprida.connect(func(_id: String, apelido: String) -> void: _caixa("promessa_cumprida", {"apelido": apelido}))
+	Eventos.promessa_quebrada.connect(func(_id: String, apelido: String) -> void: _caixa("promessa_quebrada", {"apelido": apelido}))
+	Eventos.indisposicao.connect(func(_id: String, apelido: String, dias: int, _m: String) -> void:
+		_caixa("indisposicao", {"apelido": apelido, "dias": dias}))
+	Eventos.maestria_mudou_de_faixa.connect(_cx_maestria)
+	Eventos.resumo_semana.connect(_cx_resumo_semana)
+	Eventos.tecnico_voltou_do_treino.connect(func(atributo: String, valor: int) -> void:
+		_caixa("tecnico_voltou_do_treino", {"atributo": atributo.capitalize(), "valor": valor}))
+	Eventos.aposentadoria_anunciada.connect(_cx_aposentadoria_anunciada)
+	Eventos.aposentadorias.connect(_cx_aposentadorias)
+	Eventos.jogador_saiu.connect(func(j: Dictionary, motivo: String) -> void:
+		_caixa("jogador_saiu", {"apelido": j.get("apelido", ""), "motivo": "Contrato encerrado." if motivo == "contrato_encerrado" else "Dispensado."}))
+	Eventos.contrato_vencendo.connect(_cx_contrato_vencendo)
+	Eventos.jogo_automatico.connect(_cx_jogo_automatico)
+	Eventos.etapa_encerrada.connect(_cx_etapa_encerrada)
+	Eventos.liga_mudou.connect(func(nivel: String, motivo: String) -> void:
+		_caixa("liga_mudou", {"texto": "Acesso à Liga Nacional!" if motivo == "acesso" else "Rebaixado para a Liga Regional", "nivel": nivel.capitalize()}))
+	Eventos.premio_recebido.connect(func(valor: int, descricao: String) -> void: _caixa("premio_recebido", {"descricao": descricao, "valor": _reais(valor)}))
+	Eventos.salarios_atrasados.connect(func(devido: int, _meses: int) -> void: _caixa("salarios_atrasados", {"valor": _reais(devido)}))
+	Eventos.parcela_atrasada.connect(func(_divida: int, parcelas: int) -> void: _caixa("parcela_atrasada", {"parcelas": parcelas}))
+	Eventos.patch_novo.connect(func(numero: int) -> void: _caixa("patch_novo", {"numero": numero}))
+
+
+func _cx_proposta_recebida(p: Dictionary) -> void:
+	var data: Dictionary = Calendario.data(int(p["expira_em"]))
+	_caixa("proposta_recebida", {"time": p["time"]["nome"], "apelido": p["apelido"], "valor": _reais(int(p["valor"])),
+		"expira_em": "%d de %s" % [int(data["dia_do_mes"]), data["nome_mes"]]}, "proposta:%s" % p["id"])
+
+
+func _cx_proposta_expirou(p: Dictionary) -> void:
+	if carreira != null:
+		SistemaClube.marcar_ref(carreira, "proposta:%s" % p["id"])
+	_caixa("proposta_expirou", {"time": p["time"]["nome"], "apelido": p["apelido"]})
+
+
+func _cx_jogador_vendido(p: Dictionary) -> void:
+	if carreira != null:
+		SistemaClube.marcar_ref(carreira, "proposta:%s" % p["id"])
+	_caixa("jogador_vendido", {"time": p["time"]["nome"], "apelido": p["apelido"], "valor": _reais(int(p["valor"]))})
+
+
+func _cx_maestria(_id: String, apelido: String, campeao: String, faixa: String) -> void:
+	_caixa("maestria_mudou_de_faixa", {"apelido": apelido, "faixa": faixa.capitalize(),
+		"campeao": str(Dados.por_id(Dados.campeoes()["campeoes"], campeao).get("nome", campeao))})
+
+
+func _cx_resumo_semana(resumo: Dictionary) -> void:
+	var acima: int = 0
+	for j: Dictionary in resumo.get("jogadores", []):
+		if int(j.get("acima_da_carga", 0)) > 0:
+			acima += 1
+	_caixa("resumo_semana", {"texto": "%d jogador(es) acima da carga de treino." % acima if acima > 0 else "Semana sem excesso de treino."})
+
+
+func _cx_aposentadoria_anunciada(lista: Array[Dictionary]) -> void:
+	for j: Dictionary in lista:
+		if carreira != null and carreira.organizacao.jogador_por_id(str(j.get("id", ""))) != null:
+			_caixa("aposentadoria_anunciada", {"apelido": j.get("apelido", "")})
+
+
+func _cx_aposentadorias(lista: Array[Dictionary]) -> void:
+	for j: Dictionary in lista:
+		if str(j.get("time", "")) == Organizacao.ID_JOGADOR:
+			_caixa("aposentadorias", {"apelido": j.get("apelido", ""), "idade": int(j.get("idade", 0))})
+
+
+func _cx_contrato_vencendo(pessoa: Dictionary, tipo: String, dias: int) -> void:
+	if tipo == "jogador":
+		_caixa("contrato_vencendo", {"apelido": pessoa.get("apelido", ""), "dias": dias})
+
+
+func _cx_jogo_automatico(jogo: Dictionary) -> void:
+	var a: Variant = jogo.get("a", {})
+	var b: Variant = jogo.get("b", {})
+	_caixa("jogo_automatico", {"texto": "%s x %s." % [(a as Dictionary).get("nome", "") if a is Dictionary else "", (b as Dictionary).get("nome", "") if b is Dictionary else ""]})
+
+
+func _cx_etapa_encerrada(_r: Dictionary) -> void:
+	if carreira == null:
+		return
+	var h: Array = carreira.organizacao.historico
+	_caixa("etapa_encerrada", {"texto": "Você terminou em %dº." % int(h[-1]["posicao"]) if not h.is_empty() else "A etapa terminou."})
+
+
+func _caixa(tipo: String, campos: Dictionary, ref: String = "") -> void:
+	if carreira == null:
+		return
+	SistemaClube.mensagem(carreira, tipo, campos, ref)
+	Eventos.caixa_mudou.emit()
+
+
+static func _reais(valor: int) -> String:
+	var texto: String = str(absi(valor))
+	var saida: String = ""
+	while texto.length() > 3:
+		saida = "." + texto.substr(texto.length() - 3) + saida
+		texto = texto.substr(0, texto.length() - 3)
+	return ("-" if valor < 0 else "") + "R$ " + texto + saida
+
+
+## Líderes da etapa no formato público: jogadores com apelido e time; campeões com nome.
+func _lideres_publicos(liga: Liga) -> Dictionary:
+	var brutos: Dictionary = Estatisticas.lideres(liga)
+	var saida: Dictionary = {}
+	for chave: String in brutos:
+		var lista: Array[Dictionary] = []
+		for item: Dictionary in brutos[chave]:
+			var novo: Dictionary = item.duplicate()
+			if chave == "campeoes":
+				novo["nome"] = str(Dados.por_id(Dados.campeoes()["campeoes"], item["campeao"]).get("nome", item["campeao"]))
+			else:
+				novo["time"] = GestaoLiga.nome_do_time(carreira, item["time"])
+			lista.append(novo)
+		saida[chave] = lista
+	return saida
+
+
+## Estatísticas do jogador na etapa atual da liga do time dele ({} se ainda não jogou).
+func _estatisticas_etapa(time_id: String, jogador_id: String) -> Dictionary:
+	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(time_id))
+	return Estatisticas.resumo(liga, jogador_id) if liga != null else {}
 
 
 ## Seu próximo jogo oficial. Hoje: o compromisso completo (adversário, quem escolhe o lado, série...) com
@@ -722,6 +962,14 @@ func listar_propostas() -> Array[Dictionary]:
 ## Proposta pela multa rescisória não pode ser recusada: só aceitar ou igualar (e aí o jogador decide se fica).
 ## Retorno: {"ok": true, "resultado": "vendido" | "ficou" | "recusada"} ou erro.
 func responder_proposta(id: String, acao: String) -> Dictionary:
+	var resposta: Dictionary = _responder_proposta(id, acao)
+	if resposta.get("ok", false) and carreira != null:
+		SistemaClube.marcar_ref(carreira, "proposta:%s" % id)
+		Eventos.caixa_mudou.emit()
+	return resposta
+
+
+func _responder_proposta(id: String, acao: String) -> Dictionary:
 	var bloqueio: Dictionary = _verificar_ativa()
 	if not bloqueio.is_empty():
 		return bloqueio
@@ -849,6 +1097,7 @@ func _resumo_jogador_de_time(time: Organizacao, jogador: Jogador) -> Dictionary:
 	resumo["time"] = GestaoLiga.nome_do_time(carreira, time.id)
 	resumo["titular"] = time.eh_titular(jogador.id)
 	resumo["posicao_titular"] = time.titulares.find_key(jogador.id) if resumo["titular"] else ""
+	resumo["estatisticas_etapa"] = _estatisticas_etapa(time.id, jogador.id)
 	if not time.eh_jogador():
 		resumo["disposicao"] = Transferencias.preco_pedido(carreira, time, jogador)["disposicao"]
 	return resumo
@@ -1676,6 +1925,7 @@ func _resumo_elenco(jogador: Jogador) -> Dictionary:
 	if jogador.traco_revelado("ego"):
 		resumo["exige_titularidade"] = jogador.ego >= int(Dados.contratos()["negociacao"]["ego_exige_titular"])
 	resumo["convivencia"] = _convivencia_publica(jogador)
+	resumo["estatisticas_etapa"] = _estatisticas_etapa(Organizacao.ID_JOGADOR, jogador.id)
 	return resumo
 
 
@@ -1704,6 +1954,7 @@ func _mes_atual() -> int:
 
 func _remover_do_elenco(jogador: Jogador, motivo: String) -> void:
 	var resumo: Dictionary = _resumo_elenco(jogador)
+	SistemaClube.registrar_saida(carreira, jogador, motivo)
 	carreira.organizacao.elenco.erase(jogador)
 	var posicao: Variant = carreira.organizacao.titulares.find_key(jogador.id)
 	if posicao != null:
@@ -1732,6 +1983,7 @@ func _limpar_avisos(id: String) -> void:
 
 
 func _processar_dia() -> void:
+	SistemaClube.processar_dia(carreira)
 	var patch: int = Patch.numero_no_dia(carreira.dia)
 	if patch != carreira.patch_numero:
 		carreira.patch_numero = patch
@@ -1755,6 +2007,10 @@ func _processar_dia() -> void:
 func _emitir_avisos(avisos: Array[Dictionary]) -> void:
 	for aviso: Dictionary in avisos:
 		Eventos.emit_signal.callv([StringName(aviso["sinal"])] + aviso["args"])
+	if carreira != null and bool(carreira.clube.get("coletiva_nova", false)):
+		carreira.clube.erase("coletiva_nova")
+		Eventos.caixa_mudou.emit()
+		Eventos.coletiva_aberta.emit(coletiva())
 
 
 func _processar_anuncio() -> void:

@@ -116,3 +116,7 @@ signal aposentadoria_anunciada(jogadores: Array[Dictionary])
 ## Um jogador foi renomeado (Jogo.renomear_jogador). Vale para qualquer jogador do mundo.
 signal jogador_renomeado(jogador_id: String, apelido: String, nome_real: String)
 
+## Vida do clube (08/12). A caixa de entrada mudou (mensagem nova, lida ou respondida).
+signal caixa_mudou()
+## Depois de um jogo oficial seu, a coletiva de hoje ficou disponível (Jogo.coletiva()).
+signal coletiva_aberta(coletiva: Dictionary)

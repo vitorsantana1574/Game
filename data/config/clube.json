@@ -1,0 +1,391 @@
+{
+	"_comentario": "Decidido em 08/12 (plano de interface, seção 4, aprovado pelo dono em 04/12). Notas, estatísticas, coletiva, torcida, relatório do olheiro e memória do clube.",
+	"notas": {
+		"_comentario": "Nota de 0 a 10 por jogador numa partida oficial. Impacto = abates×peso + assistências×peso − mortes×peso, comparado ao esperado da posição; ouro comparado ao rival da mesma rota.",
+		"base": 6.0,
+		"vitoria": 0.35,
+		"derrota": -0.35,
+		"escala_impacto": 0.17,
+		"escala_ouro": 0.0002,
+		"ouro_limite": 0.7,
+		"minimo": 2.0,
+		"maximo": 10.0,
+		"pesos": {
+			"topo": {
+				"abates": 1.0,
+				"assistencias": 0.5,
+				"mortes": 0.9,
+				"esperado": 2.4
+			},
+			"selva": {
+				"abates": 1.0,
+				"assistencias": 0.7,
+				"mortes": 0.8,
+				"esperado": 5.6
+			},
+			"meio": {
+				"abates": 1.0,
+				"assistencias": 0.5,
+				"mortes": 0.9,
+				"esperado": 2.6
+			},
+			"atirador": {
+				"abates": 1.0,
+				"assistencias": 0.45,
+				"mortes": 0.9,
+				"esperado": 2.6
+			},
+			"suporte": {
+				"abates": 0.7,
+				"assistencias": 0.85,
+				"mortes": 0.7,
+				"esperado": 5.0
+			}
+		}
+	},
+	"lideres": {
+		"_comentario": "Líderes da liga na etapa. KDA só conta quem jogou pelo menos metade das rodadas jogadas.",
+		"quantos": 3
+	},
+	"torcida": {
+		"_comentario": "Termômetro de fãs do time do jogador, de 0 a 100. Até a Fase 2 só mexe na reputação, de leve, no fechamento do mês.",
+		"inicial": 30,
+		"minimo": 0,
+		"maximo": 100,
+		"vitoria": 1,
+		"derrota": -1,
+		"derrotas_seguidas": 3,
+		"derrotas_seguidas_extra": -2,
+		"titulo": 10,
+		"vice": 4,
+		"acesso": 6,
+		"rebaixamento": -8,
+		"reputacao_alta": 70,
+		"reputacao_baixa": 20,
+		"reputacao_mes": 0.5
+	},
+	"coletiva": {
+		"_comentario": "Depois de cada jogo oficial do jogador: 2 perguntas, 3 respostas cada. Vale só no dia do jogo. Alvos: citado, reservas_do_citado, outros, todos, ego_alto (ego a partir de 70).",
+		"ego_alto": 70,
+		"perguntas": {
+			"vitoria": {
+				"quando": "vitoria",
+				"texto": "Vitória por {placar} sobre o {rival}. Dá para pensar em título?",
+				"respostas": [
+					{
+						"id": "confiante",
+						"tom": "Confiante",
+						"texto": "Este elenco foi montado para ganhar. Vamos brigar pelo título.",
+						"dica": "Anima a torcida. O ego do elenco sobe.",
+						"torcida": 3,
+						"efeitos": [
+							{
+								"alvo": "todos",
+								"ego": 1,
+								"satisfacao": 1
+							}
+						]
+					},
+					{
+						"id": "pe_no_chao",
+						"tom": "Pé no chão",
+						"texto": "Foi uma vitória. Amanhã já tem treino e muita coisa para melhorar.",
+						"dica": "Segura o ego. Ninguém se empolga demais.",
+						"torcida": 0,
+						"efeitos": [
+							{
+								"alvo": "todos",
+								"satisfacao": 1
+							}
+						]
+					},
+					{
+						"id": "desviar",
+						"tom": "Desviar",
+						"texto": "Prefiro falar do jogo, não de tabela.",
+						"dica": "Ninguém se incomoda. Ninguém se anima.",
+						"torcida": 0,
+						"efeitos": []
+					}
+				]
+			},
+			"derrota": {
+				"quando": "derrota",
+				"texto": "Derrota para o {rival} por {placar}. O que faltou hoje?",
+				"respostas": [
+					{
+						"id": "assumir",
+						"tom": "Assumir a culpa",
+						"texto": "A responsabilidade é minha. Eu preparei mal este jogo.",
+						"dica": "O elenco agradece. A torcida fica desconfiada.",
+						"torcida": -1,
+						"efeitos": [
+							{
+								"alvo": "todos",
+								"satisfacao": 3
+							}
+						]
+					},
+					{
+						"id": "cobrar",
+						"tom": "Cobrar o elenco",
+						"texto": "Faltou entrega. Todo mundo aqui precisa render mais.",
+						"dica": "A torcida gosta. Quem tem ego alto não.",
+						"torcida": 2,
+						"efeitos": [
+							{
+								"alvo": "todos",
+								"satisfacao": -2
+							},
+							{
+								"alvo": "ego_alto",
+								"satisfacao": -3
+							}
+						]
+					},
+					{
+						"id": "desviar",
+						"tom": "Desviar",
+						"texto": "Já virou a página. Semana que vem tem outro jogo.",
+						"dica": "Ninguém se incomoda. Ninguém se anima.",
+						"torcida": 0,
+						"efeitos": []
+					}
+				]
+			},
+			"pior_nota": {
+				"quando": "sempre",
+				"texto": "O {citado} ficou com a pior nota do time ({nota}). Ele segue titular?",
+				"respostas": [
+					{
+						"id": "proteger",
+						"tom": "Proteger",
+						"texto": "O {citado} é nosso titular. Uma partida não muda isso.",
+						"dica": "Acalma o {citado}. O reserva da posição pode não gostar.",
+						"torcida": 0,
+						"efeitos": [
+							{
+								"alvo": "citado",
+								"satisfacao": 5,
+								"lealdade": 1
+							},
+							{
+								"alvo": "reservas_do_citado",
+								"satisfacao": -3
+							}
+						]
+					},
+					{
+						"id": "cobrar",
+						"tom": "Cobrar",
+						"texto": "A vaga é de quem render mais. Ele sabe disso.",
+						"dica": "Motiva o banco. Pesa para o {citado}.",
+						"torcida": 1,
+						"efeitos": [
+							{
+								"alvo": "citado",
+								"satisfacao": -4
+							},
+							{
+								"alvo": "reservas_do_citado",
+								"satisfacao": 3
+							}
+						]
+					},
+					{
+						"id": "desviar",
+						"tom": "Desviar",
+						"texto": "Escalação a gente decide no treino, não aqui.",
+						"dica": "Ninguém se incomoda. Ninguém se anima.",
+						"torcida": 0,
+						"efeitos": []
+					}
+				]
+			},
+			"destaque": {
+				"quando": "destaque",
+				"texto": "O {citado} foi o destaque da partida (nota {nota}). É o melhor {posicao} da liga?",
+				"respostas": [
+					{
+						"id": "exaltar",
+						"tom": "Exaltar",
+						"texto": "Sem dúvida. Não troco o {citado} por ninguém.",
+						"dica": "O {citado} adora. O ego dele sobe.",
+						"torcida": 1,
+						"efeitos": [
+							{
+								"alvo": "citado",
+								"satisfacao": 4,
+								"ego": 3
+							}
+						]
+					},
+					{
+						"id": "dividir",
+						"tom": "Dividir o mérito",
+						"texto": "Ele jogou muito, mas ninguém ganha sozinho.",
+						"dica": "O elenco inteiro gosta. O {citado} um pouco menos.",
+						"torcida": 0,
+						"efeitos": [
+							{
+								"alvo": "outros",
+								"satisfacao": 2
+							},
+							{
+								"alvo": "citado",
+								"satisfacao": -1
+							}
+						]
+					},
+					{
+						"id": "desviar",
+						"tom": "Desviar",
+						"texto": "Ranking é com vocês. Eu cuido do time.",
+						"dica": "Ninguém se incomoda. Ninguém se anima.",
+						"torcida": 0,
+						"efeitos": []
+					}
+				]
+			}
+		}
+	},
+	"relatorio": {
+		"_comentario": "Relatório do olheiro sobre um rival: até 3 campeões por titular; confiança pelas partidas oficiais vistas.",
+		"campeoes_por_jogador": 3,
+		"confianca_alta": 6,
+		"confianca_media": 2,
+		"boa_fase_nota": 7.0,
+		"boa_fase_jogos": 2,
+		"banimentos": 3
+	},
+	"memoria": {
+		"_comentario": "Memória do clube do jogador.",
+		"ex_jogadores_maximo": 40
+	},
+	"caixa": {
+		"_comentario": "Caixa de entrada: mensagens geradas pelos avisos do jogo. Categorias: proposta, elenco, liga, mercado, financas, clube. Guarda as mais recentes.",
+		"maximo": 150,
+		"tipos": {
+			"proposta_recebida": {
+				"categoria": "proposta",
+				"titulo": "{time} quer o {apelido}",
+				"texto": "Oferecem {valor} ao clube. Responda até o dia {expira_em}.",
+				"pede_resposta": true
+			},
+			"proposta_expirou": {
+				"categoria": "proposta",
+				"titulo": "A proposta do {time} pelo {apelido} expirou",
+				"texto": "Ele continua no elenco."
+			},
+			"jogador_vendido": {
+				"categoria": "mercado",
+				"titulo": "{apelido} foi vendido ao {time}",
+				"texto": "O clube recebeu {valor}."
+			},
+			"pede_para_sair": {
+				"categoria": "elenco",
+				"titulo": "{apelido} quer sair",
+				"texto": "A satisfação dele chegou ao limite. Converse com ele ou negocie a saída.",
+				"pede_resposta": true
+			},
+			"pede_vaga": {
+				"categoria": "elenco",
+				"titulo": "{apelido} pede uma vaga de titular",
+				"texto": "Ele quer jogar como {posicao}.",
+				"pede_resposta": true
+			},
+			"promessa_cumprida": {
+				"categoria": "elenco",
+				"titulo": "Promessa cumprida com o {apelido}",
+				"texto": "Ele ficou satisfeito."
+			},
+			"promessa_quebrada": {
+				"categoria": "elenco",
+				"titulo": "Promessa quebrada com o {apelido}",
+				"texto": "A satisfação e a lealdade dele caíram."
+			},
+			"indisposicao": {
+				"categoria": "elenco",
+				"titulo": "{apelido} está indisposto",
+				"texto": "Fica fora por {dias} dia(s)."
+			},
+			"maestria_mudou_de_faixa": {
+				"categoria": "elenco",
+				"titulo": "{apelido} perdeu o {faixa} de {campeao}",
+				"texto": "Falta de uso. Volta treinando no X1."
+			},
+			"resumo_semana": {
+				"categoria": "elenco",
+				"titulo": "Resumo da semana",
+				"texto": "{texto}"
+			},
+			"tecnico_voltou_do_treino": {
+				"categoria": "elenco",
+				"titulo": "O técnico voltou do curso",
+				"texto": "{atributo} agora é {valor}."
+			},
+			"aposentadoria_anunciada": {
+				"categoria": "elenco",
+				"titulo": "{apelido} anunciou a aposentadoria",
+				"texto": "Esta é a última temporada dele."
+			},
+			"aposentadorias": {
+				"categoria": "elenco",
+				"titulo": "{apelido} se aposentou",
+				"texto": "Encerrou a carreira aos {idade} anos."
+			},
+			"jogador_saiu": {
+				"categoria": "elenco",
+				"titulo": "{apelido} deixou o clube",
+				"texto": "{motivo}"
+			},
+			"contrato_vencendo": {
+				"categoria": "elenco",
+				"titulo": "Contrato de {apelido} vence em {dias} dias",
+				"texto": "Renove ou deixe sair.",
+				"pede_resposta": true
+			},
+			"jogo_automatico": {
+				"categoria": "liga",
+				"titulo": "O técnico jogou no seu lugar",
+				"texto": "{texto}"
+			},
+			"etapa_encerrada": {
+				"categoria": "liga",
+				"titulo": "Fim da etapa",
+				"texto": "{texto}"
+			},
+			"liga_mudou": {
+				"categoria": "liga",
+				"titulo": "{texto}",
+				"texto": "A próxima etapa é na Liga {nivel}."
+			},
+			"premio_recebido": {
+				"categoria": "financas",
+				"titulo": "Prêmio recebido",
+				"texto": "{descricao}: {valor}."
+			},
+			"salarios_atrasados": {
+				"categoria": "financas",
+				"titulo": "Salários atrasados",
+				"texto": "Faltaram {valor} para pagar o elenco."
+			},
+			"parcela_atrasada": {
+				"categoria": "financas",
+				"titulo": "Parcela do empréstimo atrasada",
+				"texto": "{parcelas} parcela(s) em atraso. Com 3, é falência."
+			},
+			"patch_novo": {
+				"categoria": "liga",
+				"titulo": "Patch {numero} no ar",
+				"texto": "A força dos campeões mudou. Veja as notas do patch."
+			},
+			"coletiva": {
+				"categoria": "clube",
+				"titulo": "Coletiva depois do jogo",
+				"texto": "A imprensa espera você hoje.",
+				"pede_resposta": true
+			}
+		}
+	}
+}

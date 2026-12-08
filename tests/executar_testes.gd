@@ -21,6 +21,8 @@ const ARQUIVOS_DE_TESTE: Array[String] = [
 	"res://tests/teste_liga.gd",
 	"res://tests/teste_idade_e_nomes.gd",
 	"res://tests/teste_treino.gd",
+	"res://tests/teste_estatisticas.gd",
+	"res://tests/teste_clube.gd",
 ]
 
 var _falhas: int = 0

@@ -573,6 +573,8 @@ A energia do elenco segue a agenda (seção 2.9): treino gasta, descanso e relax
     "duracao": 1932,            # segundos
     "times": [{"nome": "Vale Rift", "lado": "azul"}, {"nome": "Time de Treino", "lado": "vermelho"}],
     "placar": {"abates": [21, 9], "torres": [8, 2], "hydra": [2, 1], "cerbero": [3, 0], "ouro": [61200, 50400]},
+    "notas": {"j000012": 7.4, ...},   # (08/12) nota de 0 a 10 de cada um dos 10 jogadores, com 1 casa
+    "destaque": "j000012",            # (08/12) destaque da partida: a maior nota do time vencedor
     "jogadores": [   # estatística final, 10 entradas (5 de cada time, na ordem topo, selva, meio, atirador, suporte)
         {"jogador": "j000012", "apelido": "Kyxis", "time": 0, "posicao": "topo",
          "campeao": "eirafim", "campeao_nome": "Eirafim", "abates": 3, "mortes": 1, "assistencias": 6,
@@ -692,7 +694,13 @@ Um **time** dentro de outros formatos é `{"id", "nome", "sigla", "cor", "eh_jog
     "nivel": "regional", "ano": 1, "etapa": 1, "fase": "pontos",   # "pontos" | "playoffs" | "encerrada"
     "minha_liga": true, "rodada_atual": 3, "rodadas": 14,
     "tabela": [{"id", "time": time, "posicao", "jogos", "vitorias", "derrotas", "pontos", "abates",
-                "abates_sofridos", "saldo", "tempo_medio_vitorias"}],   # já ordenada pelos desempates do GDD
+                "abates_sofridos", "saldo", "tempo_medio_vitorias",
+                "posicao_anterior",   # (08/12) posição antes da última rodada jogada; igual a "posicao" até a 2ª rodada
+                "forma"}],            # (08/12) ["V", "D", ...] dos últimos 5 jogos da fase de pontos, do mais antigo ao mais recente
+                # já ordenada pelos desempates do GDD
+    "jogo_da_rodada": {jogo (formato de "jogos") + "posicao_a", "posicao_b", "pontos_a", "pontos_b"},
+                # (08/12) o jogo ainda não jogado da rodada_atual que reúne os mais bem colocados
+                # (menor soma de posições; empate: mais pontos somados). {} sem rodada pela frente
     "jogos": [{"liga", "rodada", "dia", "a": time, "b": time, "jogado": bool,
                # depois de jogado:
                "vencedor": id, "abates": {"a": n, "b": n}, "duracao": segundos, "azul": id, "wo": bool}],
@@ -701,8 +709,18 @@ Um **time** dentro de outros formatos é `{"id", "nome", "sigla", "cor", "eh_jog
     "dia_semifinal": 136, "dia_final": 143,
     "classificacao_final": [time, ...],          # 1º ao 8º, quando a etapa termina
     "premios": {"campeao": 15000, "vice": 6000}, "sobem": 2, "caem": 2,
+    "lideres": {   # (08/12) líderes da etapa; cada lista com até 3 entradas, já ordenada
+        "abates": [{"jogador_id", "apelido", "time": time, "valor": 21}],
+        "kda": [...], "nota": [...],         # só quem jogou pelo menos metade das rodadas já jogadas
+        "destaques": [...],                  # vezes destaque da partida
+        "campeoes": [{"campeao": id, "nome", "valor": vezes escolhido}],
+    },
 }
 ```
+
+**Notas (08/12):** cada jogo oficial dá nota de 0 a 10 a cada jogador, pelo que ele fez na posição (abates, assistências e mortes comparados ao esperado da rota, ouro comparado ao rival da mesma rota, e um pouco pelo resultado). Regras em `data/config/clube.json` ("notas"). Média dos vencedores perto de 7, dos perdedores perto de 5.
+
+Toda ficha de jogador (`detalhe_jogador`, `listar_elenco`, `detalhe_time(id)["elenco"]`) ganhou `"estatisticas_etapa"`: `{"liga", "ano", "etapa", "jogos", "abates", "mortes", "assistencias", "kda", "nota_media", "destaques", "cs_medio"}` na etapa atual da liga do time dele, ou `{}` se ele ainda não jogou.
 
 ### Ações
 
@@ -801,6 +819,47 @@ A ficha do seu jogador (`listar_elenco`, `detalhe_jogador`) ganhou `"convivencia
 | `tecnico_voltou_do_treino(atributo, valor)` | O técnico voltou com o atributo melhorado |
 
 `avancar_ate_evento()` para em `indisposicao`, `pede_para_sair`, `pede_vaga`, `promessa_quebrada`, `maestria_mudou_de_faixa` e `tecnico_voltou_do_treino`.
+
+## 2.10 Vida do clube: coletiva, olheiro, memória e caixa de entrada — **[PRONTO]** (08/12)
+
+Regras e textos: `data/config/clube.json`. Tudo fica salvo na carreira (`carreira.clube`); saves antigos começam com torcida 30, memória vazia e caixa vazia.
+
+### Partidas e resultados
+
+Os resultados oficiais (`estado_liga`, `detalhe_time`, partida do draft) ganharam `"notas": {jogador_id: 2.0 a 10.0}` (uma casa), `"destaque": jogador_id` (melhor nota do vencedor) e `"bans": {time_id: [campeao_id]}`. W.O. não tem notas.
+
+### Leitura
+
+| Função | Retorno |
+|---|---|
+| `Jogo.coletiva()` | `{}` se não houver. Senão `{"dia", "rival" (nome), "placar" ("12–7", seus abates primeiro), "venceu", "torcida" (0 a 100), "reputacao", "perguntas": [{"id", "texto", "respondida" ("" ou id da resposta), "respostas": [{"id", "tom", "texto", "dica"}]}]}`. Sempre **2 perguntas**: a primeira é `"vitoria"` ou `"derrota"`; a segunda é `"destaque"` (o melhor da partida é seu) ou `"pior_nota"` (cita o seu jogador de pior nota). **A tela mostra a `dica`, nunca números de efeito.** |
+| `Jogo.relatorio_olheiro(time_id = "")` | Sem id, o adversário do próximo compromisso (`{}` se não houver). `{"time": {"id", "nome", "sigla", "cor", "eh_jogador"}, "olheiro" (atributo do seu técnico; 0 sem técnico), "jogadores": [{"jogador_id", "apelido", "posicao", "idade", "campeoes": [{"campeao", "nome", "fonte" ("olheiro" = Main/Mono revelado pelo seu olheiro \| "jogos" = visto em jogos oficiais)}], "desconhecidos" (quantos "?" desenhar; 3 no total), "confianca" ("alta" \| "media" \| "baixa"), "boa_fase", "nota_media", "jogos_oficiais"}], "banimentos": [{"campeao", "nome", "vezes"}] (até 3, os que eles mais banem na etapa), "forma": ["V"/"D"] (mais antigo → mais recente), "leitura": frase pronta}`. Só traz **o que você sabe**: um Mono escondido só aparece se o olheiro descobrir. |
+| `Jogo.memoria_do_clube()` | `{"nome", "etapas_disputadas", "titulos": [temporada], "acessos", "temporadas": [{"ano", "etapa", "liga", "posicao", "em_andamento", "destaque": {} ou {"jogador_id", "apelido", "abates", "kda"} (quem mais abateu no seu time na etapa)}], "recordes": {...}, "ex_jogadores": [...], "torcida": {"valor", "variacao_mes"}, "reputacao"}`. Recordes (cada chave só existe depois de acontecer): `"maior_vitoria": {"saldo", "abates", "sofridos", "rival": {time}, "dia", "ano", "etapa"}`, `"sequencia": {"jogos", "dia"}`, `"mais_abates": {"jogador_id", "apelido", "abates", "campeao", "dia"}`, `"maior_venda": {"jogador_id", "apelido", "valor", "para": {time}, "dia"}`. Ex-jogadores (até 40, o mais recente primeiro): `{"jogador_id", "apelido", "posicao", "idade", "motivo" ("vendido" \| "dispensado" \| "contrato_encerrado" \| "aposentado"), "para": {} ou {time}, "valor", "dia"}`. |
+| `Jogo.caixa_de_entrada(categoria = "", limite = 100)` | `{"mensagens": [{"id", "dia", "tipo", "categoria", "titulo", "texto", "lida", "pede_resposta", "respondida", "ref"}], "nao_lidas", "pedem_resposta"}`, da mais nova para a mais antiga (guarda as 150 últimas). Categorias: `"proposta"`, `"mercado"`, `"elenco"`, `"liga"`, `"financas"`, `"clube"`; `"pedem_resposta"` filtra as que ainda esperam você. `ref` liga a mensagem ao que ela pede: `"proposta:<id>"` (abra com `listar_propostas`) ou `"coletiva:<dia>"` (abra com `coletiva()`). Quem responde a proposta ou a coletiva marca a mensagem como respondida sozinho. |
+
+A ficha do seu jogador e a dos jogadores dos times (`listar_elenco`, `detalhe_jogador`, `detalhe_time`) já trazem `"estatisticas_etapa"` (seção 2.8).
+
+### Ações
+
+| Função | O que faz |
+|---|---|
+| `Jogo.responder_coletiva(pergunta_id, resposta_id)` | `{"ok": true, "coletiva": {...}}`. Mexe na torcida e na satisfação, ego ou lealdade de quem a resposta atinge. Respondidas as duas, a coletiva some (`coletiva()` volta `{}`). Erros: `coletiva`/`sem_coletiva`, `pergunta`/`ja_respondida`, `pergunta`/`pergunta_invalida`, `resposta`/`resposta_invalida`. |
+| `Jogo.pular_coletiva()` | Sem efeito nenhum. Erro `coletiva`/`sem_coletiva`. |
+| `Jogo.marcar_mensagem_lida(id)` | Erro `mensagem`/`mensagem_inexistente`. |
+| `Jogo.marcar_todas_lidas()` | |
+
+**Quando há coletiva:** depois de cada jogo oficial seu (inclusive no automático), menos W.O. Ela vale só no dia do jogo: no dia seguinte some sem efeito.
+
+**Torcida (0 a 100, começa em 30):** +1 por vitória, −1 por derrota, −2 a mais a partir da 3ª derrota seguida; título +10, vice +4, acesso +6, rebaixamento −8; e as respostas da coletiva. No fim do mês, torcida de 70 ou mais soma 0,5 de reputação; 20 ou menos tira 0,5.
+
+### Sinais
+
+| Sinal | Quando |
+|---|---|
+| `caixa_mudou()` | Chegou mensagem, alguma foi lida ou respondida |
+| `coletiva_aberta(coletiva)` | Logo depois do seu jogo oficial, com o mesmo formato de `coletiva()` |
+
+As mensagens nascem dos sinais que já existem (proposta, venda, indisposição, resumo da semana, jogo automático, fim de etapa, patch, salários atrasados...): **a tela não precisa montar a caixa a partir dos sinais**; basta ler `caixa_de_entrada()` quando receber `caixa_mudou`.
 
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 

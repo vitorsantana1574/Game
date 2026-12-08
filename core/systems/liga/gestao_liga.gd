@@ -89,6 +89,7 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 			if do_jogador:
 				SistemaTreino.resultado_oficial(carreira, jogo["resultado"]["vencedor"] == Organizacao.ID_JOGADOR)
 				avisos.append({"sinal": "jogo_automatico", "args": [jogo_publico(carreira, liga, jogo)]})
+			_registrar_resultado(carreira, liga, jogo["resultado"], do_jogador)
 		_atualizar_fase_de_liga(carreira, liga, avisos)
 		for serie: Dictionary in liga.series:
 			if not String(serie["vencedor"]).is_empty() or int(serie["dia"]) > carreira.dia:
@@ -98,13 +99,22 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 				continue
 			while String(serie["vencedor"]).is_empty():
 				var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
-				SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
 				if do_jogador:
 					SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
+				_registrar_resultado(carreira, liga, resultado_serie, do_jogador)
+				SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
 			if do_jogador:
 				avisos.append({"sinal": "jogo_automatico", "args": [serie_publica(carreira, serie)]})
 		if not jogados.is_empty():
 			avisos.append({"sinal": "rodada_jogada", "args": [nivel]})
+
+
+## Depois de um jogo oficial: a vida do clube (se for do jogador) e o acumulado da etapa, nessa ordem
+## (as linhas de estatística saem do resultado ao serem somadas).
+static func _registrar_resultado(carreira: Carreira, liga: Liga, resultado: Dictionary, do_jogador: bool) -> void:
+	if do_jogador:
+		SistemaClube.jogo_do_jogador(carreira, liga, resultado)
+	Estatisticas.somar(liga, resultado)
 
 
 static func _jogar_md1(carreira: Carreira, liga: Liga, jogo: Dictionary) -> Dictionary:
@@ -196,6 +206,7 @@ static func registrar_jogo_do_jogador(carreira: Carreira, resultado: Dictionary)
 	if compromisso.is_empty():
 		return avisos
 	SistemaTreino.resultado_oficial(carreira, resultado["vencedor"] == Organizacao.ID_JOGADOR)
+	_registrar_resultado(carreira, compromisso["liga"], resultado, true)
 	if compromisso.has("jogo"):
 		compromisso["jogo"]["resultado"] = resultado
 		avisos.append({"sinal": "rodada_jogada", "args": [(compromisso["liga"] as Liga).nivel]})
@@ -251,6 +262,8 @@ static func _fechar_etapa(carreira: Carreira, avisos: Array[Dictionary]) -> void
 			nova += (base - nova) * float(r["reputacao"]["volta_ao_normal"])
 			time.reputacao = clampf(nova, float(r["reputacao"]["minima"]), float(r["reputacao"]["maxima"]))
 			time.historico.append({"ano": liga.ano, "etapa": liga.etapa, "liga": liga.nivel, "posicao": colocacao})
+			if time.eh_jogador():
+				SistemaClube.fim_de_etapa(carreira, liga, colocacao)
 			if not time.eh_jogador():
 				GestaoRivais.avaliar_etapa(carreira, time, colocacao)
 		resumo["ligas"][liga.nivel] = {"classificacao": liga.classificacao_final.duplicate(),
@@ -275,6 +288,7 @@ static func _fechar_etapa(carreira: Carreira, avisos: Array[Dictionary]) -> void
 			float(r["reputacao"]["minima"]), float(r["reputacao"]["maxima"]))
 		time.ultima_posicao = 0   # numa liga nova, a verba começa no multiplicador neutro
 		if time.eh_jogador():
+			SistemaClube.mudou_de_liga(carreira, subiu)
 			carreira.nivel_liga = "nacional" if subiu else "regional"
 			avisos.append({"sinal": "liga_mudou", "args": [carreira.nivel_liga, "acesso" if subiu else "rebaixamento"]})
 	resumo["sobem"] = sobem

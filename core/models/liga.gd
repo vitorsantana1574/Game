@@ -21,6 +21,9 @@ var fase: String = "pontos"
 var classificacao_final: Array[String] = []
 ## Tabela da fase de pontos congelada ao fim dela (para desempates e para quem cai).
 var tabela_final: Array[Dictionary] = []
+## Acumulado da etapa por jogador (líderes da liga): {jogador_id: {"time", "posicao", "jogos", "abates", "mortes",
+## "assistencias", "cs", "soma_notas", "destaques", "campeoes": {id: n}}}. Ver Estatisticas.
+var estatisticas: Dictionary = {}
 
 
 func para_dicionario() -> Dictionary:
@@ -34,6 +37,7 @@ func para_dicionario() -> Dictionary:
 		"fase": fase,
 		"classificacao_final": classificacao_final,
 		"tabela_final": tabela_final,
+		"estatisticas": estatisticas,
 	}
 
 
@@ -62,6 +66,15 @@ static func de_dicionario(dados: Dictionary) -> Liga:
 		liga.classificacao_final.append(str(id))
 	for linha: Dictionary in dados.get("tabela_final", []):
 		liga.tabela_final.append(_linha_de(linha))
+	var estatisticas: Dictionary = dados.get("estatisticas", {})
+	for id: String in estatisticas:
+		var e: Dictionary = estatisticas[id]
+		var campeoes: Dictionary = {}
+		for campeao: String in e.get("campeoes", {}):
+			campeoes[campeao] = int(e["campeoes"][campeao])
+		liga.estatisticas[id] = {"time": str(e["time"]), "posicao": str(e["posicao"]), "apelido": str(e.get("apelido", "")), "jogos": int(e["jogos"]),
+			"abates": int(e["abates"]), "mortes": int(e["mortes"]), "assistencias": int(e["assistencias"]),
+			"cs": int(e["cs"]), "soma_notas": float(e["soma_notas"]), "destaques": int(e["destaques"]), "campeoes": campeoes}
 	return liga
 
 
@@ -78,8 +91,22 @@ static func _resultado_de(dados: Dictionary) -> Dictionary:
 		for campeao: Variant in dados["campeoes"][id]:
 			lista.append(str(campeao))
 		campeoes[id] = lista
-	return {"vencedor": str(dados["vencedor"]), "azul": str(dados["azul"]), "abates": abates,
+	var saida: Dictionary = {"vencedor": str(dados["vencedor"]), "azul": str(dados["azul"]), "abates": abates,
 		"duracao": int(dados["duracao"]), "campeoes": campeoes}
+	if bool(dados.get("wo", false)):
+		saida["wo"] = true
+	if dados.has("bans"):
+		var bans: Dictionary = {}
+		for id: String in dados["bans"]:
+			bans[id] = (dados["bans"][id] as Array).map(func(c: Variant) -> String: return str(c))
+		saida["bans"] = bans
+	if dados.has("notas"):
+		var notas: Dictionary = {}
+		for id: String in dados["notas"]:
+			notas[id] = snappedf(float(dados["notas"][id]), 0.1)
+		saida["notas"] = notas
+		saida["destaque"] = str(dados.get("destaque", ""))
+	return saida
 
 
 static func _linha_de(dados: Dictionary) -> Dictionary:

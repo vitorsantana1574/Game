@@ -971,6 +971,18 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
 - **Tamanho no navegador (07/12):** até 60 MB para chegar ao menu e até 170 MB no total. O resto vem em pacotes que carregam durante o jogo; nenhum pacote passa de 200 MB; atlas de no máximo 2048 × 2048.
 - **Campeões:** o lote 2 segue o processo de antes. O ideal é o Blender, para declarar menos arte de IA. Primeiro, um campeão de teste no Blender para comparar.
 
+### 8.15.1 Vida do clube: como funciona (implementado em 08/12)
+
+Valores em `data/config/clube.json`; interface no CONTRATO 2.10.
+
+- **Notas (2 a 10):** cada jogador recebe uma nota por partida oficial. Pesa o que ele fez para a posição (abates, assistências e mortes contra o esperado de um topo, caçador, meio, atirador ou suporte), o resultado e o ouro contra o rival da mesma rota. Calibrado para os vencedores terem média perto de 7 e os perdedores perto de 5. O **destaque** é a melhor nota do time vencedor.
+- **Estatísticas da etapa e líderes:** abates, KDA, destaques, nota média e campeões mais usados. KDA e nota só entram nos líderes com metade das rodadas jogadas.
+- **Coletiva:** depois de cada jogo oficial seu (menos W.O.), duas perguntas com três respostas cada. A primeira fala do resultado; a segunda cita o destaque, se for seu, ou o seu jogador de pior nota. As respostas mexem na torcida e na satisfação, ego ou lealdade de quem foi citado, dos reservas dele ou do elenco. Pular não tem efeito. Vale só no dia.
+- **Torcida (0 a 100, começa em 30):** sobe e desce com vitórias, derrotas, sequência ruim, título, vice, acesso, rebaixamento e coletivas. No fim do mês, torcida alta (70+) sobe a reputação um pouco; baixa (20 ou menos) desce.
+- **Relatório do olheiro:** só o que você sabe do rival. Campeões vistos em jogos oficiais, Main e Mono que o seu olheiro descobriu, confiança da informação, quem está em boa fase, o que eles mais banem e a forma recente.
+- **Memória do clube:** temporadas com o destaque de cada etapa, títulos, acessos, recordes (maior vitória, maior sequência, mais abates numa partida, maior venda), ex-jogadores e torcida.
+- **Caixa de entrada:** guardada no save (as 150 últimas). As mensagens nascem dos avisos do jogo; propostas, pedidos dos jogadores, contratos vencendo e coletivas pedem resposta e ficam marcadas quando você responde.
+
 ## 9. Camada de negócio (Fase 2)
 
 Entra depois que o núcleo estiver divertido. Feita em menus e painéis, não em 3D.

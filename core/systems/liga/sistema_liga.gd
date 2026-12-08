@@ -138,6 +138,74 @@ static func _ordenar(liga: Liga, lista: Array[Dictionary], anterior: Dictionary)
 	return saida
 
 
+## Última rodada da fase de pontos com algum resultado (0 se nenhuma foi jogada).
+static func ultima_rodada_jogada(liga: Liga) -> int:
+	var ultima: int = 0
+	for jogo: Dictionary in liga.jogos:
+		if not (jogo["resultado"] as Dictionary).is_empty():
+			ultima = maxi(ultima, int(jogo["rodada"]))
+	return ultima
+
+
+## Tabela como estava antes da rodada indicada (só conta os jogos das rodadas anteriores).
+static func tabela_antes_da_rodada(liga: Liga, rodada: int, anterior: Dictionary = {}) -> Array[Dictionary]:
+	var copia: Liga = Liga.new()
+	copia.nivel = liga.nivel
+	copia.times = liga.times.duplicate()
+	for jogo: Dictionary in liga.jogos:
+		if int(jogo["rodada"]) < rodada:
+			copia.jogos.append(jogo)
+	return tabela(copia, anterior)
+
+
+## Posição de cada time antes da última rodada jogada: {id: posição}. Com uma rodada ou menos jogada,
+## devolve a posição atual (não há "antes" que faça sentido).
+static func posicoes_anteriores(liga: Liga, atual: Array[Dictionary], anterior: Dictionary = {}) -> Dictionary:
+	var saida: Dictionary = {}
+	var ultima: int = ultima_rodada_jogada(liga)
+	var base: Array[Dictionary] = atual if ultima <= 1 else tabela_antes_da_rodada(liga, ultima, anterior)
+	for linha: Dictionary in base:
+		saida[linha["id"]] = int(linha["posicao"])
+	return saida
+
+
+## Forma recente de cada time na fase de pontos: {id: ["V", "D", ...]}, do jogo mais antigo ao mais recente, no máximo n.
+static func forma(liga: Liga, n: int = 5) -> Dictionary:
+	var jogados: Array[Dictionary] = liga.jogos.filter(func(j: Dictionary) -> bool: return not (j["resultado"] as Dictionary).is_empty())
+	jogados.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["rodada"]) < int(y["rodada"]))
+	var saida: Dictionary = {}
+	for id: String in liga.times:
+		saida[id] = []
+	for jogo: Dictionary in jogados:
+		for id: String in [jogo["a"], jogo["b"]]:
+			(saida[id] as Array).append("V" if jogo["resultado"]["vencedor"] == id else "D")
+	for id: String in saida:
+		var lista: Array = saida[id]
+		saida[id] = lista.slice(maxi(0, lista.size() - n))
+	return saida
+
+
+## Jogo de maior peso da rodada: entre os jogos ainda não jogados dela, o de menor soma de posições na tabela;
+## empate na soma, o de mais pontos somados; depois, a ordem do calendário. {} se não houver.
+static func jogo_da_rodada(liga: Liga, rodada: int, tabela_atual: Array[Dictionary]) -> Dictionary:
+	var posicao: Dictionary = {}
+	var pontos: Dictionary = {}
+	for linha: Dictionary in tabela_atual:
+		posicao[linha["id"]] = int(linha["posicao"])
+		pontos[linha["id"]] = int(linha["pontos"])
+	var melhor: Dictionary = {}
+	var melhor_chave: Array = []
+	for jogo: Dictionary in liga.jogos:
+		if int(jogo["rodada"]) != rodada or not (jogo["resultado"] as Dictionary).is_empty():
+			continue
+		var chave: Array = [int(posicao.get(jogo["a"], 99)) + int(posicao.get(jogo["b"], 99)),
+			-(int(pontos.get(jogo["a"], 0)) + int(pontos.get(jogo["b"], 0)))]
+		if melhor.is_empty() or chave[0] < melhor_chave[0] or chave[0] == melhor_chave[0] and chave[1] < melhor_chave[1]:
+			melhor = jogo
+			melhor_chave = chave
+	return melhor
+
+
 ## Pontos de cada time só nos jogos entre os times do grupo (confronto direto).
 static func _pontos_entre(liga: Liga, ids: Array[String]) -> Dictionary:
 	var pontos: Dictionary = {}

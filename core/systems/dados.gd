@@ -19,6 +19,7 @@ const CURVAS: String = "res://data/campeoes/curvas_de_forca.json"
 const NARRACAO: String = "res://data/narracao/narracao.json"
 const LIGA: String = "res://data/config/liga.json"
 const TREINO: String = "res://data/config/treino.json"
+const CLUBE: String = "res://data/config/clube.json"
 
 static var _cache: Dictionary = {}
 
@@ -41,6 +42,11 @@ static func liga() -> Dictionary:
 
 static func treino() -> Dictionary:
 	return carregar(TREINO)
+
+
+## Notas e estatísticas, coletiva, torcida, relatório do olheiro e memória do clube.
+static func clube() -> Dictionary:
+	return carregar(CLUBE)
 
 
 static func dificuldades() -> Dictionary:

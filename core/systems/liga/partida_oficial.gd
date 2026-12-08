@@ -75,9 +75,13 @@ static func resultado_de(partida: Dictionary, draft: Draft) -> Dictionary:
 	for posicao: String in Draft.POSICOES:
 		campeoes[azul].append(str(draft.posicoes["azul"][posicao]))
 		campeoes[vermelho].append(str(draft.posicoes["vermelho"][posicao]))
+	var notas: Dictionary = Estatisticas.notas(partida)
+	# "linhas" é só de passagem: Estatisticas.somar soma no acumulado da etapa e tira do resultado.
 	return {"vencedor": azul if int(partida["vencedor"]) == 0 else vermelho, "azul": azul,
 		"abates": {azul: int(partida["placar"]["abates"][0]), vermelho: int(partida["placar"]["abates"][1])},
-		"duracao": int(partida["duracao"]), "campeoes": campeoes}
+		"duracao": int(partida["duracao"]), "campeoes": campeoes, "notas": notas,
+		"bans": {azul: draft.bans["azul"].duplicate(), vermelho: draft.bans["vermelho"].duplicate()},
+		"destaque": Estatisticas.destaque(partida, notas), "linhas": Estatisticas.linhas(partida, [azul, vermelho], notas)}
 
 
 ## W.O.: o time sem 5 jogadores perde. Duração de 30 minutos para não mexer no desempate por tempo.

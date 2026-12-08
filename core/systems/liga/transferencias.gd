@@ -470,6 +470,7 @@ static func concluir_proposta(carreira: Carreira, proposta: Dictionary) -> bool:
 	var contrato: Dictionary = contrato_para(jogador, time, 24 if jogador.idade <= 24 else 12)
 	contrato["salario"] = maxi(int(contrato["salario"]), int(proposta["salario"]))
 	contrato["multa_rescisoria"] = int(contrato["salario"]) * int(GestaoRivais.perfil(time)["multa_meses"])
+	SistemaClube.registrar_saida(carreira, jogador, "vendido", time.id, int(proposta["valor"]))
 	transferir(carreira, jogador, carreira.organizacao, time, int(proposta["valor"]), contrato)
 	carreira.registrar_lancamento("Venda de %s para %s" % [jogador.apelido, time.nome], int(proposta["valor"]), "transferencia")
 	time.contratacoes_janela += 1
@@ -515,6 +516,8 @@ static func aposentadorias(carreira: Carreira) -> Array[Dictionary]:
 				if posicao != null:
 					time.titulares.erase(posicao)
 				jogador.contrato = null
+				if time.eh_jogador():
+					SistemaClube.registrar_saida(carreira, jogador, "aposentado")
 				_registrar_saida(carreira, jogador, time.id, saidas)
 	for jogador: Jogador in carreira.mercado.duplicate():
 		if jogador.aposentadoria_anunciada or SistemaEvolucao.desiste_da_carreira(jogador):
