@@ -158,6 +158,49 @@ static func _preparar_time_do_jogador(carreira: Carreira, time: Organizacao) -> 
 			usados.append(melhor.id)
 
 
+## Escalação de um dia de jogo, sem mudar nada: quem está indisposto e quem entra no lugar de quem.
+## Parte dos titulares que você escolheu (os que voltam da indisposição contam como titulares) e aplica numa
+## cópia a mesma regra do dia de jogo (_preparar_time_do_jogador).
+static func escalacao_do_jogo(carreira: Carreira, time: Organizacao, dia: int) -> Dictionary:
+	var escolhidos: Dictionary = time.titulares.duplicate()
+	var originais: Dictionary = time.convivencia.get("titular_original", {})
+	for posicao: String in originais:
+		if time.jogador_por_id(str(originais[posicao])) != null:
+			escolhidos[posicao] = originais[posicao]
+	var titulares_salvos: Dictionary = time.titulares
+	var convivencia_salva: Dictionary = time.convivencia
+	var dia_salvo: int = carreira.dia
+	time.titulares = escolhidos.duplicate()
+	time.convivencia = time.convivencia.duplicate(true)
+	time.convivencia.erase("titular_original")
+	carreira.dia = dia
+	_preparar_time_do_jogador(carreira, time)
+	var finais: Dictionary = time.titulares
+	time.titulares = titulares_salvos
+	time.convivencia = convivencia_salva
+	carreira.dia = dia_salvo
+	var substituicoes: Array[Dictionary] = []
+	for posicao: String in Jogador.POSICOES:
+		var saiu: String = str(escolhidos.get(posicao, ""))
+		var entrou: String = str(finais.get(posicao, ""))
+		if saiu != entrou:
+			substituicoes.append({"posicao": posicao, "saiu": _pessoa(time, saiu), "entrou": _pessoa(time, entrou)})
+	var indispostos: Array[Dictionary] = []
+	for jogador: Jogador in time.elenco:
+		if SistemaTreino.indisposto(jogador, dia):
+			var st: Dictionary = SistemaTreino.estado(jogador)
+			indispostos.append({"jogador_id": jogador.id, "apelido": jogador.apelido, "motivo": str(st["motivo"]),
+				"volta_no_dia": int(st["indisposto_ate"]) + 1, "titular": escolhidos.values().has(jogador.id)})
+	var disponiveis: int = time.elenco.size() - indispostos.size()
+	return {"dia": dia, "indispostos": indispostos, "substituicoes": substituicoes, "disponiveis": disponiveis,
+		"wo": disponiveis < Jogador.POSICOES.size()}
+
+
+static func _pessoa(time: Organizacao, id: String) -> Dictionary:
+	var jogador: Jogador = time.jogador_por_id(id)
+	return {"jogador_id": jogador.id, "apelido": jogador.apelido} if jogador else {}
+
+
 ## Colocações da etapa anterior (só desempatam a tabela enquanto tudo está zerado).
 static func _anteriores(carreira: Carreira, liga: Liga) -> Dictionary:
 	var anteriores: Dictionary = {}

@@ -971,6 +971,10 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
 - **Tamanho no navegador (07/12):** até 60 MB para chegar ao menu e até 170 MB no total. O resto vem em pacotes que carregam durante o jogo; nenhum pacote passa de 200 MB; atlas de no máximo 2048 × 2048.
 - **Campeões:** o lote 2 segue o processo de antes. O ideal é o Blender, para declarar menos arte de IA. Primeiro, um campeão de teste no Blender para comparar.
 
+### 8.15.0 Aparência das pessoas (implementado em 08/12)
+
+Cada jogador e técnico tem corpo (altura × porte), tom de pele, cabelo, cor do cabelo, barba e óculos, sorteados uma vez e guardados no save. As opções e frequências ficam em `data/config/aparencia.json`, para a arte acrescentar peças sem mexer em código. Técnicos são, em média, mais velhos na aparência: mais grisalhos, carecas, barbas e óculos.
+
 ### 8.15.1 Vida do clube: como funciona (implementado em 08/12)
 
 Valores em `data/config/clube.json`; interface no CONTRATO 2.10.

@@ -104,14 +104,14 @@ func teste_regras_de_renovacao_na_ficha() -> void:
 
 func teste_aparencia_e_historico() -> void:
 	Jogo.nova_carreira({"nome": "Vale Rift", "dificuldade": "normal"})
-	var total: int = int(Dados.balanceamento()["aparencias"])
 	var ok: bool = true
 	var vistas: Dictionary = {}
 	for jogador: Jogador in Jogo.carreira.mercado:
-		ok = ok and jogador.aparencia >= 0 and jogador.aparencia < total
-		vistas[jogador.aparencia] = true
-	executor.verificar(ok, "aparência dentro do intervalo")
-	executor.verificar(vistas.size() >= 5, "aparências variadas no mercado (%d)" % vistas.size())
+		for parte: String in Aparencia.PARTES:
+			ok = ok and Aparencia.existe(parte, str(jogador.aparencia.get(parte, "")))
+		vistas[str(jogador.aparencia)] = true
+	executor.verificar(ok, "aparência com todas as partes válidas")
+	executor.verificar(vistas.size() >= Jogo.carreira.mercado.size() - 2, "aparências variadas no mercado (%d)" % vistas.size())
 	var alvo: Jogador = Jogo.carreira.mercado[0]
 	alvo.partidas_por_campeao = {"veluria": 18, "orvante": 3, "prismora": 18, "kordume": 1}
 	var ficha: Dictionary = Jogo.detalhe_jogador(alvo.id)
@@ -139,7 +139,7 @@ func teste_save_antigo_sem_campos_novos() -> void:
 	executor.igual(antiga.organizacao.bandeira_png, "", "bandeira vazia em save antigo")
 	executor.igual(antiga.lancamentos.size(), 1, "save antigo abre o livro com um lançamento")
 	executor.igual(antiga.lancamentos[0]["valor"], antiga.organizacao.dinheiro, "com o saldo do dia, para as contas fecharem")
-	executor.igual(antiga.mercado[0].aparencia, Jogador.aparencia_do_id(antiga.mercado[0].id), "aparência derivada do id")
+	executor.igual(antiga.mercado[0].aparencia, Aparencia.gerar(antiga.mercado[0].id), "aparência derivada do id")
 
 
 func teste_avancar_ate_evento() -> void:

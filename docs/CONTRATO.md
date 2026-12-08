@@ -468,7 +468,7 @@ Os sinais de cada dia são emitidos normalmente, então os avisos da sede contin
 
 ### Aparência (para os personagens animados, se forem aprovados)
 
-`detalhe_jogador`, `listar_elenco`, `listar_mercado` e as fichas de técnico trazem `"aparencia"`: um inteiro de 0 a 19, estável por pessoa e guardado no save. A quantidade fica em `data/config/balanceamento.json` (`"aparencias": 20`). A lógica só guarda o índice; qual arte corresponde a cada índice é decisão da apresentação. As **atividades** na sede (computadores, reunião, intervalo) dependem da agenda de treino, que entra na etapa 3. Este contrato será atualizado antes.
+`detalhe_jogador`, `listar_elenco`, `listar_mercado` e as fichas de técnico trazem `"aparencia"` — **mudou em 08/12, ver seção 2.11**. As **atividades** na sede (computadores, reunião, intervalo) dependem da agenda de treino, que entra na etapa 3. Este contrato será atualizado antes.
 
 ## 2.6 Domínio de campeões, patch e draft — **[PRONTO]** (25/11)
 
@@ -675,7 +675,7 @@ Regras: `core/systems/liga/` e `data/config/liga.json`; decisões no GDD 8.10 e 
 | Função | Devolve |
 |---|---|
 | `Jogo.estado_liga(nivel = "")` | A sua liga (ou `"regional"`/`"nacional"`), formato abaixo |
-| `Jogo.proximo_compromisso()` | Hoje: `{"hoje": true, "tipo": "liga" \| "semifinal" \| "final", "formato": "MD1" \| "MD5", "liga", "etapa", "dia", "rodada", "adversario": time, "escolhe_lado": id, "serie": serie, "jogo_da_serie", "indisponiveis": [ids], "indisponiveis_rival": [ids]}` (os campos de série só nos playoffs). Num dia futuro: `{"hoje": false, "dia", "dias_ate", "tipo", "rodada", "adversario", "liga"}`. `{}` sem jogo marcado |
+| `Jogo.proximo_compromisso()` | Hoje: `{"hoje": true, "tipo": "liga" \| "semifinal" \| "final", "formato": "MD1" \| "MD5", "liga", "etapa", "dia", "rodada", "adversario": time, "escolhe_lado": id, "serie": serie, "jogo_da_serie", "indisponiveis": [ids], "indisponiveis_rival": [ids]}` (os campos de série só nos playoffs). Num dia futuro: `{"hoje": false, "dia", "dias_ate", "tipo", "rodada", "adversario", "liga"}`. `{}` sem jogo marcado. **(08/12)** Os dois trazem `"escalacao": {"dia", "indispostos": [{"jogador_id", "apelido", "motivo", "volta_no_dia", "titular"}], "substituicoes": [{"posicao", "saiu": {"jogador_id", "apelido"}, "entrou": {"jogador_id", "apelido"} ou {} (posição vazia)}], "disponiveis", "wo"}`: quem fica de fora e quem entra no lugar, pela mesma regra do dia de jogo. Num dia futuro é previsão (a indisposição pode acabar ou surgir outra); no dia, é a troca que vai acontecer ou que já aconteceu. `indisponiveis` continua sendo só o Fearless. |
 | `Jogo.listar_times()` | As 16 organizações: `{"id", "nome", "sigla", "cor", "eh_jogador", "liga", "reputacao", "forca" (média dos titulares), "investimento": "alto" \| "medio" \| "baixo", "ultima_posicao", "tamanho_elenco", "tecnico_nome", "bandeira_png"}` |
 | `Jogo.detalhe_time(id)` | O mesmo resumo + `"elenco"` (fichas de jogador com `"time"`, `"titular"`, `"posicao_titular"` e, nos rivais, `"disposicao"`), `"tecnico"` e `"historico"` (`[{"ano", "etapa", "liga", "posicao"}]`) |
 | `Jogo.listar_jogadores_de_rivais(filtros)` | Fichas dos jogadores de todos os rivais. `filtros`: `"posicao"`, `"time"`, `"ordenar"`: `"nivel"` \| `"idade"` \| `"salario"` |
@@ -860,6 +860,26 @@ A ficha do seu jogador e a dos jogadores dos times (`listar_elenco`, `detalhe_jo
 | `coletiva_aberta(coletiva)` | Logo depois do seu jogo oficial, com o mesmo formato de `coletiva()` |
 
 As mensagens nascem dos sinais que já existem (proposta, venda, indisposição, resumo da semana, jogo automático, fim de etapa, patch, salários atrasados...): **a tela não precisa montar a caixa a partir dos sinais**; basta ler `caixa_de_entrada()` quando receber `caixa_mudou`.
+
+## 2.11 Aparência por partes — **[PRONTO]** (08/12)
+
+Substitui o número de 0 a 19. Em toda ficha de jogador e de técnico (`listar_elenco`, `listar_mercado`, `detalhe_jogador`, `detalhe_time`, `tecnico_atual`, `listar_candidatos_tecnico`), `"aparencia"` agora é:
+
+```
+{"biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}
+```
+
+Cada valor é o id de uma opção de `data/config/aparencia.json`. É estável por pessoa, fica no save e nunca muda durante a carreira.
+
+| Função | Retorno |
+|---|---|
+| `Jogo.catalogo_aparencia()` | `{parte: [{"id", "nome", ...}]}`, sem os pesos. `biotipo` traz `"altura"` (`"baixa"` \| `"media"` \| `"alta"`) e `"porte"` (`"magro"` \| `"medio"` \| `"forte"`); `pele` e `cor_cabelo` trazem `"cor"` (hex sugerido para o shader). |
+
+**Opções hoje:** 9 corpos (3 alturas × 3 portes), 6 tons de pele, 10 cabelos (com raspado e careca), 7 cores de cabelo, 4 barbas (`"nenhuma"` é uma delas) e 3 óculos (`"nenhum"` é um deles): quase 40 mil combinações. Técnicos sorteiam com outras frequências (mais grisalhos, carecas, barbas e óculos).
+
+**Pode mudar as opções sem pedir:** acrescentar ou tirar uma opção no JSON não exige código. Quem tinha uma opção que deixou de existir ganha outra, sempre a mesma para a mesma pessoa. Só não troque o nome das seis partes.
+
+**Saves antigos:** o número antigo vira um conjunto de partes de forma estável; sem o campo, a aparência sai do id.
 
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 

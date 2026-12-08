@@ -216,13 +216,13 @@ Colunas: posição, equipe, J, V, D, Saldo, Forma e Pts, a partir de `tabela`.
   - laranja `#FF8A4C` nas vagas de queda (os `caem` últimos, só na Nacional).
 - **Sua linha:** degradê azul translúcido, contorno `#4C8DFF` e cantos de 10 px.
 - **Forma:** quadradinhos de 30 px, "V" em `#1E5FB8` e "D" em `#3A1F18` com borda `#7A3A24`. Monte a partir de `estado_liga()["jogos"]` (os últimos 5 jogos jogados de cada time). É só exibição de resultados.
-- **Setas de subida e descida: [AGUARDA CONTRATO]** (campo `posicao_anterior`). Até lá, sem setas.
+- **Setas de subida e descida: [PRONTO 08/12]** com `estado_liga()["tabela"][i]["posicao_anterior"]` (igual à atual na 1ª rodada: sem seta). A forma recente está em `["forma"]`.
 - **Legenda** embaixo, com as duas cores.
 
 ### 5.3 Coluna direita (430 px)
 
-- **"Jogo da rodada": [AGUARDA CONTRATO]** (`jogo_da_rodada`). Escudos de 84 px frente a frente, "VS" e a posição e os pontos de cada time.
-- **"Líderes da liga": [AGUARDA CONTRATO]** (estatísticas da temporada, plano 4.3). Até lá, o bloco fica escondido.
+- **"Jogo da rodada": [PRONTO 08/12]** (`estado_liga()["jogo_da_rodada"]`). Escudos de 84 px frente a frente, "VS" e a posição e os pontos de cada time.
+- **"Líderes da liga": [PRONTO 08/12]** com `estado_liga()["lideres"]` (CONTRATO 2.8).
 
 ### 5.4 Menu lateral (232 px)
 
@@ -294,7 +294,7 @@ Ela corre devagar e para quando o mouse passa por cima.
 
 ### 7.1 Sede viva (plano 3.1, 5 e 11)
 
-**[AGUARDA CONTRATO]** para a aparência por partes (o Claude vai trocar `aparencia` por um conjunto de traços). Pode começar pela parte que não depende dela:
+**Aparência por partes: [PRONTO 08/12]** (CONTRATO 2.11): cada ficha traz `{"biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}` e `catalogo_aparencia()` lista as opções. Também:
 - **Sede refeita no Blender** com câmera isométrica ortográfica fixa, **combinando com a sede atual**.
   - Camadas separadas: piso e paredes, móveis, primeiro plano.
   - Passes de normal e de emissão, para a luz de manhã, tarde e noite e para as telas dos computadores.
@@ -324,14 +324,14 @@ A atividade de cada um vem da agenda (`agenda()` e as atividades do turno).
 
 Três cartões depois da vitória ou derrota:
 1. placar e objetivos (já existe);
-2. notas e destaque: **[AGUARDA CONTRATO]**;
+2. notas e destaque: **[PRONTO 08/12]** (`partida["notas"]`, `partida["destaque"]`; CONTRATO 2.7 e 2.10);
 3. o que mudou no elenco: dinheiro, pontos, satisfação, ego, maestria. Use os sinais e o `detalhe_jogador` antes e depois.
 
 Os números contam até o valor final.
 
-## 8. Funcionalidades novas: **[AGUARDA CONTRATO]**
+## 8. Funcionalidades novas: **[PRONTO 08/12]**
 
-O dono aprovou as seis (plano, seção 4). O Claude vai publicar as funções no CONTRATO. Faça as telas **só depois**:
+O dono aprovou as seis (plano, seção 4). Tudo está no CONTRATO 2.10:
 - coletiva depois do jogo (3 respostas);
 - relatório do olheiro sobre o rival (só o que **você** sabe deles; nunca uma tela do que eles sabem de você);
 - notas, destaque e estatísticas da temporada (alimenta "Líderes" e o pós-jogo);
@@ -378,16 +378,16 @@ Siga as maquetes no **layout, na hierarquia, nas cores e nas fontes**. Elas vale
 | Maquete | Parte do roteiro | Funções e observações |
 |---|---|---|
 | `sede.webp` | 7.1 e 4.8 | Painel lateral à direita, que não cobre a sede: próximo jogo, agenda de hoje e "pedem sua atenção". Rodapé fixo com atalhos e os botões de avançar. No topo, caixa de entrada com contador e o dinheiro. As etiquetas sobre a sede são o lugar dos personagens: até eles existirem, mostram quem faz o quê no turno (`agenda()` e as atividades do dia). |
-| `caixa_de_entrada.webp` | 4.3, 4.4 e 8 | Lista com filtros por tipo e a mensagem aberta à direita. A proposta usa `listar_propostas` e `responder_proposta`; proposta pela multa mostra só aceitar e igualar. Guardar lido e respondido no save: [AGUARDA CONTRATO]. Até lá, a lista sai dos sinais e das leituras que já existem. |
+| `caixa_de_entrada.webp` | 4.3, 4.4 e 8 | Lista com filtros por tipo e a mensagem aberta à direita. A proposta usa `listar_propostas` e `responder_proposta`; proposta pela multa mostra só aceitar e igualar. Lido e respondido ficam no save: **[PRONTO 08/12]** com `caixa_de_entrada()`, `marcar_mensagem_lida`, `marcar_todas_lidas` e o sinal `caixa_mudou`. Troque a lista montada pelos sinais por essa leitura. |
 | `mercado_rivais.webp` | 4.5 | `listar_jogadores_de_rivais`, `consultar_compra` e `propor_compra`. Situação vem de `disposicao`: "À venda" (`a_venda`), "Negociável" (`negociavel`), "Só pela multa" (`nao_vende`). O valor é só a estimativa (`valor_estimado`). |
 | `emprestimo.webp` | 4.6 | `opcoes_emprestimo`, `simular_emprestimo` (um cartão por prazo) e `contratar_emprestimo`. O quadro "Depois de contratar" soma o caixa, a parcela e a folha. O aviso do topo aparece só quando o caixa não cobre os salários do dia 1. |
 | `comissao_tecnica.webp` | 4.7 | `treinar_tecnico` e `dispensar_tecnico`. Custo e ganho vêm da lógica (hoje 7 dias = +1 e R$ 3.000). |
 | `draft.webp` | 7.2 | Faixas dos 5 atletas por lado, banimentos no alto (2ª rodada tracejada), faixa de fase, grade com nome embaixo, selos Main e Mono, mini-ficha com o botão de confirmar. Campeão usado ou banido fica apagado na grade. |
-| `pos_jogo.webp` | 7.3 | Placar (`placar`, `jogadores`), notas e destaque [AGUARDA CONTRATO], o que mudou (pontos e posição de `estado_liga`; satisfação, ego e maestria comparando `detalhe_jogador` antes e depois). Botão "Coletiva de imprensa": [AGUARDA CONTRATO]. |
-| `relatorio_olheiro.webp` | 8 | [AGUARDA CONTRATO]. Só o que **você** sabe do rival. "?" é o que o olheiro ainda não descobriu. |
-| `coletiva.webp` | 8 | [AGUARDA CONTRATO]. Pergunta, 3 respostas com o tom e uma dica curta do efeito. Sem números de efeito na tela. |
+| `pos_jogo.webp` | 7.3 | Placar (`placar`, `jogadores`), notas e destaque (`notas`, `destaque`), o que mudou (pontos e posição de `estado_liga`; satisfação, ego e maestria comparando `detalhe_jogador` antes e depois). Botão "Coletiva de imprensa": aparece quando `coletiva()` não está vazia (sinal `coletiva_aberta`). |
+| `relatorio_olheiro.webp` | 8 | `relatorio_olheiro()`. Só o que **você** sabe do rival. "?" é o que o olheiro ainda não descobriu. |
+| `coletiva.webp` | 8 | `coletiva()`, `responder_coletiva`, `pular_coletiva`. Pergunta, 3 respostas com o tom e uma dica curta do efeito. Sem números de efeito na tela. |
 | `catalogo_campeao.webp` | 6.3 | `detalhe_campeao` e `atributos_campeao`. Os quadrados P, 1, 2 e 3 são o lugar dos ícones que você vai renderizar no Blender. Sem retrato, mostre as iniciais. |
-| `memoria_do_clube.webp` | 8 | Vitrine com os troféus conquistados (`detalhe_time(id)["historico"]`), temporadas, recordes, ex-jogadores e torcida. Recordes, ex-jogadores e torcida: [AGUARDA CONTRATO]. |
+| `memoria_do_clube.webp` | 8 | Vitrine com os troféus conquistados (`detalhe_time(id)["historico"]`), temporadas, recordes, ex-jogadores e torcida. Recordes, ex-jogadores e torcida: `memoria_do_clube()`. |
 | `liga_nacional.webp` e `liga_degraus.webp` | 5 | Como na seção 5. |
 | `liga_playoffs.webp` | 5 | Chave com as semifinais à esquerda e a final sob o troféu (`series` de `estado_liga`). A sua série fica destacada, com o botão para o draft no dia do jogo. Rodapé com os jogos da série. |
 | `liga_acesso.webp` | 5.5 | Tela do sinal `liga_mudou(nivel, "acesso")`. Os números (prêmio, força média dos rivais, primeiro jogo) vêm de `estado_liga`, `listar_times` e `proximo_compromisso`. |

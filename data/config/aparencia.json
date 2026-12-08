@@ -1,0 +1,56 @@
+{
+	"_comentario": "Aparência das pessoas por partes (plano interface_premium, seção 11). Só apresentação: a lógica sorteia e guarda o id de cada parte; desenho e cor final são da arte. Pode acrescentar ou tirar opções sem mexer em código: um save com uma opção que não existe mais sorteia outra, sempre a mesma para a mesma pessoa. 'peso' é a frequência relativa entre jogadores; 'peso_tecnico', quando existe, vale para técnicos. 'cor' é uma sugestão para o shader.",
+	"partes": {
+		"biotipo": [
+			{"id": "baixo_magro", "nome": "Baixo e magro", "altura": "baixa", "porte": "magro", "peso": 8},
+			{"id": "baixo_medio", "nome": "Baixo", "altura": "baixa", "porte": "medio", "peso": 10},
+			{"id": "baixo_forte", "nome": "Baixo e forte", "altura": "baixa", "porte": "forte", "peso": 6},
+			{"id": "medio_magro", "nome": "Magro", "altura": "media", "porte": "magro", "peso": 14},
+			{"id": "medio_medio", "nome": "Comum", "altura": "media", "porte": "medio", "peso": 20},
+			{"id": "medio_forte", "nome": "Forte", "altura": "media", "porte": "forte", "peso": 12, "peso_tecnico": 18},
+			{"id": "alto_magro", "nome": "Alto e magro", "altura": "alta", "porte": "magro", "peso": 12},
+			{"id": "alto_medio", "nome": "Alto", "altura": "alta", "porte": "medio", "peso": 10},
+			{"id": "alto_forte", "nome": "Alto e forte", "altura": "alta", "porte": "forte", "peso": 8}
+		],
+		"pele": [
+			{"id": "tom_1", "nome": "Muito clara", "cor": "#F3D9C6", "peso": 10},
+			{"id": "tom_2", "nome": "Clara", "cor": "#E6BE9F", "peso": 16},
+			{"id": "tom_3", "nome": "Média", "cor": "#C99A74", "peso": 20},
+			{"id": "tom_4", "nome": "Morena", "cor": "#A87452", "peso": 20},
+			{"id": "tom_5", "nome": "Escura", "cor": "#7A4E33", "peso": 18},
+			{"id": "tom_6", "nome": "Muito escura", "cor": "#4E3122", "peso": 16}
+		],
+		"cabelo": [
+			{"id": "raspado", "nome": "Raspado", "peso": 12, "peso_tecnico": 10},
+			{"id": "curto", "nome": "Curto", "peso": 16, "peso_tecnico": 22},
+			{"id": "degrade", "nome": "Degradê", "peso": 16, "peso_tecnico": 6},
+			{"id": "topete", "nome": "Topete", "peso": 10, "peso_tecnico": 6},
+			{"id": "cacheado", "nome": "Cacheado", "peso": 10, "peso_tecnico": 6},
+			{"id": "crespo", "nome": "Crespo curto", "peso": 10, "peso_tecnico": 8},
+			{"id": "black", "nome": "Black power", "peso": 5, "peso_tecnico": 2},
+			{"id": "longo_preso", "nome": "Longo preso", "peso": 6, "peso_tecnico": 3},
+			{"id": "longo_solto", "nome": "Longo solto", "peso": 6, "peso_tecnico": 3},
+			{"id": "careca", "nome": "Careca", "peso": 3, "peso_tecnico": 18}
+		],
+		"cor_cabelo": [
+			{"id": "preto", "nome": "Preto", "cor": "#1C1612", "peso": 36, "peso_tecnico": 24},
+			{"id": "castanho_escuro", "nome": "Castanho-escuro", "cor": "#3B2A1E", "peso": 28, "peso_tecnico": 20},
+			{"id": "castanho", "nome": "Castanho", "cor": "#6B4A2F", "peso": 16, "peso_tecnico": 12},
+			{"id": "loiro", "nome": "Loiro", "cor": "#C9A465", "peso": 9, "peso_tecnico": 6},
+			{"id": "ruivo", "nome": "Ruivo", "cor": "#9C4A24", "peso": 4, "peso_tecnico": 3},
+			{"id": "descolorido", "nome": "Descolorido", "cor": "#E2D6B8", "peso": 6, "peso_tecnico": 0},
+			{"id": "grisalho", "nome": "Grisalho", "cor": "#9A968F", "peso": 1, "peso_tecnico": 35}
+		],
+		"barba": [
+			{"id": "nenhuma", "nome": "Sem barba", "peso": 50, "peso_tecnico": 30},
+			{"id": "rala", "nome": "Rala", "peso": 24, "peso_tecnico": 20},
+			{"id": "cavanhaque", "nome": "Cavanhaque", "peso": 14, "peso_tecnico": 20},
+			{"id": "cheia", "nome": "Cheia", "peso": 12, "peso_tecnico": 30}
+		],
+		"oculos": [
+			{"id": "nenhum", "nome": "Sem óculos", "peso": 82, "peso_tecnico": 55},
+			{"id": "redondo", "nome": "Redondo", "peso": 8, "peso_tecnico": 15},
+			{"id": "retangular", "nome": "Retangular", "peso": 10, "peso_tecnico": 30}
+		]
+	}
+}

@@ -629,6 +629,12 @@ func responder_coletiva(pergunta_id: String, resposta_id: String) -> Dictionary:
 	return r
 
 
+## Opções de cada parte da aparência (corpo, pele, cabelo, cor do cabelo, barba, óculos), para a arte.
+## {parte: [{"id", "nome", ...}]}. Ver data/config/aparencia.json.
+func catalogo_aparencia() -> Dictionary:
+	return Aparencia.catalogo()
+
+
 ## Pula a coletiva de hoje (sem efeito nenhum).
 func pular_coletiva() -> Dictionary:
 	if carreira == null or not SistemaClube.pular_coletiva(carreira):
@@ -825,6 +831,7 @@ func proximo_compromisso() -> Dictionary:
 	if not pendente.is_empty():
 		var hoje: Dictionary = GestaoLiga.compromisso_publico(carreira, pendente)
 		hoje["hoje"] = true
+		hoje["escalacao"] = GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, carreira.dia)
 		return hoje
 	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(Organizacao.ID_JOGADOR))
 	if liga == null:
@@ -833,12 +840,14 @@ func proximo_compromisso() -> Dictionary:
 		if int(jogo["dia"]) > carreira.dia and (jogo["a"] == Organizacao.ID_JOGADOR or jogo["b"] == Organizacao.ID_JOGADOR):
 			var adv: String = jogo["b"] if jogo["a"] == Organizacao.ID_JOGADOR else jogo["a"]
 			return {"hoje": false, "dia": jogo["dia"], "dias_ate": int(jogo["dia"]) - carreira.dia, "tipo": "liga",
-				"rodada": jogo["rodada"], "adversario": GestaoLiga.nome_do_time(carreira, adv), "liga": liga.nivel}
+				"rodada": jogo["rodada"], "adversario": GestaoLiga.nome_do_time(carreira, adv), "liga": liga.nivel,
+				"escalacao": GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, int(jogo["dia"]))}
 	for serie: Dictionary in liga.series:
 		if int(serie["dia"]) > carreira.dia and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
 			var adv2: String = serie["b"] if serie["a"] == Organizacao.ID_JOGADOR else serie["a"]
 			return {"hoje": false, "dia": serie["dia"], "dias_ate": int(serie["dia"]) - carreira.dia, "tipo": serie["fase"],
-				"adversario": GestaoLiga.nome_do_time(carreira, adv2), "liga": liga.nivel}
+				"adversario": GestaoLiga.nome_do_time(carreira, adv2), "liga": liga.nivel,
+				"escalacao": GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, int(serie["dia"]))}
 	return {}
 
 

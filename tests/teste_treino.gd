@@ -207,6 +207,43 @@ func teste_titular_indisposto_da_lugar_ao_reserva_e_volta() -> void:
 	executor.verificar(elenco.size() == 7, "elenco de 7")
 
 
+func teste_escalacao_prevista_do_proximo_jogo() -> void:
+	_montar_elenco(7)
+	var c: Carreira = Jogo.carreira
+	var time: Organizacao = c.organizacao
+	var proximo: Dictionary = Jogo.proximo_compromisso()
+	executor.verificar(proximo.has("escalacao"), "o próximo compromisso traz a escalação")
+	executor.igual(proximo["escalacao"]["substituicoes"].size(), 0, "todos bem: nenhuma troca")
+	var dia_jogo: int = int(proximo["dia"])
+	var titular: Jogador = time.jogador_por_id(str(time.titulares["meio"]))
+	SistemaTreino.estado(titular)["indisposto_ate"] = dia_jogo
+	SistemaTreino.estado(titular)["motivo"] = "gripe"
+	var titulares_antes: Dictionary = time.titulares.duplicate()
+	var esc: Dictionary = Jogo.proximo_compromisso()["escalacao"]
+	executor.igual(time.titulares, titulares_antes, "prever não muda os titulares")
+	executor.igual(c.dia, Jogo.carreira.dia, "nem o dia")
+	executor.igual(esc["indispostos"].size(), 1, "um indisposto")
+	executor.igual(esc["indispostos"][0]["motivo"], "gripe", "com o motivo")
+	executor.igual(esc["indispostos"][0]["volta_no_dia"], dia_jogo + 1, "e quando volta")
+	executor.verificar(esc["indispostos"][0]["titular"], "é titular")
+	executor.igual(esc["substituicoes"].size(), 1, "uma troca prevista")
+	executor.igual(esc["substituicoes"][0]["posicao"], "meio", "no meio")
+	executor.igual(esc["substituicoes"][0]["saiu"]["jogador_id"], titular.id, "sai o indisposto")
+	var entra: String = str(esc["substituicoes"][0]["entrou"]["jogador_id"])
+	executor.verificar(not titulares_antes.values().has(entra), "entra um reserva")
+	executor.igual(esc["wo"], false, "sem W.O.")
+	# No dia do jogo, a troca real é a prevista; depois de feita, a previsão continua mostrando a mesma troca.
+	c.dia = dia_jogo
+	esc = Jogo.proximo_compromisso()["escalacao"]
+	GestaoLiga._preparar_time_do_jogador(c, time)
+	executor.igual(str(time.titulares["meio"]), entra, "a troca real é a prevista")
+	esc = Jogo.proximo_compromisso()["escalacao"]
+	executor.igual(esc["substituicoes"].size(), 1, "confirmada, segue na lista")
+	executor.igual(esc["substituicoes"][0]["saiu"]["jogador_id"], titular.id, "com quem saiu")
+	# Fora do dia, ele melhorou: nenhuma troca no jogo seguinte.
+	executor.igual(GestaoLiga.escalacao_do_jogo(c, time, dia_jogo + 7)["substituicoes"].size(), 0, "recuperado no jogo seguinte")
+
+
 func teste_sem_cinco_disponiveis_nao_entra_no_draft() -> void:
 	_montar_elenco(5)
 	var c: Carreira = Jogo.carreira

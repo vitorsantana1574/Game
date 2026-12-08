@@ -47,8 +47,8 @@ var dominio_campeoes: Dictionary = {}
 ## Partidas oficiais por campeão (id do campeão -> partidas). Preenchido pela simulação de partidas.
 var partidas_por_campeao: Dictionary = {}
 
-## Aparência visual (0 a N-1, ver "aparencias" em data/config/balanceamento.json). Só apresentação.
-var aparencia: int = 0
+## Aparência por partes ({"biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}; ver Aparencia). Só apresentação.
+var aparencia: Dictionary = {}
 
 ## Frações de ponto acumuladas pela evolução mensal (SistemaEvolucao): atributo -> decimal entre -1 e 1.
 var progresso: Dictionary = {}
@@ -59,11 +59,6 @@ var treino: Dictionary = {}
 
 ## Contrato atual, ou null para agentes livres.
 var contrato: Contrato = null
-
-
-## Aparência estável derivada do id (usada em saves antigos, que não tinham o campo).
-static func aparencia_do_id(id_jogador: String) -> int:
-	return absi(hash(id_jogador)) % maxi(1, int(Dados.balanceamento().get("aparencias", 20)))
 
 
 ## Aniversário estável derivado do id (saves antigos, que não tinham o campo).
@@ -127,7 +122,7 @@ func resumo_publico(dia_atual: int = 1) -> Dictionary:
 		"salario_pedido": salario_pedido,
 		"fama": snappedf(fama(), 0.01),
 		"contrato": contrato.resumo(dia_atual) if contrato else {},
-		"aparencia": aparencia,
+		"aparencia": aparencia.duplicate(),
 		"dominio_campeoes": DominioCampeoes.lista_publica(self),
 		"historico_campeoes": {
 			# false até a simulação de partidas existir; depois, true mesmo sem partidas.
@@ -165,7 +160,7 @@ func para_dicionario() -> Dictionary:
 		"salario_pedido": salario_pedido,
 		"dominio_campeoes": dominio_campeoes,
 		"partidas_por_campeao": partidas_por_campeao,
-		"aparencia": aparencia,
+		"aparencia": aparencia.duplicate(),
 		"progresso": progresso,
 		"treino": treino,
 		"contrato": contrato.para_dicionario() if contrato else {},
@@ -205,7 +200,8 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 		DominioCampeoes.completar(jogador)
 	for id_campeao: String in dados.get("partidas_por_campeao", {}):
 		jogador.partidas_por_campeao[id_campeao] = int(dados["partidas_por_campeao"][id_campeao])
-	jogador.aparencia = int(dados["aparencia"]) if dados.has("aparencia") else aparencia_do_id(jogador.id)
+	# Saves antigos: o número de 0 a 19 vira partes; sem o campo, sai do id.
+	jogador.aparencia = Aparencia.normalizar(dados.get("aparencia", null), jogador.id)
 	for atributo: String in dados.get("progresso", {}):
 		jogador.progresso[atributo] = float(dados["progresso"][atributo])
 	jogador.treino = (dados.get("treino", {}) as Dictionary).duplicate(true)

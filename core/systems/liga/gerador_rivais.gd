@@ -109,7 +109,7 @@ static func criar_tecnico(carreira: Carreira, time: Organizacao, rng: RandomNumb
 	carreira.contador_tecnicos += 1
 	var tecnico: Tecnico = Tecnico.new()
 	tecnico.id = "t%05d" % carreira.contador_tecnicos
-	tecnico.aparencia = Jogador.aparencia_do_id(tecnico.id)
+	tecnico.aparencia = Aparencia.gerar(tecnico.id, "tecnico")
 	tecnico.nome = "%s %s" % [nomes["primeiros_nomes"][rng.randi() % nomes["primeiros_nomes"].size()],
 		nomes["sobrenomes"][rng.randi() % nomes["sobrenomes"].size()]]
 	tecnico.idade = rng.randi_range(30, 58)
