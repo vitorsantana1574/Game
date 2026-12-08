@@ -12,6 +12,7 @@ const LigaVisual = preload("res://ui/telas/tela_liga.gd")
 const AgendaVisual = preload("res://ui/telas/tela_agenda.gd")
 const Avisos = preload("res://ui/componentes/avisos_elenco.gd")
 const CaixaVisual = preload("res://ui/telas/tela_caixa_entrada.gd")
+const RetratoPessoa = preload("res://ui/componentes/retrato_pessoa.gd")
 const ARTE: String = "res://assets/sprites/sede/aurora.webp"
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
 const DRAFT: String = "res://ui/telas/tela_draft.tscn"
@@ -671,6 +672,7 @@ func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void
 	var data_legivel: String = data["texto"] if hoje else "%s · %s" % [data["texto"], _prazo_jogo(compromisso)]
 	_texto(corpo, data_legivel, 16, Tema.SUAVE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not hoje:
+		_mostrar_escalacao(corpo, compromisso)
 		return
 	if compromisso.has("serie"):
 		var serie: Dictionary = compromisso["serie"]
@@ -678,10 +680,6 @@ func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void
 			serie["vitorias"]["a"], serie["vitorias"]["b"]], 16)
 	if not _escolhe_lado(compromisso):
 		_texto(corpo, "O rival tem a primeira escolha.", 15, Tema.SUAVE)
-	for id: String in _titulares.values():
-		var jogador: Dictionary = Jogo.detalhe_jogador(id)
-		if jogador.get("convivencia", {}).get("indisposto", false):
-			_texto(corpo, "%s está indisposto." % jogador["apelido"], Tema.LEGENDA, Tema.ALERTA)
 	var rotulo: String = "Retomar draft" if _pode_retomar_draft(true) else "Ir ao draft"
 	var acoes: HBoxContainer = HBoxContainer.new()
 	acoes.add_theme_constant_override("separation", 8)
@@ -691,6 +689,33 @@ func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void
 	for botao: Button in [manual, automatico]:
 		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		botao.add_theme_font_size_override("font_size", 16)
+	_mostrar_escalacao(corpo, compromisso)
+
+
+func _mostrar_escalacao(corpo: VBoxContainer, compromisso: Dictionary) -> void:
+	var escalacao: Dictionary = compromisso.get("escalacao", {})
+	var indispostos: Array = escalacao.get("indispostos", [])
+	var trocas: Array = escalacao.get("substituicoes", [])
+	var hoje: bool = compromisso.get("hoje", false)
+	var wo: bool = escalacao.get("wo", false) and (hoje or not indispostos.is_empty())
+	if trocas.is_empty() and indispostos.is_empty() and not wo:
+		return
+	_texto(corpo, "Escalação de hoje" if hoje else "Escalação prevista", Tema.CORPO, Tema.VERDE)
+	for troca: Dictionary in trocas:
+		var saiu: String = troca["saiu"].get("apelido", "")
+		var entrou: String = troca["entrou"].get("apelido", "")
+		var texto: String = "%s entra no lugar de %s" % [entrou, saiu] if not entrou.is_empty() else "%s fica sem substituto" % saiu
+		if saiu.is_empty():
+			texto = "%s assume a vaga" % entrou
+		texto = "%s · %s" % [POSICOES.get(troca["posicao"], ""), texto]
+		_texto(corpo, texto, Tema.LEGENDA, Tema.TEXTO).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for pessoa: Dictionary in indispostos:
+		var retorno: String = Calendario.data(pessoa["volta_no_dia"])["texto"]
+		var aviso: String = "%s indisposto · %s · Volta em %s" % [pessoa["apelido"], pessoa["motivo"], retorno]
+		_texto(corpo, aviso, Tema.LEGENDA, Tema.ALERTA).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if wo:
+		_texto(corpo, "O elenco disponível não é suficiente. Se continuar assim, a partida será W.O.",
+			Tema.LEGENDA, Tema.PERIGO).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func _abrir_agenda() -> void:
@@ -893,7 +918,12 @@ func _atributos_jogador(corpo: VBoxContainer, jogador: Dictionary) -> void:
 
 
 func _ficha_proposta(categoria: String, jogador: Dictionary) -> void:
-	var corpo: VBoxContainer = _ficha.atualizar("%s · %d anos" % [categoria, jogador["idade"]], jogador["apelido"], true)
+	var corpo: VBoxContainer = _ficha.atualizar(categoria, jogador["apelido"], true)
+	var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador)
+	dados.size_flags_vertical = SIZE_SHRINK_CENTER
+	var nome: Label = _texto(dados, jogador.get("nome_real", jogador["apelido"]), Tema.CORPO)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto(dados, "%d anos" % jogador["idade"], Tema.LEGENDA, Tema.SUAVE)
 	_atributos_jogador(corpo, jogador)
 	var salario: SpinBox = _salario(corpo, int(jogador["salario_pedido"]))
 	var duracao: OptionButton = _duracoes(corpo)
@@ -1094,7 +1124,15 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 			_formulario_renovacao(corpo, jogador, contrato)
 			return
 	var posicao: String = str(jogador.get("posicao_principal", ""))
-	_texto(corpo, "%s · %d anos" % [POSICOES.get(posicao, ""), jogador["idade"]], 17, Tema.SUAVE)
+	var identificacao: String = "%s · %d anos" % [POSICOES.get(posicao, ""), jogador["idade"]]
+	if aba == "perfil":
+		var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador)
+		dados.size_flags_vertical = SIZE_SHRINK_CENTER
+		var nome: Label = _texto(dados, jogador.get("nome_real", jogador["apelido"]), Tema.CORPO)
+		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_texto(dados, identificacao, 17, Tema.SUAVE)
+	else:
+		_texto(corpo, identificacao, 17, Tema.SUAVE)
 	var abas: HBoxContainer = HBoxContainer.new()
 	corpo.add_child(abas)
 	_aba_jogador(abas, "Ficha", "perfil", id, aba)
@@ -1268,8 +1306,10 @@ func _aba_jogador(pai: Container, rotulo: String, destino: String, id: String, a
 	var selecionada: bool = destino == atual
 	var acao: Button = _botao(pai, rotulo, _navegar.bind(destino, id))
 	acao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	acao.add_theme_font_size_override("font_size", 15)
+	acao.add_theme_font_size_override("font_size", 14)
 	acao.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var fonte: Font = acao.get_theme_font("font")
+	acao.custom_minimum_size.x = ceilf(fonte.get_string_size(rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x) + 18.0
 	acao.add_theme_stylebox_override("normal", Tema.caixa(
 		Color("#284437") if selecionada else FUNDO, Tema.VERDE if selecionada else Tema.BORDA, 6))
 
@@ -1426,10 +1466,30 @@ func _pode_retomar_draft(oficial: bool) -> bool:
 
 func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary) -> void:
 	var atributos: Dictionary = pessoa["atributos"]
-	_barras(corpo, {"Nível": pessoa["nivel_geral"], "Macro": atributos["macro"],
-		"Conhecimento": atributos["conhecimento"], "Olheiro": atributos["olheiro"], "Cansaço": pessoa["cansaco"]})
+	var dados: VBoxContainer = _apresentacao_pessoa(corpo, pessoa)
+	dados.size_flags_vertical = SIZE_SHRINK_CENTER
 	var contrato: Dictionary = pessoa.get("contrato", {})
-	_linha(corpo, "Salário mensal", _reais(int(contrato.get("salario", pessoa["salario_pedido"]))))
+	_texto(dados, "%d anos" % pessoa["idade"], Tema.CORPO, Tema.SUAVE)
+	_texto(dados, "%s por mês" % _reais(int(contrato.get("salario", pessoa["salario_pedido"]))), Tema.LEGENDA, Tema.SUAVE)
+	_barras(corpo, {"Nível": pessoa["nivel_geral"], "Macro": atributos["macro"],
+		"Conhecimento": atributos["conhecimento"], "Olheiro": atributos["olheiro"], "Cansaço": pessoa["cansaco"]}, 1)
+
+
+func _apresentacao_pessoa(corpo: VBoxContainer, pessoa: Dictionary) -> VBoxContainer:
+	if not pessoa.get("aparencia") is Dictionary:
+		return corpo
+	var apresentacao: HBoxContainer = HBoxContainer.new()
+	apresentacao.add_theme_constant_override("separation", 12)
+	corpo.add_child(apresentacao)
+	var retrato: RetratoPessoa = RetratoPessoa.new()
+	retrato.name = "RetratoPessoa"
+	retrato.size_flags_vertical = SIZE_SHRINK_CENTER
+	apresentacao.add_child(retrato)
+	retrato.configurar(pessoa["aparencia"], 102)
+	var dados: VBoxContainer = VBoxContainer.new()
+	dados.size_flags_horizontal = SIZE_EXPAND_FILL
+	apresentacao.add_child(dados)
+	return dados
 
 
 func _contratar_tecnico(id: String, duracao: OptionButton) -> void:
@@ -1602,9 +1662,9 @@ func _duracoes(pai: VBoxContainer) -> OptionButton:
 	return seletor
 
 
-func _barras(pai: VBoxContainer, valores: Dictionary) -> void:
+func _barras(pai: VBoxContainer, valores: Dictionary, colunas: int = 2) -> void:
 	var grade: GridContainer = GridContainer.new()
-	grade.columns = 2
+	grade.columns = colunas
 	grade.add_theme_constant_override("h_separation", 13)
 	grade.add_theme_constant_override("v_separation", 7)
 	pai.add_child(grade)

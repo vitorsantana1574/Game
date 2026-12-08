@@ -30,5 +30,6 @@
 | `fontes/inter/` | Inter, de The Inter Project Authors. Instância regular com o repertório latino e os sinais da interface. | [SIL OFL 1.1](fontes/inter/OFL.txt), fonte do [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter). |
 | `fontes/barlow_condensed/` | Barlow Condensed, de The Barlow Project Authors. Pesos 500, 600 e 700. | [SIL OFL 1.1](fontes/barlow_condensed/OFL.txt), fonte do [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). |
 | `sprites/interface/moldura_premium.webp` | Cantoneiras de aço, frisos e cristais modelados e renderizados no Blender. | Uso autorizado no MOBA Manager. |
+| `sprites/pessoas/{corpos,tons,acessorios}.webp` | Bustos, cabelos, barbas e armações modelados e renderizados no Blender por Codex. Fontes em `sprites/pessoas/fontes/`. | Arte original para uso no MOBA Manager. |
 
 Declare o uso de IA na arte da abertura, da sede, dos emblemas, da Caldeira Glacial, dos retratos de campeões e da transmissão, dos ícones do placar, das ilustrações de vitória e derrota e da arte da Liga na página do jogo no itch.io.
