@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hmolod8ayn8d"
-path="res://.godot/imported/acessorios.webp-60c60493be192f7c71f55059779cd983.ctex"
+uid="uid://ntfnos07lt7g"
+path="res://.godot/imported/pecas_realistas.webp-52f469ca8bc01ff58d7fa8d571ac4cb3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pessoas/acessorios.webp"
-dest_files=["res://.godot/imported/acessorios.webp-60c60493be192f7c71f55059779cd983.ctex"]
+source_file="res://assets/sprites/pessoas/pecas_realistas.webp"
+dest_files=["res://.godot/imported/pecas_realistas.webp-52f469ca8bc01ff58d7fa8d571ac4cb3.ctex"]
 
 [params]
 
@@ -23,8 +23,8 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
+mipmaps/generate=true
+mipmaps/limit=3
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

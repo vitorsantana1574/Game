@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pgk315x2ywmm"
-path="res://.godot/imported/tons.webp-3b9db0160bb906a2562fe9e2bb010dd9.ctex"
+uid="uid://d7hycnlka635"
+path="res://.godot/imported/mascaras_realistas.webp-8570f5c2c5fdcd913c11f5821a862ca2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pessoas/tons.webp"
-dest_files=["res://.godot/imported/tons.webp-3b9db0160bb906a2562fe9e2bb010dd9.ctex"]
+source_file="res://assets/sprites/pessoas/mascaras_realistas.webp"
+dest_files=["res://.godot/imported/mascaras_realistas.webp-8570f5c2c5fdcd913c11f5821a862ca2.ctex"]
 
 [params]
 
@@ -23,8 +23,8 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
+mipmaps/generate=true
+mipmaps/limit=3
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

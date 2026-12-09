@@ -3,6 +3,18 @@ extends SceneTree
 
 const TEMA = preload("res://ui/temas/estilo.gd")
 const VISUAL = preload("res://ui/componentes/estilo_liga.gd")
+const BANDEIRA = preload("res://ui/componentes/bandeira_da_carreira.gd")
+const DEMONSTRACOES: Array[Array] = [
+	["tom_2", "longo_solto", "castanho_escuro", "nenhuma", "nenhum"],
+	["tom_2", "longo_preso", "preto", "nenhuma", "redondo"],
+	["tom_3", "degrade", "descolorido", "rala", "nenhum"],
+	["tom_3", "topete", "castanho_escuro", "cavanhaque", "retangular"],
+	["tom_2", "curto", "castanho", "nenhuma", "nenhum"],
+	["tom_5", "black", "preto", "nenhuma", "nenhum"],
+	["tom_6", "crespo", "preto", "cheia", "redondo"],
+	["tom_3", "cacheado", "ruivo", "nenhuma", "nenhum"],
+	["tom_4", "raspado", "grisalho", "cheia", "retangular"],
+]
 
 var _jogo: Node
 var _retrato: Script
@@ -20,7 +32,11 @@ func _executar() -> void:
 	_jogo.saves.pasta = "user://teste_retratos_%d" % OS.get_process_id()
 	var catalogo: Dictionary = _jogo.catalogo_aparencia()
 	await _galeria(catalogo)
+	_testar_composicao(catalogo)
 	_checar(_jogo.nova_carreira({"nome": "Aurora", "dificuldade": "normal", "slot": 0})["ok"], "cria carreira")
+	var bandeira: Image = Image.create(240, 208, false, Image.FORMAT_RGBA8)
+	bandeira.fill(Color("#71384c"))
+	_checar(_jogo.definir_bandeira(BANDEIRA.codificar(bandeira))["ok"], "define a cor do clube pela bandeira")
 	var gerador: GeradorJogadores = GeradorJogadores.new(323)
 	var titular: Jogador = _admitir(gerador, "Ícaro", "topo")
 	var reserva: Jogador = _admitir(gerador, "Nino", "topo")
@@ -46,7 +62,14 @@ func _executar() -> void:
 	await process_frame
 	var sede: Control = current_scene
 	sede._botoes["topo"].pressed.emit()
-	_checar(sede._ficha.find_child("RetratoPessoa", true, false) != null, "estação abre a ficha com o retrato do titular")
+	var jogador_ficha: PanelContainer = sede._ficha.find_child("RetratoPessoa", true, false) as PanelContainer
+	_checar(jogador_ficha != null, "estação abre a ficha com o retrato do titular")
+	if jogador_ficha:
+		var corpo: TextureRect = jogador_ficha.find_child("corpo", true, false) as TextureRect
+		var uniforme: ShaderMaterial = corpo.material as ShaderMaterial
+		_checar(uniforme.get_shader_parameter("tingir_uniforme") and
+			uniforme.get_shader_parameter("cor").x > uniforme.get_shader_parameter("cor").y,
+			"retrato do clube usa a paleta da bandeira")
 	await _capturar("ficha-jogador")
 	sede._botoes["tecnico"].pressed.emit()
 	var retrato: PanelContainer = sede._ficha.find_child("RetratoPessoa", true, false) as PanelContainer
@@ -98,24 +121,56 @@ func _galeria(catalogo: Dictionary) -> void:
 	quadro.add_child(grade)
 	var regioes: Array[Rect2] = []
 	for i: int in range(catalogo["biotipo"].size()):
-		var aparencia: Dictionary = {}
-		for parte: String in catalogo:
-			var opcoes: Array = catalogo[parte]
-			aparencia[parte] = opcoes[i % opcoes.size()]["id"]
+		var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][i]["id"]}
+		var partes: Array[String] = ["pele", "cabelo", "cor_cabelo", "barba", "oculos"]
+		for indice: int in range(partes.size()):
+			aparencia[partes[indice]] = DEMONSTRACOES[i][indice]
 		var dados: BoxContainer = VISUAL.linha(VISUAL.painel(grade, TEMA.SUPERFICIE, TEMA.BORDA, 8), 4, true)
 		var retrato: PanelContainer = _retrato.new()
 		dados.add_child(retrato)
 		retrato.configurar(aparencia, 124)
 		var legenda: Label = VISUAL.rotulo(dados, catalogo["biotipo"][i]["nome"], TEMA.LEGENDA)
 		legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var base: AtlasTexture = retrato.get_child(0).get_child(0).texture
+		var base: AtlasTexture = (retrato.find_child("corpo", true, false) as TextureRect).texture
 		regioes.append(base.region)
-		_checar(retrato.get_child(0).get_child_count() >= 1, "biótipo tem render: " + aparencia["biotipo"])
+		_checar(base.region.size == Vector2(414, 414), "biótipo tem render em alta resolução: " + aparencia["biotipo"])
 	_checar(regioes.size() == 9 and regioes.all(func(regiao: Rect2) -> bool: return regioes.count(regiao) == 1),
 		"nove biótipos usam nove regiões distintas")
 	await _capturar("galeria-pessoas")
+	for i: int in range(9):
+		var atual: PanelContainer = grade.get_child(i).get_child(0).get_child(0) as PanelContainer
+		var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][i]["id"], "cabelo": "curto",
+			"pele": "tom_6" if i in [0, 1, 4] else "tom_1"}
+		atual.configurar(aparencia, 124)
+	await _capturar("tons-extremos")
 	tela.queue_free()
 	await process_frame
+
+
+func _testar_composicao(catalogo: Dictionary) -> void:
+	var retrato: PanelContainer = _retrato.new()
+	var aparencia: Dictionary = {"biotipo": "medio_medio", "pele": "tom_2", "cor_cabelo": "castanho"}
+	var vazios: Dictionary = {"cabelo": "careca", "barba": "nenhuma", "oculos": "nenhum"}
+	for parte: String in vazios:
+		var regioes: Array[Rect2] = []
+		for opcao: Dictionary in catalogo[parte]:
+			aparencia[parte] = opcao["id"]
+			retrato.configurar(aparencia, 90)
+			var camada: TextureRect = retrato.find_child(parte, true, false) as TextureRect
+			if opcao["id"] == vazios[parte]:
+				_checar(camada == null, parte + " respeita opção sem peça")
+				continue
+			_checar(camada != null, "exibe " + opcao["id"])
+			if camada:
+				regioes.append((camada.texture as AtlasTexture).region)
+		_checar(regioes.size() == catalogo[parte].size() - 1 and
+			regioes.all(func(regiao: Rect2) -> bool: return regioes.count(regiao) == 1),
+			parte + " usa uma região distinta por peça")
+		aparencia[parte] = vazios[parte]
+	retrato.configurar({}, 90)
+	_checar(retrato.get_child_count() == 1 and retrato.find_child("corpo", true, false) != null,
+		"reconfiguração limpa as camadas e mantém um retrato de reserva")
+	retrato.free()
 
 
 func _admitir(gerador: GeradorJogadores, apelido: String, posicao: String) -> Jogador:

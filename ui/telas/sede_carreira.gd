@@ -46,6 +46,7 @@ const FUNDO: Color = Tema.SUPERFICIE
 var _espaco: Control
 var _arte: TextureRect
 var _bandeira: BandeiraNaSede
+var _cor_uniforme: Color = Color.TRANSPARENT
 var _rotulo_equipe: Button
 var _topo: PanelContainer
 var _rodape: PanelContainer
@@ -115,7 +116,7 @@ func _ready() -> void:
 func _carregar_bandeira() -> void:
 	var png: String = str(_resumo.get("bandeira_png", ""))
 	if not png.is_empty():
-		_bandeira.aplicar(Bandeiras.decodificar(png))
+		_aplicar_bandeira(Bandeiras.decodificar(png))
 		return
 	var slot: int = int(_resumo.get("slot", -1))
 	var saves: Array[Dictionary] = Jogo.listar_saves()
@@ -125,9 +126,14 @@ func _carregar_bandeira() -> void:
 	var imagem: Image = Bandeiras.decodificar(png)
 	if imagem == null:
 		return
-	_bandeira.aplicar(imagem)
+	_aplicar_bandeira(imagem)
 	if not bool(_resumo.get("encerrada", false)) and Jogo.definir_bandeira(png)["ok"]:
 		Jogo.salvar()
+
+
+func _aplicar_bandeira(imagem: Image) -> void:
+	_bandeira.aplicar(imagem)
+	_cor_uniforme = Bandeiras.cor_uniforme(imagem)
 
 
 func _montar_cena() -> void:
@@ -398,7 +404,7 @@ func _ligar_sinais() -> void:
 	Eventos.dinheiro_mudou.connect(func(_valor: int) -> void: _atualizar_sede())
 	Eventos.elenco_mudou.connect(_atualizar_sede)
 	Eventos.bandeira_mudou.connect(func(png: String) -> void:
-		_bandeira.aplicar(Bandeiras.decodificar(png)))
+		_aplicar_bandeira(Bandeiras.decodificar(png)))
 	Eventos.contrato_vencendo.connect(_contrato_vencendo)
 	Eventos.candidatos_chegaram.connect(func(candidatos: Array[Dictionary]) -> void:
 		_avisos_dia.append("Candidatos a técnico: %d" % candidatos.size()))
@@ -1126,7 +1132,7 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 	var posicao: String = str(jogador.get("posicao_principal", ""))
 	var identificacao: String = "%s · %d anos" % [POSICOES.get(posicao, ""), jogador["idade"]]
 	if aba == "perfil":
-		var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador)
+		var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador, _cor_uniforme)
 		dados.size_flags_vertical = SIZE_SHRINK_CENTER
 		var nome: Label = _texto(dados, jogador.get("nome_real", jogador["apelido"]), Tema.CORPO)
 		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1400,7 +1406,7 @@ func _revisar_renovacao(id: String, salario: int, meses: int, titular: bool) -> 
 func _tecnico() -> void:
 	var atual: Dictionary = Jogo.tecnico_atual()
 	if not atual.is_empty():
-		_ficha_tecnico(_mesa_corpo(atual["nome"]), atual)
+		_ficha_tecnico(_mesa_corpo(atual["nome"]), atual, _cor_uniforme)
 		return
 	var candidatos: Array[Dictionary] = Jogo.listar_candidatos_tecnico()
 	if _detalhe == "candidato":
@@ -1464,9 +1470,9 @@ func _pode_retomar_draft(oficial: bool) -> bool:
 	return true
 
 
-func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary) -> void:
+func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary, uniforme: Color = Color.TRANSPARENT) -> void:
 	var atributos: Dictionary = pessoa["atributos"]
-	var dados: VBoxContainer = _apresentacao_pessoa(corpo, pessoa)
+	var dados: VBoxContainer = _apresentacao_pessoa(corpo, pessoa, uniforme)
 	dados.size_flags_vertical = SIZE_SHRINK_CENTER
 	var contrato: Dictionary = pessoa.get("contrato", {})
 	_texto(dados, "%d anos" % pessoa["idade"], Tema.CORPO, Tema.SUAVE)
@@ -1475,7 +1481,7 @@ func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary) -> void:
 		"Conhecimento": atributos["conhecimento"], "Olheiro": atributos["olheiro"], "Cansaço": pessoa["cansaco"]}, 1)
 
 
-func _apresentacao_pessoa(corpo: VBoxContainer, pessoa: Dictionary) -> VBoxContainer:
+func _apresentacao_pessoa(corpo: VBoxContainer, pessoa: Dictionary, uniforme: Color = Color.TRANSPARENT) -> VBoxContainer:
 	if not pessoa.get("aparencia") is Dictionary:
 		return corpo
 	var apresentacao: HBoxContainer = HBoxContainer.new()
@@ -1485,7 +1491,7 @@ func _apresentacao_pessoa(corpo: VBoxContainer, pessoa: Dictionary) -> VBoxConta
 	retrato.name = "RetratoPessoa"
 	retrato.size_flags_vertical = SIZE_SHRINK_CENTER
 	apresentacao.add_child(retrato)
-	retrato.configurar(pessoa["aparencia"], 102)
+	retrato.configurar(pessoa["aparencia"], 102, uniforme)
 	var dados: VBoxContainer = VBoxContainer.new()
 	dados.size_flags_horizontal = SIZE_EXPAND_FILL
 	apresentacao.add_child(dados)
