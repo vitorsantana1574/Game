@@ -110,7 +110,7 @@ static func criar_tecnico(carreira: Carreira, time: Organizacao, rng: RandomNumb
 	var tecnico: Tecnico = Tecnico.new()
 	tecnico.id = "t%05d" % carreira.contador_tecnicos
 	tecnico.aparencia = Aparencia.gerar(tecnico.id, "tecnico")
-	tecnico.nome = "%s %s" % [nomes["primeiros_nomes"][rng.randi() % nomes["primeiros_nomes"].size()],
+	tecnico.nome = "%s %s" % [Aparencia.primeiro_nome(rng, str(tecnico.aparencia["sexo"])),
 		nomes["sobrenomes"][rng.randi() % nomes["sobrenomes"].size()]]
 	tecnico.idade = rng.randi_range(30, 58)
 	var media: float = float(regra["qualidade"][time.perfil]) + (time.reputacao - 25.0) * 0.2

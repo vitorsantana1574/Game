@@ -19,6 +19,10 @@ var contrato: Contrato = null
 var aparencia: Dictionary = {}
 
 
+func sexo() -> String:
+	return str(aparencia.get("sexo", "masculino"))
+
+
 func nivel_geral() -> float:
 	var soma: float = 0.0
 	for atributo: String in ATRIBUTOS:
@@ -62,7 +66,7 @@ static func de_dicionario(dados: Dictionary) -> Tecnico:
 		tecnico.atributos[atributo] = int(dados["atributos"][atributo])
 	tecnico.cansaco = float(dados["cansaco"])
 	tecnico.salario_pedido = int(dados["salario_pedido"])
-	tecnico.aparencia = Aparencia.normalizar(dados.get("aparencia", null), tecnico.id, "tecnico")
+	tecnico.aparencia = Aparencia.normalizar(dados.get("aparencia", null), tecnico.id, "tecnico", tecnico.nome)
 	if not dados["contrato"].is_empty():
 		tecnico.contrato = Contrato.de_dicionario(dados["contrato"])
 	return tecnico

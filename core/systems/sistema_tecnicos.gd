@@ -51,7 +51,7 @@ static func gerar_candidatos(carreira: Carreira, tamanho: String, oferta_minima:
 		tecnico.id = "t%05d" % carreira.contador_tecnicos
 		tecnico.aparencia = Aparencia.gerar(tecnico.id, "tecnico")
 		tecnico.nome = "%s %s" % [
-			nomes["primeiros_nomes"][rng.randi() % nomes["primeiros_nomes"].size()],
+			Aparencia.primeiro_nome(rng, str(tecnico.aparencia["sexo"])),
 			nomes["sobrenomes"][rng.randi() % nomes["sobrenomes"].size()],
 		]
 		tecnico.idade = rng.randi_range(int(regra["idade_minima"]), int(regra["idade_maxima"]))

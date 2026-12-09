@@ -117,6 +117,15 @@ func registrar_noticia(noticia: Dictionary) -> void:
 		transferencias = transferencias.slice(transferencias.size() - MAXIMO_NOTICIAS)
 
 
+## Um jogador em qualquer lugar do mundo (times e mercado); null se não existe mais.
+func pessoa(id: String) -> Jogador:
+	for time: Organizacao in todas_organizacoes():
+		var jogador: Jogador = time.jogador_por_id(id)
+		if jogador:
+			return jogador
+	return jogador_do_mercado(id)
+
+
 func jogador_do_mercado(id: String) -> Jogador:
 	for jogador: Jogador in mercado:
 		if jogador.id == id:

@@ -47,8 +47,13 @@ var dominio_campeoes: Dictionary = {}
 ## Partidas oficiais por campeão (id do campeão -> partidas). Preenchido pela simulação de partidas.
 var partidas_por_campeao: Dictionary = {}
 
-## Aparência por partes ({"biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}; ver Aparencia). Só apresentação.
+## Aparência por partes ({"sexo", "biotipo", "pele", "cabelo", "cor_cabelo", "barba", "oculos"}; ver Aparencia). Só apresentação.
 var aparencia: Dictionary = {}
+
+
+## "masculino" ou "feminino" (parte "sexo" da aparência).
+func sexo() -> String:
+	return str(aparencia.get("sexo", "masculino"))
 
 ## Frações de ponto acumuladas pela evolução mensal (SistemaEvolucao): atributo -> decimal entre -1 e 1.
 var progresso: Dictionary = {}
@@ -201,7 +206,7 @@ static func de_dicionario(dados: Dictionary) -> Jogador:
 	for id_campeao: String in dados.get("partidas_por_campeao", {}):
 		jogador.partidas_por_campeao[id_campeao] = int(dados["partidas_por_campeao"][id_campeao])
 	# Saves antigos: o número de 0 a 19 vira partes; sem o campo, sai do id.
-	jogador.aparencia = Aparencia.normalizar(dados.get("aparencia", null), jogador.id)
+	jogador.aparencia = Aparencia.normalizar(dados.get("aparencia", null), jogador.id, "jogador", jogador.nome_real)
 	for atributo: String in dados.get("progresso", {}):
 		jogador.progresso[atributo] = float(dados["progresso"][atributo])
 	jogador.treino = (dados.get("treino", {}) as Dictionary).duplicate(true)

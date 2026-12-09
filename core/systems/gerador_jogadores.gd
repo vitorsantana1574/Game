@@ -86,13 +86,13 @@ static func calcular_salario_pedido(jogador: Jogador) -> int:
 	return int(round(valor / 100.0) * 100.0)
 
 
-## Nome real e apelido. Usa um sorteador próprio (semente + id), para que nomes não mudem os outros sorteios.
+## Nome real (da lista do sexo sorteado na aparência) e apelido. Usa um sorteador próprio (semente + id), para que nomes não mudem os outros sorteios.
 ## O apelido sai de uma das estratégias de data/nomes/jogadores.json e nunca repete um apelido já usado no mundo.
 func _gerar_nomes(jogador: Jogador) -> void:
 	var nomes: Dictionary = Dados.nomes_jogadores()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([_semente, jogador.id, "nome"])
-	var primeiro: String = _escolher(rng, nomes["primeiros_nomes"])
+	var primeiro: String = Aparencia.primeiro_nome(rng, str(jogador.aparencia["sexo"]))
 	jogador.nome_real = "%s %s" % [primeiro, _escolher(rng, nomes["sobrenomes"])]
 	var tamanho_maximo: int = int(nomes["apelido_tamanho"][1])
 	var apelido: String = ""

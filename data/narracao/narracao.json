@@ -63,7 +63,7 @@
 				"Solo kill {na_rota}! {campeao} passa por cima de {alvo_campeao}.",
 				"Que troca! {jogador} vence o duelo e pega {alvo}.",
 				"No um contra um, deu {jogador}! {alvo} cai.",
-				"Ninguém ajudou ninguém e {jogador} resolveu sozinho!",
+				"Ninguém ajudou ninguém e {jogador} resolveu na raça!",
 				"{alvo} aceitou a briga... e pagou caro. Abate de {jogador}.",
 				"Foi pra cima e foi certeiro: {campeao} derruba {alvo_campeao} {na_rota}.",
 				"Derrubou! {jogador} ganha o duelo {na_rota}."
@@ -171,7 +171,7 @@
 			],
 			"narrador_5": [
 				"PEEENTAKILL! {jogador} PEGA OS CINCO! INACREDITÁVEL!",
-				"PENTAKILL! {jogador} fez sozinho! Os cinco no chão!",
+				"PENTAKILL! {jogador} limpou a luta! Os cinco no chão!",
 				"É PENTA! É PENTA! {jogador} de {campeao}, que momento!"
 			],
 			"comentarista": [

@@ -314,3 +314,51 @@ func teste_jogo_automatico_abre_coletiva_e_registra_bans() -> void:
 	executor.verificar(int(SistemaClube.estado(c)["memoria"]["recordes"].get("sequencia", {}).get("jogos", 0)) >= 0, "memória atualizada")
 	Jogo.avancar_dia(1)
 	executor.verificar(Jogo.coletiva().is_empty(), "no dia seguinte a coletiva some")
+
+
+# --- Caixa: de quem é a mensagem e resumo da semana (pedido do GPT, 09/12) ------------------------
+
+func teste_mensagens_guardam_o_jogador_e_os_pedidos_sao_respondidos() -> void:
+	var elenco: Array[Jogador] = _elenco()
+	var j: Jogador = elenco[5]
+	Eventos.pede_vaga.emit(j.id, j.apelido, "selva")
+	Eventos.maestria_mudou_de_faixa.emit(j.id, j.apelido, Dados.campeoes()["campeoes"][0]["id"], "ouro")
+	Eventos.promessa_quebrada.emit(j.id, j.apelido)
+	var caixa: Array = Jogo.caixa_de_entrada()["mensagens"]
+	for m: Dictionary in caixa.slice(0, 3):
+		executor.igual(m["jogador_id"], j.id, "%s guarda o jogador" % m["tipo"])
+	var vaga: Dictionary = caixa[2]
+	executor.igual(vaga["ref"], "vaga:%s" % j.id, "pedido de vaga com referência")
+	executor.igual(vaga["dados"]["posicao"], "selva", "posição em dados")
+	executor.igual(caixa[1]["dados"]["faixa"], "ouro", "maestria com dados")
+	executor.verificar(not vaga["respondida"], "pedido esperando resposta")
+	var conversa: Dictionary = Jogo.conversar(j.id, "prometer")
+	executor.verificar(conversa.get("ok", false), "conversou")
+	executor.verificar(Jogo.caixa_de_entrada()["mensagens"][2]["respondida"], "conversar responde ao pedido")
+	# Quem sai do clube não espera mais resposta.
+	var outro: Jogador = elenco[6]
+	Eventos.pede_para_sair.emit(outro.id, outro.apelido)
+	executor.igual(Jogo.caixa_de_entrada("pedem_resposta")["mensagens"][0]["ref"], "saida:%s" % outro.id, "pedido de saída pendente")
+	Jogo.carreira.organizacao.dinheiro = 10000000
+	executor.verificar(Jogo.dispensar_jogador(outro.id).get("ok", false), "dispensou")
+	for m: Dictionary in Jogo.caixa_de_entrada("pedem_resposta")["mensagens"]:
+		executor.verificar(m["ref"] != "saida:%s" % outro.id, "o pedido de quem saiu foi encerrado")
+
+
+func teste_resumo_da_semana_estruturado() -> void:
+	var elenco: Array[Jogador] = _elenco()
+	var livres: int = int(SistemaTreino.regras()["carga"]["turnos_livres"])
+	Eventos.resumo_semana.emit({"dia": 7, "jogadores": [
+		{"id": elenco[0].id, "apelido": elenco[0].apelido, "energia": 80.0, "satisfacao": 60.0, "carga": livres + 3, "indisposto": false, "motivo": ""},
+		{"id": elenco[1].id, "apelido": elenco[1].apelido, "energia": 90.0, "satisfacao": 70.0, "carga": livres, "indisposto": true, "motivo": "gripe"}]})
+	var m: Dictionary = Jogo.caixa_de_entrada()["mensagens"][0]
+	executor.igual(m["tipo"], "resumo_semana", "resumo na caixa")
+	executor.igual(m["dados"]["acima_da_carga"], 1, "um acima da carga")
+	executor.igual(m["dados"]["indispostos"], 1, "um indisposto")
+	executor.igual(m["dados"]["satisfacao_media"], 65.0, "satisfação média")
+	executor.igual(m["dados"]["jogadores"][0]["jogador_id"], elenco[0].id, "cada jogador com id")
+	executor.igual(m["dados"]["jogadores"][0]["acima_da_carga"], 3, "quantos turnos acima")
+	executor.verificar(m["texto"].begins_with("1 jogador(es) acima"), "o texto resume de verdade: %s" % m["texto"])
+	executor.verificar(Jogo.salvar().get("ok", false), "salvou")
+	executor.verificar(Jogo.carregar(Jogo.slot_atual).get("ok", false), "carregou")
+	executor.igual(int(Jogo.caixa_de_entrada()["mensagens"][0]["dados"]["acima_da_carga"]), 1, "os dados voltam do save")

@@ -1,6 +1,10 @@
 {
-	"_comentario": "Aparência das pessoas por partes (plano interface_premium, seção 11). Só apresentação: a lógica sorteia e guarda o id de cada parte; desenho e cor final são da arte. Pode acrescentar ou tirar opções sem mexer em código: um save com uma opção que não existe mais sorteia outra, sempre a mesma para a mesma pessoa. 'peso' é a frequência relativa entre jogadores; 'peso_tecnico', quando existe, vale para técnicos. 'cor' é uma sugestão para o shader.",
+	"_comentario": "Aparência das pessoas por partes (plano interface_premium, seção 11). O sexo é sorteado primeiro e decide o nome e as outras partes: 'sexo' numa opção restringe a quem ela serve (barba só masculino, por regra). Fora o sexo, só apresentação: a lógica sorteia e guarda o id de cada parte; desenho e cor final são da arte. Pode acrescentar ou tirar opções sem mexer em código: um save com uma opção que não existe mais sorteia outra, sempre a mesma para a mesma pessoa. 'peso' é a frequência relativa entre jogadores; 'peso_feminino', 'peso_tecnico' e 'peso_tecnico_feminino', quando existem, substituem o peso (o mais específico vale). 'cor' é uma sugestão para o shader.",
 	"partes": {
+		"sexo": [
+			{"id": "masculino", "nome": "Masculino", "peso": 65, "peso_tecnico": 75},
+			{"id": "feminino", "nome": "Feminino", "peso": 35, "peso_tecnico": 25}
+		],
 		"biotipo": [
 			{"id": "baixo_magro", "nome": "Baixo e magro", "altura": "baixa", "porte": "magro", "peso": 8},
 			{"id": "baixo_medio", "nome": "Baixo", "altura": "baixa", "porte": "medio", "peso": 10},
@@ -21,16 +25,16 @@
 			{"id": "tom_6", "nome": "Muito escura", "cor": "#4E3122", "peso": 16}
 		],
 		"cabelo": [
-			{"id": "raspado", "nome": "Raspado", "peso": 12, "peso_tecnico": 10},
-			{"id": "curto", "nome": "Curto", "peso": 16, "peso_tecnico": 22},
-			{"id": "degrade", "nome": "Degradê", "peso": 16, "peso_tecnico": 6},
-			{"id": "topete", "nome": "Topete", "peso": 10, "peso_tecnico": 6},
-			{"id": "cacheado", "nome": "Cacheado", "peso": 10, "peso_tecnico": 6},
-			{"id": "crespo", "nome": "Crespo curto", "peso": 10, "peso_tecnico": 8},
-			{"id": "black", "nome": "Black power", "peso": 5, "peso_tecnico": 2},
-			{"id": "longo_preso", "nome": "Longo preso", "peso": 6, "peso_tecnico": 3},
-			{"id": "longo_solto", "nome": "Longo solto", "peso": 6, "peso_tecnico": 3},
-			{"id": "careca", "nome": "Careca", "peso": 3, "peso_tecnico": 18}
+			{"id": "raspado", "nome": "Raspado", "peso": 12, "peso_tecnico": 10, "peso_feminino": 3, "peso_tecnico_feminino": 2},
+			{"id": "curto", "nome": "Curto", "peso": 16, "peso_tecnico": 22, "peso_feminino": 10, "peso_tecnico_feminino": 24},
+			{"id": "degrade", "nome": "Degradê", "peso": 16, "peso_tecnico": 6, "peso_feminino": 6, "peso_tecnico_feminino": 3},
+			{"id": "topete", "nome": "Topete", "peso": 10, "peso_tecnico": 6, "peso_feminino": 4, "peso_tecnico_feminino": 3},
+			{"id": "cacheado", "nome": "Cacheado", "peso": 10, "peso_tecnico": 6, "peso_feminino": 14, "peso_tecnico_feminino": 10},
+			{"id": "crespo", "nome": "Crespo curto", "peso": 10, "peso_tecnico": 8, "peso_feminino": 10, "peso_tecnico_feminino": 8},
+			{"id": "black", "nome": "Black power", "peso": 5, "peso_tecnico": 2, "peso_feminino": 10, "peso_tecnico_feminino": 5},
+			{"id": "longo_preso", "nome": "Longo preso", "peso": 6, "peso_tecnico": 3, "peso_feminino": 18, "peso_tecnico_feminino": 26},
+			{"id": "longo_solto", "nome": "Longo solto", "peso": 6, "peso_tecnico": 3, "peso_feminino": 22, "peso_tecnico_feminino": 18},
+			{"id": "careca", "nome": "Careca", "peso": 3, "peso_tecnico": 18, "peso_feminino": 1, "peso_tecnico_feminino": 1}
 		],
 		"cor_cabelo": [
 			{"id": "preto", "nome": "Preto", "cor": "#1C1612", "peso": 36, "peso_tecnico": 24},
@@ -43,9 +47,9 @@
 		],
 		"barba": [
 			{"id": "nenhuma", "nome": "Sem barba", "peso": 50, "peso_tecnico": 30},
-			{"id": "rala", "nome": "Rala", "peso": 24, "peso_tecnico": 20},
-			{"id": "cavanhaque", "nome": "Cavanhaque", "peso": 14, "peso_tecnico": 20},
-			{"id": "cheia", "nome": "Cheia", "peso": 12, "peso_tecnico": 30}
+			{"id": "rala", "sexo": "masculino", "nome": "Rala", "peso": 24, "peso_tecnico": 20},
+			{"id": "cavanhaque", "sexo": "masculino", "nome": "Cavanhaque", "peso": 14, "peso_tecnico": 20},
+			{"id": "cheia", "sexo": "masculino", "nome": "Cheia", "peso": 12, "peso_tecnico": 30}
 		],
 		"oculos": [
 			{"id": "nenhum", "nome": "Sem óculos", "peso": 82, "peso_tecnico": 55},

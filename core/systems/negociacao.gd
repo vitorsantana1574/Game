@@ -107,10 +107,11 @@ static func avaliar(jogador: Jogador, proposta_bruta: Dictionary, reputacao: flo
 		return _resposta(true, MOTIVO_ACEITA, "%s aceitou a proposta!" % jogador.apelido, dica, false)
 	if valor < exigencia * float(regra["oferta_ofensiva"]):
 		return _resposta(false, MOTIVO_OFENSIVA,
-			"%s se sentiu desrespeitado com a proposta. Ele espera algo em torno de R$ %s por mês." % [jogador.apelido, _formatar(dica)],
+			"%s se sentiu desrespeitad%s com a proposta. %s espera algo em torno de R$ %s por mês." % [jogador.apelido,
+				Aparencia.pronomes(jogador.sexo())["fim"], Aparencia.pronomes(jogador.sexo())["Ele"], _formatar(dica)],
 			dica, true)
 	return _resposta(false, MOTIVO_POUCO,
-		"%s recusou. Ele espera algo em torno de R$ %s por mês." % [jogador.apelido, _formatar(dica)], dica, false)
+		"%s recusou. %s espera algo em torno de R$ %s por mês." % [jogador.apelido, Aparencia.pronomes(jogador.sexo())["Ele"], _formatar(dica)], dica, false)
 
 
 ## Cria o contrato a partir de uma proposta aceita.

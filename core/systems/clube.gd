@@ -5,6 +5,12 @@ extends RefCounted
 ## Regras em data/config/clube.json. Tudo fica em carreira.clube (vai para o save).
 
 const NOMES_POSICAO: Dictionary = {"topo": "topo", "selva": "caçador", "meio": "meio", "atirador": "atirador", "suporte": "suporte"}
+const NOMES_POSICAO_FEMININO: Dictionary = {"topo": "topo", "selva": "caçadora", "meio": "meio", "atirador": "atiradora", "suporte": "suporte"}
+
+
+## Nome da posição concordando com o sexo ("caçador" / "caçadora").
+static func nome_posicao(posicao: String, sexo: String = "masculino") -> String:
+	return str((NOMES_POSICAO_FEMININO if sexo == "feminino" else NOMES_POSICAO).get(posicao, posicao))
 
 
 static func regras() -> Dictionary:
@@ -114,6 +120,7 @@ static func mudou_de_liga(carreira: Carreira, subiu: bool) -> void:
 
 ## Jogador que deixou o clube (venda, dispensa, fim de contrato, aposentadoria).
 static func registrar_saida(carreira: Carreira, jogador: Jogador, motivo: String, para: String = "", valor: int = 0) -> void:
+	marcar_pedidos_do_jogador(carreira, jogador.id)
 	var memoria: Dictionary = estado(carreira)["memoria"]
 	var lista: Array = memoria["ex_jogadores"]
 	lista.push_front({"jogador_id": jogador.id, "apelido": jogador.apelido, "posicao": jogador.posicao_principal,
@@ -159,9 +166,10 @@ static func abrir_coletiva(carreira: Carreira, resultado: Dictionary) -> void:
 		citado = meus[0]
 	var jogador: Jogador = carreira.organizacao.jogador_por_id(citado)
 	var campos: Dictionary = base.duplicate()
+	campos.merge(Aparencia.pronomes(jogador.sexo()))
 	campos["citado"] = jogador.apelido
 	campos["nota"] = _nota_texto(float(notas.get(citado, 0.0)))
-	campos["posicao"] = NOMES_POSICAO.get(resultado["linhas"][citado]["posicao"], "")
+	campos["posicao"] = nome_posicao(str(resultado["linhas"][citado]["posicao"]), jogador.sexo())
 	perguntas.append(_pergunta(tipo, r[tipo], campos))
 	citados[tipo] = citado
 	c["coletiva"] = {"dia": carreira.dia, "rival": base["rival"], "placar": placar, "venceu": venceu,
@@ -273,20 +281,36 @@ static func _alvos(carreira: Carreira, alvo: String, citado: Jogador) -> Array[J
 
 ## Cria uma mensagem a partir do modelo do tipo (clube.json, "caixa"). ref liga a mensagem a algo que
 ## pede resposta (proposta, coletiva), para marcá-la como respondida depois.
-static func mensagem(carreira: Carreira, tipo: String, campos: Dictionary, ref: String = "") -> Dictionary:
+## Mensagem nova na caixa. jogador_id: de quem a mensagem fala (o texto concorda com o sexo da pessoa).
+## dados: detalhes estruturados para a tela (ex.: o resumo da semana).
+static func mensagem(carreira: Carreira, tipo: String, campos: Dictionary, ref: String = "", jogador_id: String = "",
+		dados: Dictionary = {}) -> Dictionary:
 	var modelos: Dictionary = regras()["caixa"]["tipos"]
 	if not modelos.has(tipo):
 		return {}
+	campos = campos.duplicate()
+	var pessoa: Jogador = carreira.pessoa(jogador_id) if not jogador_id.is_empty() else null
+	var sexo: String = pessoa.sexo() if pessoa else str(campos.get("sexo", "masculino"))
+	for chave: String in Aparencia.pronomes(sexo):
+		if not campos.has(chave):
+			campos[chave] = Aparencia.pronomes(sexo)[chave]
 	var c: Dictionary = estado(carreira)
 	var modelo: Dictionary = modelos[tipo]
 	c["contador_mensagens"] = int(c["contador_mensagens"]) + 1
 	var nova: Dictionary = {"id": "m%06d" % int(c["contador_mensagens"]), "dia": carreira.dia, "tipo": tipo,
 		"categoria": modelo["categoria"], "titulo": str(modelo["titulo"]).format(campos), "texto": str(modelo["texto"]).format(campos),
-		"lida": false, "pede_resposta": bool(modelo.get("pede_resposta", false)), "respondida": false, "ref": ref}
+		"lida": false, "pede_resposta": bool(modelo.get("pede_resposta", false)), "respondida": false, "ref": ref,
+		"jogador_id": jogador_id, "dados": dados.duplicate(true)}
 	var caixa: Array = c["caixa"]
 	caixa.push_front(nova)
 	c["caixa"] = caixa.slice(0, int(regras()["caixa"]["maximo"]))
 	return nova
+
+
+## Quem saiu do clube não espera mais resposta: pedido de saída, de vaga e contrato vencendo.
+static func marcar_pedidos_do_jogador(carreira: Carreira, jogador_id: String) -> void:
+	for prefixo: String in ["saida", "vaga", "contrato"]:
+		marcar_ref(carreira, "%s:%s" % [prefixo, jogador_id])
 
 
 ## Marca como respondidas (e lidas) as mensagens ligadas a uma referência.
@@ -308,8 +332,10 @@ static func caixa_publica(carreira: Carreira, categoria: String = "", limite: in
 		if bool(m["pede_resposta"]) and not bool(m["respondida"]):
 			pendentes += 1
 		if (categoria.is_empty() or m["categoria"] == categoria or categoria == "pedem_resposta" and bool(m["pede_resposta"]) and not bool(m["respondida"])) and lista.size() < limite:
-			var copia: Dictionary = m.duplicate()
+			var copia: Dictionary = m.duplicate(true)
 			copia["dia"] = int(m["dia"])
+			copia["jogador_id"] = str(m.get("jogador_id", ""))   # mensagens de saves anteriores não tinham
+			copia["dados"] = m.get("dados", {})
 			lista.append(copia)
 	return {"mensagens": lista, "nao_lidas": nao_lidas, "pedem_resposta": pendentes}
 
@@ -414,7 +440,7 @@ static func relatorio(carreira: Carreira, time: Organizacao) -> Dictionary:
 		var confianca: String = "alta" if pontos >= float(r["confianca_alta"]) else ("media" if pontos >= float(r["confianca_media"]) else "baixa")
 		var etapa: Dictionary = Estatisticas.resumo(liga, jogador.id) if liga != null else {}
 		var boa_fase: bool = not etapa.is_empty() and int(etapa["jogos"]) >= int(r["boa_fase_jogos"]) and float(etapa["nota_media"]) >= float(r["boa_fase_nota"])
-		var linha: Dictionary = {"jogador_id": jogador.id, "apelido": jogador.apelido, "posicao": posicao, "idade": jogador.idade,
+		var linha: Dictionary = {"jogador_id": jogador.id, "apelido": jogador.apelido, "sexo": jogador.sexo(), "posicao": posicao, "idade": jogador.idade,
 			"campeoes": campeoes, "desconhecidos": int(r["campeoes_por_jogador"]) - campeoes.size(), "confianca": confianca,
 			"boa_fase": boa_fase, "nota_media": float(etapa.get("nota_media", 0.0)), "jogos_oficiais": int(jogador.partidas_por_campeao.values().reduce(func(s: int, v: Variant) -> int: return s + int(v), 0))}
 		jogadores.append(linha)
@@ -445,7 +471,9 @@ static func _leitura(em_boa_fase: Array[Dictionary], forma: Array) -> String:
 	if not em_boa_fase.is_empty():
 		em_boa_fase.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["nota_media"] > b["nota_media"])
 		var melhor: Dictionary = em_boa_fase[0]
-		return "O %s (%s) é o destaque deles: nota média %s na etapa." % [melhor["apelido"], NOMES_POSICAO[melhor["posicao"]], _nota_texto(melhor["nota_media"])]
+		var p: Dictionary = Aparencia.pronomes(str(melhor.get("sexo", "masculino")))
+		return "%s %s (%s) é o destaque deles: nota média %s na etapa." % [p["O"], melhor["apelido"],
+			nome_posicao(str(melhor["posicao"]), str(melhor.get("sexo", "masculino"))), _nota_texto(melhor["nota_media"])]
 	var derrotas: int = 0
 	for i: int in range(forma.size() - 1, -1, -1):
 		if forma[i] != "D":

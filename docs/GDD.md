@@ -973,7 +973,7 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
 
 ### 8.15.0 Aparência das pessoas (implementado em 08/12)
 
-Cada jogador e técnico tem corpo (altura × porte), tom de pele, cabelo, cor do cabelo, barba e óculos, sorteados uma vez e guardados no save. As opções e frequências ficam em `data/config/aparencia.json`, para a arte acrescentar peças sem mexer em código. Técnicos são, em média, mais velhos na aparência: mais grisalhos, carecas, barbas e óculos.
+Cada jogador e técnico tem sexo, corpo (altura × porte), tom de pele, cabelo, cor do cabelo, barba e óculos, sorteados uma vez e guardados no save. **O sexo vem primeiro e decide o nome e o resto; mulher nunca tem barba (decisão do dono, 09/12).** Cerca de 35% das pessoas do elenco e 25% dos técnicos são mulheres. Os textos do jogo concordam com o sexo. As opções e frequências ficam em `data/config/aparencia.json`, para a arte acrescentar peças sem mexer em código. Técnicos são, em média, mais velhos na aparência: mais grisalhos, carecas, barbas e óculos.
 
 ### 8.15.1 Vida do clube: como funciona (implementado em 08/12)
 

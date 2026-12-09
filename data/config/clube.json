@@ -155,13 +155,13 @@
 			},
 			"pior_nota": {
 				"quando": "sempre",
-				"texto": "O {citado} ficou com a pior nota do time ({nota}). Ele segue titular?",
+				"texto": "{O} {citado} ficou com a pior nota do time ({nota}). {Ele} segue titular?",
 				"respostas": [
 					{
 						"id": "proteger",
 						"tom": "Proteger",
-						"texto": "O {citado} é nosso titular. Uma partida não muda isso.",
-						"dica": "Acalma o {citado}. O reserva da posição pode não gostar.",
+						"texto": "{O} {citado} é {nosso} titular. Uma partida não muda isso.",
+						"dica": "Acalma {o} {citado}. O reserva da posição pode não gostar.",
 						"torcida": 0,
 						"efeitos": [
 							{
@@ -178,8 +178,8 @@
 					{
 						"id": "cobrar",
 						"tom": "Cobrar",
-						"texto": "A vaga é de quem render mais. Ele sabe disso.",
-						"dica": "Motiva o banco. Pesa para o {citado}.",
+						"texto": "A vaga é de quem render mais. {Ele} sabe disso.",
+						"dica": "Motiva o banco. Pesa para {o} {citado}.",
 						"torcida": 1,
 						"efeitos": [
 							{
@@ -204,13 +204,13 @@
 			},
 			"destaque": {
 				"quando": "destaque",
-				"texto": "O {citado} foi o destaque da partida (nota {nota}). É o melhor {posicao} da liga?",
+				"texto": "{O} {citado} foi o destaque da partida (nota {nota}). É {o} melhor {posicao} da liga?",
 				"respostas": [
 					{
 						"id": "exaltar",
 						"tom": "Exaltar",
-						"texto": "Sem dúvida. Não troco o {citado} por ninguém.",
-						"dica": "O {citado} adora. O ego dele sobe.",
+						"texto": "Sem dúvida. Não troco {o} {citado} por ninguém.",
+						"dica": "{O} {citado} adora. O ego {dele} sobe.",
 						"torcida": 1,
 						"efeitos": [
 							{
@@ -223,8 +223,8 @@
 					{
 						"id": "dividir",
 						"tom": "Dividir o mérito",
-						"texto": "Ele jogou muito, mas ninguém ganha sozinho.",
-						"dica": "O elenco inteiro gosta. O {citado} um pouco menos.",
+						"texto": "{Ele} jogou muito, mas ninguém ganha sozinho.",
+						"dica": "O elenco inteiro gosta. {O} {citado} um pouco menos.",
 						"torcida": 0,
 						"efeitos": [
 							{
@@ -268,45 +268,45 @@
 		"tipos": {
 			"proposta_recebida": {
 				"categoria": "proposta",
-				"titulo": "{time} quer o {apelido}",
+				"titulo": "{time} quer {o} {apelido}",
 				"texto": "Oferecem {valor} ao clube. Responda até o dia {expira_em}.",
 				"pede_resposta": true
 			},
 			"proposta_expirou": {
 				"categoria": "proposta",
-				"titulo": "A proposta do {time} pelo {apelido} expirou",
-				"texto": "Ele continua no elenco."
+				"titulo": "A proposta do {time} {pelo} {apelido} expirou",
+				"texto": "{Ele} continua no elenco."
 			},
 			"jogador_vendido": {
 				"categoria": "mercado",
-				"titulo": "{apelido} foi vendido ao {time}",
+				"titulo": "{apelido} foi vendid{fim} ao {time}",
 				"texto": "O clube recebeu {valor}."
 			},
 			"pede_para_sair": {
 				"categoria": "elenco",
 				"titulo": "{apelido} quer sair",
-				"texto": "A satisfação dele chegou ao limite. Converse com ele ou negocie a saída.",
+				"texto": "A satisfação {dele} chegou ao limite. Converse com {ele} ou negocie a saída.",
 				"pede_resposta": true
 			},
 			"pede_vaga": {
 				"categoria": "elenco",
 				"titulo": "{apelido} pede uma vaga de titular",
-				"texto": "Ele quer jogar como {posicao}.",
+				"texto": "{Ele} quer jogar como {posicao}.",
 				"pede_resposta": true
 			},
 			"promessa_cumprida": {
 				"categoria": "elenco",
-				"titulo": "Promessa cumprida com o {apelido}",
-				"texto": "Ele ficou satisfeito."
+				"titulo": "Promessa cumprida com {o} {apelido}",
+				"texto": "{Ele} ficou satisfeit{fim}."
 			},
 			"promessa_quebrada": {
 				"categoria": "elenco",
-				"titulo": "Promessa quebrada com o {apelido}",
-				"texto": "A satisfação e a lealdade dele caíram."
+				"titulo": "Promessa quebrada com {o} {apelido}",
+				"texto": "A satisfação e a lealdade {dele} caíram."
 			},
 			"indisposicao": {
 				"categoria": "elenco",
-				"titulo": "{apelido} está indisposto",
+				"titulo": "{apelido} está indispost{fim}",
 				"texto": "Fica fora por {dias} dia(s)."
 			},
 			"maestria_mudou_de_faixa": {
@@ -327,7 +327,7 @@
 			"aposentadoria_anunciada": {
 				"categoria": "elenco",
 				"titulo": "{apelido} anunciou a aposentadoria",
-				"texto": "Esta é a última temporada dele."
+				"texto": "Esta é a última temporada {dele}."
 			},
 			"aposentadorias": {
 				"categoria": "elenco",

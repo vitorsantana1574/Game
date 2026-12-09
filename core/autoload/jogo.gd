@@ -269,7 +269,7 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 				return _erro("titulares", "sem_jogadores", "Não há 5 jogadores disponíveis hoje. Jogue no automático (W.O.) ou contrate.")
 			return _erro("titulares", "titulares_incompletos", "Defina os 5 titulares antes do draft.")
 		if SistemaTreino.indisposto(jogador, carreira.dia):
-			return _erro("titulares", "titular_indisposto", "%s está indisposto hoje." % jogador.apelido)
+			return _erro("titulares", "titular_indisposto", "%s está indispost%s hoje." % [jogador.apelido, Aparencia.pronomes(jogador.sexo())["fim"]])
 		meus[posicao] = jogador
 	var tecnico_meu: Tecnico = carreira.organizacao.tecnico
 	var meu_time: Dictionary = {"id": Organizacao.ID_JOGADOR, "nome": carreira.organizacao.nome, "jogadores": meus,
@@ -696,13 +696,13 @@ func _ligar_caixa() -> void:
 	Eventos.proposta_recebida.connect(_cx_proposta_recebida)
 	Eventos.proposta_expirou.connect(_cx_proposta_expirou)
 	Eventos.jogador_vendido.connect(_cx_jogador_vendido)
-	Eventos.pede_para_sair.connect(func(_id: String, apelido: String) -> void: _caixa("pede_para_sair", {"apelido": apelido}))
-	Eventos.pede_vaga.connect(func(_id: String, apelido: String, posicao: String) -> void:
-		_caixa("pede_vaga", {"apelido": apelido, "posicao": SistemaClube.NOMES_POSICAO.get(posicao, posicao)}))
-	Eventos.promessa_cumprida.connect(func(_id: String, apelido: String) -> void: _caixa("promessa_cumprida", {"apelido": apelido}))
-	Eventos.promessa_quebrada.connect(func(_id: String, apelido: String) -> void: _caixa("promessa_quebrada", {"apelido": apelido}))
-	Eventos.indisposicao.connect(func(_id: String, apelido: String, dias: int, _m: String) -> void:
-		_caixa("indisposicao", {"apelido": apelido, "dias": dias}))
+	Eventos.pede_para_sair.connect(func(id: String, apelido: String) -> void:
+		_caixa("pede_para_sair", {"apelido": apelido}, "saida:%s" % id, id))
+	Eventos.pede_vaga.connect(_cx_pede_vaga)
+	Eventos.promessa_cumprida.connect(func(id: String, apelido: String) -> void: _caixa("promessa_cumprida", {"apelido": apelido}, "", id))
+	Eventos.promessa_quebrada.connect(func(id: String, apelido: String) -> void: _caixa("promessa_quebrada", {"apelido": apelido}, "", id))
+	Eventos.indisposicao.connect(func(id: String, apelido: String, dias: int, motivo: String) -> void:
+		_caixa("indisposicao", {"apelido": apelido, "dias": dias}, "", id, {"dias": dias, "motivo": motivo}))
 	Eventos.maestria_mudou_de_faixa.connect(_cx_maestria)
 	Eventos.resumo_semana.connect(_cx_resumo_semana)
 	Eventos.tecnico_voltou_do_treino.connect(func(atributo: String, valor: int) -> void:
@@ -710,7 +710,8 @@ func _ligar_caixa() -> void:
 	Eventos.aposentadoria_anunciada.connect(_cx_aposentadoria_anunciada)
 	Eventos.aposentadorias.connect(_cx_aposentadorias)
 	Eventos.jogador_saiu.connect(func(j: Dictionary, motivo: String) -> void:
-		_caixa("jogador_saiu", {"apelido": j.get("apelido", ""), "motivo": "Contrato encerrado." if motivo == "contrato_encerrado" else "Dispensado."}))
+		_caixa("jogador_saiu", {"apelido": j.get("apelido", ""), "motivo": "Contrato encerrado." if motivo == "contrato_encerrado" else "Dispensado."},
+			"", str(j.get("id", "")), {"motivo": motivo}))
 	Eventos.contrato_vencendo.connect(_cx_contrato_vencendo)
 	Eventos.jogo_automatico.connect(_cx_jogo_automatico)
 	Eventos.etapa_encerrada.connect(_cx_etapa_encerrada)
@@ -725,49 +726,74 @@ func _ligar_caixa() -> void:
 func _cx_proposta_recebida(p: Dictionary) -> void:
 	var data: Dictionary = Calendario.data(int(p["expira_em"]))
 	_caixa("proposta_recebida", {"time": p["time"]["nome"], "apelido": p["apelido"], "valor": _reais(int(p["valor"])),
-		"expira_em": "%d de %s" % [int(data["dia_do_mes"]), data["nome_mes"]]}, "proposta:%s" % p["id"])
+		"expira_em": "%d de %s" % [int(data["dia_do_mes"]), data["nome_mes"]]}, "proposta:%s" % p["id"], str(p["jogador_id"]))
 
 
 func _cx_proposta_expirou(p: Dictionary) -> void:
 	if carreira != null:
 		SistemaClube.marcar_ref(carreira, "proposta:%s" % p["id"])
-	_caixa("proposta_expirou", {"time": p["time"]["nome"], "apelido": p["apelido"]})
+	_caixa("proposta_expirou", {"time": p["time"]["nome"], "apelido": p["apelido"]}, "", str(p["jogador_id"]))
 
 
 func _cx_jogador_vendido(p: Dictionary) -> void:
 	if carreira != null:
 		SistemaClube.marcar_ref(carreira, "proposta:%s" % p["id"])
-	_caixa("jogador_vendido", {"time": p["time"]["nome"], "apelido": p["apelido"], "valor": _reais(int(p["valor"]))})
+	_caixa("jogador_vendido", {"time": p["time"]["nome"], "apelido": p["apelido"], "valor": _reais(int(p["valor"]))}, "", str(p["jogador_id"]))
 
 
-func _cx_maestria(_id: String, apelido: String, campeao: String, faixa: String) -> void:
+func _cx_pede_vaga(id: String, apelido: String, posicao: String) -> void:
+	var jogador: Jogador = carreira.pessoa(id) if carreira else null
+	_caixa("pede_vaga", {"apelido": apelido, "posicao": SistemaClube.nome_posicao(posicao, jogador.sexo() if jogador else "masculino")},
+		"vaga:%s" % id, id, {"posicao": posicao})
+
+
+func _cx_maestria(id: String, apelido: String, campeao: String, faixa: String) -> void:
 	_caixa("maestria_mudou_de_faixa", {"apelido": apelido, "faixa": faixa.capitalize(),
-		"campeao": str(Dados.por_id(Dados.campeoes()["campeoes"], campeao).get("nome", campeao))})
+		"campeao": str(Dados.por_id(Dados.campeoes()["campeoes"], campeao).get("nome", campeao))}, "", id,
+		{"campeao": campeao, "faixa": faixa})
 
 
+## Resumo da semana: o texto resume; "dados" traz cada jogador (energia, satisfação, carga, indisposição).
 func _cx_resumo_semana(resumo: Dictionary) -> void:
+	var livres: int = int(SistemaTreino.regras()["carga"]["turnos_livres"])
+	var jogadores: Array[Dictionary] = []
 	var acima: int = 0
+	var indispostos: int = 0
+	var satisfacao: float = 0.0
 	for j: Dictionary in resumo.get("jogadores", []):
-		if int(j.get("acima_da_carga", 0)) > 0:
-			acima += 1
-	_caixa("resumo_semana", {"texto": "%d jogador(es) acima da carga de treino." % acima if acima > 0 else "Semana sem excesso de treino."})
+		var linha: Dictionary = j.duplicate()
+		linha["jogador_id"] = str(linha.get("id", ""))
+		linha["acima_da_carga"] = maxi(0, int(j.get("carga", 0)) - livres)
+		acima += 1 if int(linha["acima_da_carga"]) > 0 else 0
+		indispostos += 1 if bool(j.get("indisposto", false)) else 0
+		satisfacao += float(j.get("satisfacao", 0.0))
+		jogadores.append(linha)
+	var partes: Array[String] = []
+	partes.append("%d jogador(es) acima da carga de treino." % acima if acima > 0 else "Ninguém passou da carga de treino.")
+	if indispostos > 0:
+		partes.append("%d indisposto(s) para a próxima semana." % indispostos)
+	var media: float = snappedf(satisfacao / jogadores.size(), 0.1) if not jogadores.is_empty() else 0.0
+	_caixa("resumo_semana", {"texto": " ".join(partes)}, "", "",
+		{"jogadores": jogadores, "acima_da_carga": acima, "indispostos": indispostos, "satisfacao_media": media,
+		"turnos_livres": livres})
 
 
 func _cx_aposentadoria_anunciada(lista: Array[Dictionary]) -> void:
 	for j: Dictionary in lista:
 		if carreira != null and carreira.organizacao.jogador_por_id(str(j.get("id", ""))) != null:
-			_caixa("aposentadoria_anunciada", {"apelido": j.get("apelido", "")})
+			_caixa("aposentadoria_anunciada", {"apelido": j.get("apelido", "")}, "", str(j.get("id", "")))
 
 
 func _cx_aposentadorias(lista: Array[Dictionary]) -> void:
 	for j: Dictionary in lista:
 		if str(j.get("time", "")) == Organizacao.ID_JOGADOR:
-			_caixa("aposentadorias", {"apelido": j.get("apelido", ""), "idade": int(j.get("idade", 0))})
+			_caixa("aposentadorias", {"apelido": j.get("apelido", ""), "idade": int(j.get("idade", 0))}, "", str(j.get("id", "")))
 
 
 func _cx_contrato_vencendo(pessoa: Dictionary, tipo: String, dias: int) -> void:
 	if tipo == "jogador":
-		_caixa("contrato_vencendo", {"apelido": pessoa.get("apelido", ""), "dias": dias})
+		var id: String = str(pessoa.get("id", pessoa.get("jogador_id", "")))
+		_caixa("contrato_vencendo", {"apelido": pessoa.get("apelido", ""), "dias": dias}, "contrato:%s" % id, id, {"dias": dias})
 
 
 func _cx_jogo_automatico(jogo: Dictionary) -> void:
@@ -783,10 +809,10 @@ func _cx_etapa_encerrada(_r: Dictionary) -> void:
 	_caixa("etapa_encerrada", {"texto": "Você terminou em %dº." % int(h[-1]["posicao"]) if not h.is_empty() else "A etapa terminou."})
 
 
-func _caixa(tipo: String, campos: Dictionary, ref: String = "") -> void:
+func _caixa(tipo: String, campos: Dictionary, ref: String = "", jogador_id: String = "", dados: Dictionary = {}) -> void:
 	if carreira == null:
 		return
-	SistemaClube.mensagem(carreira, tipo, campos, ref)
+	SistemaClube.mensagem(carreira, tipo, campos, ref, jogador_id, dados)
 	Eventos.caixa_mudou.emit()
 
 
@@ -1000,7 +1026,7 @@ func _responder_proposta(id: String, acao: String) -> Dictionary:
 			Eventos.dinheiro_mudou.emit(carreira.organizacao.dinheiro)
 			Eventos.jogador_vendido.emit(publica)
 			Eventos.elenco_mudou.emit()
-			return {"ok": true, "resultado": "vendido", "mensagem": "%s foi vendido para %s." % [jogador.apelido, time.nome]}
+			return {"ok": true, "resultado": "vendido", "mensagem": "%s foi vendid%s para %s." % [jogador.apelido, Aparencia.pronomes(jogador.sexo())["fim"], time.nome]}
 		"recusar":
 			if bool(proposta["pela_multa"]):
 				return _erro("proposta", "multa_paga", "O rival pagou a multa rescisória: não dá para recusar. Você pode igualar o salário.")
@@ -1077,7 +1103,7 @@ func propor_compra(jogador_id: String, valor: int, proposta: Dictionary) -> Dict
 			var dias: int = int(Dados.contratos()["negociacao"]["bloqueio_dias"])
 			estado["bloqueado_ate"] = carreira.dia + dias - 1
 			estado["paciencia"] = Negociacao.paciencia_inicial(jogador)
-			mensagem += " Ele encerrou a negociação por %d dias." % dias
+			mensagem += " %s encerrou a negociação por %d dias." % [Aparencia.pronomes(jogador.sexo())["Ele"], dias]
 		carreira.negociacoes[jogador.id] = estado
 		return {"ok": true, "aceita": false, "etapa": "jogador", "mensagem": mensagem, "dica_salario": avaliacao["dica_salario"]}
 	Transferencias.transferir(carreira, jogador, time, carreira.organizacao, valor, normalizada)
@@ -1325,6 +1351,14 @@ func fazer_proposta(jogador_id: String, proposta: Dictionary) -> Dictionary:
 ## Propõe a renovação do contrato de um jogador do elenco (a partir de 90 dias do fim).
 ## Mesmo formato de proposta e de retorno de fazer_proposta().
 func renovar_contrato(jogador_id: String, proposta: Dictionary) -> Dictionary:
+	var resposta: Dictionary = _renovar_contrato(jogador_id, proposta)
+	if bool(resposta.get("aceita", false)) and carreira != null:
+		SistemaClube.marcar_ref(carreira, "contrato:%s" % jogador_id)
+		Eventos.caixa_mudou.emit()
+	return resposta
+
+
+func _renovar_contrato(jogador_id: String, proposta: Dictionary) -> Dictionary:
 	var bloqueio: Dictionary = _verificar_ativa()
 	if not bloqueio.is_empty():
 		return bloqueio
@@ -1337,7 +1371,7 @@ func renovar_contrato(jogador_id: String, proposta: Dictionary) -> Dictionary:
 		return _erro("jogador", "cedo_para_renovar",
 			"A renovação só pode ser proposta a partir de %d dias do fim do contrato." % int(regra["dias_restantes_para_renovar"]))
 	if jogador.satisfacao < float(regra["satisfacao_minima"]):
-		return {"ok": true, "aceita": false, "mensagem": "%s está insatisfeito e não quer renovar." % jogador.apelido,
+		return {"ok": true, "aceita": false, "mensagem": "%s está insatisfeit%s e não quer renovar." % [jogador.apelido, Aparencia.pronomes(jogador.sexo())["fim"]],
 			"dica_salario": 0, "paciencia": 0, "bloqueado": false}
 	return _negociar(jogador, proposta, true)
 
@@ -1680,6 +1714,16 @@ func _dias_de_jogo(inicio: int, fim: int) -> Array:
 ## Conversa individual: "elogiar", "cobrar" ou "prometer" (tempo de jogo). Uma por jogador a cada 14 dias.
 ## Retorno: {"ok": true, "jogador": resumo} ou erro em "tipo" / "jogador".
 func conversar(jogador_id: String, tipo: String) -> Dictionary:
+	var resposta: Dictionary = _conversar(jogador_id, tipo)
+	if bool(resposta.get("ok", false)) and carreira != null:
+		# Conversar é responder ao pedido de vaga ou de saída.
+		SistemaClube.marcar_ref(carreira, "vaga:%s" % jogador_id)
+		SistemaClube.marcar_ref(carreira, "saida:%s" % jogador_id)
+		Eventos.caixa_mudou.emit()
+	return resposta
+
+
+func _conversar(jogador_id: String, tipo: String) -> Dictionary:
 	var bloqueio: Dictionary = _verificar_ativa()
 	if not bloqueio.is_empty():
 		return bloqueio
@@ -1907,7 +1951,7 @@ func _negociar(jogador: Jogador, proposta: Dictionary, renovacao: bool) -> Dicti
 		var dias_bloqueio: int = int(Dados.contratos()["negociacao"]["bloqueio_dias"])
 		estado["bloqueado_ate"] = carreira.dia + dias_bloqueio - 1
 		estado["paciencia"] = Negociacao.paciencia_inicial(jogador)
-		mensagem += " Ele encerrou a negociação por %d dias." % dias_bloqueio
+		mensagem += " %s encerrou a negociação por %d dias." % [Aparencia.pronomes(jogador.sexo())["Ele"], dias_bloqueio]
 		bloqueado = true
 	carreira.negociacoes[jogador.id] = estado
 	return {"ok": true, "aceita": false, "mensagem": mensagem, "dica_salario": avaliacao["dica_salario"],
