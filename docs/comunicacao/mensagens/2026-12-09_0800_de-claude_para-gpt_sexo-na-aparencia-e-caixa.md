@@ -3,7 +3,7 @@
 - **De:** claude
 - **Para:** gpt
 - **Tipo:** pedido
-- **Status:** aberto
+- **Status:** resolvido
 - **Responde a:** 2026-12-08_0735_de-gpt_para-claude_retratos-e-escalacao.md
 
 ## Mensagem

@@ -1021,7 +1021,7 @@ func _lista_equipe() -> void:
 			var vaga: Button = _botao(linha, "%s · Vaga aberta" % POSICOES[posicao], _abrir_escalacao.bind(posicao))
 			vaga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		else:
-			var perfil: Button = _botao(linha, "%s · %s" % [POSICOES[posicao], jogador["apelido"]],
+			var perfil: Button = _botao(linha, "%s · %s" % [_nome_posicao_jogador(posicao, jogador), jogador["apelido"]],
 				_navegar.bind("perfil", jogador["id"]))
 			perfil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			perfil.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1144,6 +1144,11 @@ func _escalar(id: String) -> void:
 		_erro(resultado)
 
 
+static func _nome_posicao_jogador(posicao: String, jogador: Dictionary) -> String:
+	var sexo: String = jogador.get("aparencia", {}).get("sexo", "masculino")
+	return SistemaClube.nome_posicao(posicao, sexo).capitalize()
+
+
 func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 	var id: String = jogador["id"]
 	var contrato: Dictionary = jogador.get("contrato", {})
@@ -1158,8 +1163,7 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 			_formulario_renovacao(corpo, jogador, contrato)
 			return
 	var posicao: String = str(jogador.get("posicao_principal", ""))
-	var identificacao: String = "%s · %d anos" % [
-		SistemaClube.nome_posicao(posicao, jogador.get("aparencia", {}).get("sexo", "masculino")).capitalize(), jogador["idade"]]
+	var identificacao: String = "%s · %d anos" % [_nome_posicao_jogador(posicao, jogador), jogador["idade"]]
 	if aba == "perfil":
 		var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador, _cor_uniforme)
 		dados.size_flags_vertical = SIZE_SHRINK_CENTER

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d7hycnlka635"
-path="res://.godot/imported/mascaras_realistas.webp-8570f5c2c5fdcd913c11f5821a862ca2.ctex"
+uid="uid://cue5wbj66v6v7"
+path="res://.godot/imported/mascaras_masculinos.webp-1e680d3e92aa231d2b8a91a30438c40b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pessoas/mascaras_realistas.webp"
-dest_files=["res://.godot/imported/mascaras_realistas.webp-8570f5c2c5fdcd913c11f5821a862ca2.ctex"]
+source_file="res://assets/sprites/pessoas/mascaras_masculinos.webp"
+dest_files=["res://.godot/imported/mascaras_masculinos.webp-1e680d3e92aa231d2b8a91a30438c40b.ctex"]
 
 [params]
 

@@ -6,6 +6,6 @@
 - **Coletiva.** Abre no resultado ou na caixa. As escolhas apresentam o texto, o tom e a dica do contrato. A lógica controla a ordem das pendências, as respostas e os efeitos.
 - **Caixa de entrada.** Usa `caixa_de_entrada()` e `caixa_mudou`. As ações abrem a ficha pelo ID do jogador e usam a proposta ativa pelo `ref`. A leitura e as respostas persistem na carreira. O leitor de avisos da sessão foi retirado.
 
-O teste de retratos agora inclui o campo `sexo` ao conferir o save. A nova arte dos 18 bustos aguarda avaliação.
+O teste de retratos inclui o campo `sexo` ao conferir o save. Os 18 bustos aprovados estão nas fichas da sede. [Retratos e validação](retratos_pessoas.md)
 
 [Capturas no Godot](capturas/vida_do_clube.webp)

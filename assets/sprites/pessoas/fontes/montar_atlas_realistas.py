@@ -16,14 +16,14 @@ PECAS = (
 )
 
 
-def atlas_corpos(origem, destino, prefixo, sem_perda):
+def atlas_corpos(origem, destino, prefixo, primeiro, sem_perda):
     atlas = Image.new("RGB", (PASSO_CORPO * 3, PASSO_CORPO * 3))
     margem = (PASSO_CORPO - QUADRO_CORPO) // 2
     for indice in range(9):
-        with Image.open(origem / f"{prefixo}{indice}.png") as arquivo:
+        with Image.open(origem / f"{prefixo}{primeiro + indice}.png") as arquivo:
             quadro = arquivo.convert("RGB")
         if quadro.size != (QUADRO_CORPO, QUADRO_CORPO):
-            raise ValueError(f"Tamanho inválido em {prefixo}{indice}")
+            raise ValueError(f"Tamanho inválido em {prefixo}{primeiro + indice}")
         x = indice % 3 * PASSO_CORPO + margem
         y = indice // 3 * PASSO_CORPO + margem
         atlas.paste(quadro, (x, y))
@@ -58,6 +58,8 @@ if __name__ == "__main__":
     parser.add_argument("destino", type=Path)
     args = parser.parse_args()
     args.destino.mkdir(parents=True, exist_ok=True)
-    atlas_corpos(args.quadros, args.destino / "corpos_realistas.webp", "corpo", False)
-    atlas_corpos(args.quadros, args.destino / "mascaras_realistas.webp", "mascara", True)
+    # A ordem de cada grupo é altura e porte, como no componente de retrato.
+    for sexo, primeiro in (("femininos", 0), ("masculinos", 9)):
+        atlas_corpos(args.quadros, args.destino / f"corpos_{sexo}.webp", "corpo", primeiro, False)
+        atlas_corpos(args.quadros, args.destino / f"mascaras_{sexo}.webp", "mascara", primeiro, True)
     atlas_pecas(args.quadros, args.destino / "pecas_realistas.webp")

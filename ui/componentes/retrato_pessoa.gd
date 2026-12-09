@@ -3,26 +3,50 @@ extends PanelContainer
 
 const Tema = preload("res://ui/temas/estilo.gd")
 const TINGIMENTO = preload("res://ui/componentes/retrato_pessoa.gdshader")
-const CORPOS = preload("res://assets/sprites/pessoas/corpos_realistas.webp")
-const MASCARAS = preload("res://assets/sprites/pessoas/mascaras_realistas.webp")
+const CORPOS: Dictionary = {
+	"feminino": preload("res://assets/sprites/pessoas/corpos_femininos.webp"),
+	"masculino": preload("res://assets/sprites/pessoas/corpos_masculinos.webp"),
+}
+const MASCARAS: Dictionary = {
+	"feminino": preload("res://assets/sprites/pessoas/mascaras_femininos.webp"),
+	"masculino": preload("res://assets/sprites/pessoas/mascaras_masculinos.webp"),
+}
 const PECAS = preload("res://assets/sprites/pessoas/pecas_realistas.webp")
 const QUADRO: float = 240.0
 const CORPO_PIXELS: int = 414
 const PASSO_CORPO: int = 424
 const PASSO_PECA: int = 368
+const BIOTIPOS: Array[String] = [
+	"baixo_magro", "baixo_medio", "baixo_forte",
+	"medio_magro", "medio_medio", "medio_forte",
+	"alto_magro", "alto_medio", "alto_forte",
+]
 
-# Os pontos estão no quadro de 240 unidades. X e Y marcam o centro dos olhos.
-# Z e W marcam a altura do queixo e da boca.
-const BIOTIPOS: Dictionary = {
-	"baixo_magro": {"celula": 0, "rosto": Vector4(119, 90, 158, 136), "topo": 27.0, "largura": 79.0, "pele": "tom_2"},
-	"baixo_medio": {"celula": 1, "rosto": Vector4(121, 87, 153, 131), "topo": 24.0, "largura": 89.0, "pele": "tom_2"},
-	"baixo_forte": {"celula": 2, "rosto": Vector4(120, 84, 153, 129), "topo": 21.0, "largura": 93.0, "pele": "tom_3"},
-	"medio_magro": {"celula": 3, "rosto": Vector4(117, 82, 166, 130), "topo": 15.0, "largura": 84.0, "pele": "tom_3"},
-	"medio_medio": {"celula": 4, "rosto": Vector4(120, 82, 163, 133), "topo": 19.0, "largura": 91.0, "pele": "tom_2"},
-	"medio_forte": {"celula": 5, "rosto": Vector4(121, 76, 156, 125), "topo": 17.0, "largura": 89.0, "pele": "tom_5"},
-	"alto_magro": {"celula": 6, "rosto": Vector4(120, 83, 167, 130), "topo": 18.0, "largura": 88.0, "pele": "tom_6"},
-	"alto_medio": {"celula": 7, "rosto": Vector4(121, 82, 162, 129), "topo": 17.0, "largura": 90.0, "pele": "tom_3"},
-	"alto_forte": {"celula": 8, "rosto": Vector4(123, 82, 160, 129), "topo": 17.0, "largura": 95.0, "pele": "tom_4"},
+# Mesma ordem das células dos atlas. Os pontos usam o quadro de 240 unidades.
+# Em `rosto`, x e y marcam os olhos, z marca o queixo e w marca a boca.
+const ROSTOS: Dictionary = {
+	"feminino": [
+		{"rosto": Vector4(120.74, 77.54, 149.54, 130.71), "topo": 18.83, "largura": 88.62, "pele": "tom_2"},
+		{"rosto": Vector4(120.74, 77.54, 152.86, 129.6), "topo": 19.94, "largura": 95.26, "pele": "tom_2"},
+		{"rosto": Vector4(121.85, 78.65, 153.97, 127.38), "topo": 18.83, "largura": 99.69, "pele": "tom_3"},
+		{"rosto": Vector4(120.74, 75.32, 170.58, 134.03), "topo": 19.94, "largura": 88.62, "pele": "tom_4"},
+		{"rosto": Vector4(119.63, 73.11, 157.29, 131.82), "topo": 18.83, "largura": 95.26, "pele": "tom_2"},
+		{"rosto": Vector4(118.52, 73.11, 151.75, 124.06), "topo": 16.62, "largura": 97.48, "pele": "tom_5"},
+		{"rosto": Vector4(122.95, 75.32, 165.05, 124.06), "topo": 16.62, "largura": 90.83, "pele": "tom_6"},
+		{"rosto": Vector4(119.63, 77.54, 163.94, 129.6), "topo": 18.83, "largura": 93.05, "pele": "tom_4"},
+		{"rosto": Vector4(119.63, 78.65, 160.62, 125.17), "topo": 18.83, "largura": 103.02, "pele": "tom_5"},
+	],
+	"masculino": [
+		{"rosto": Vector4(119.63, 74.22, 155.08, 127.38), "topo": 15.51, "largura": 91.94, "pele": "tom_2"},
+		{"rosto": Vector4(118.52, 74.22, 150.65, 122.95), "topo": 17.72, "largura": 98.58, "pele": "tom_3"},
+		{"rosto": Vector4(122.95, 73.11, 153.97, 122.95), "topo": 17.72, "largura": 105.23, "pele": "tom_3"},
+		{"rosto": Vector4(119.63, 76.43, 167.26, 136.25), "topo": 15.51, "largura": 93.05, "pele": "tom_3"},
+		{"rosto": Vector4(119.63, 75.32, 166.15, 127.38), "topo": 17.72, "largura": 96.37, "pele": "tom_2"},
+		{"rosto": Vector4(119.63, 70.89, 156.18, 121.85), "topo": 18.83, "largura": 95.26, "pele": "tom_5"},
+		{"rosto": Vector4(121.85, 73.11, 167.26, 120.74), "topo": 16.62, "largura": 96.37, "pele": "tom_6"},
+		{"rosto": Vector4(120.74, 75.32, 167.26, 121.85), "topo": 14.4, "largura": 94.15, "pele": "tom_3"},
+		{"rosto": Vector4(118.52, 74.22, 156.18, 126.28), "topo": 14.4, "largura": 99.69, "pele": "tom_3"},
+	],
 }
 const CABELOS: Dictionary = {
 	"curto": {"celula": 0, "linha": Vector2(108, 105), "largura": 138.0, "topo": 34.0, "volume": 9.0, "ajuste": 1.14},
@@ -65,24 +89,29 @@ func configurar(dados: Dictionary, tamanho: int = 96, uniforme: Color = Color.TR
 	_quadro.clip_contents = true
 	proporcao.add_child(_quadro)
 
-	var biotipo: Dictionary = BIOTIPOS.get(dados.get("biotipo"), BIOTIPOS["medio_medio"])
+	var sexo: String = "feminino" if dados.get("sexo") == "feminino" else "masculino"
+	var indice: int = BIOTIPOS.find(dados.get("biotipo", ""))
+	if indice == -1:
+		indice = BIOTIPOS.find("medio_medio")
+	var biotipo: Dictionary = ROSTOS[sexo][indice]
 	var base: Color = _cor("pele", biotipo["pele"], Color("#C99A74"))
 	var pele: Color = _cor("pele", dados.get("pele", ""), base)
 	var pigmento: Color = _cor("cor_cabelo", dados.get("cor_cabelo", ""), Color("#3B2A1E"))
 	var tamanho_corpo: Vector2 = Vector2.ONE * CORPO_PIXELS
 	var pele_material: ShaderMaterial = _material(0, uniforme)
-	pele_material.set_shader_parameter("mascara", MASCARAS)
+	pele_material.set_shader_parameter("mascara", MASCARAS[sexo])
 	pele_material.set_shader_parameter("proporcao_pele", Vector3(
 		pow((pele.r8 + 25.0) / (base.r8 + 25.0), 0.82),
 		pow((pele.g8 + 25.0) / (base.g8 + 25.0), 0.82),
 		pow((pele.b8 + 25.0) / (base.b8 + 25.0), 0.82)))
 	pele_material.set_shader_parameter("tingir_uniforme", uniforme.a > 0.0)
-	var corpo: TextureRect = _camada("corpo", _atlas(CORPOS, biotipo["celula"], 3, PASSO_CORPO, 5, tamanho_corpo),
+	var corpo: TextureRect = _camada("corpo", _atlas(CORPOS[sexo], indice, 3, PASSO_CORPO, 5, tamanho_corpo),
 		Rect2(Vector2.ZERO, Vector2.ONE * QUADRO))
 	corpo.material = pele_material
 
 	_adicionar_cabelo(biotipo, dados.get("cabelo", ""), pigmento)
-	_adicionar_barba(biotipo, dados.get("barba", ""), pigmento)
+	if sexo == "masculino":
+		_adicionar_barba(biotipo, dados.get("barba", ""), pigmento)
 	_adicionar_oculos(biotipo, dados.get("oculos", ""))
 
 

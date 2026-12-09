@@ -1,20 +1,33 @@
 extends SceneTree
-## Verifica os retratos reais do jogador e do técnico e registra a galeria dos nove biótipos.
+## Verifica o encaixe por sexo e biótipo e os retratos nas fichas da sede.
 
 const TEMA = preload("res://ui/temas/estilo.gd")
 const VISUAL = preload("res://ui/componentes/estilo_liga.gd")
 const BANDEIRA = preload("res://ui/componentes/bandeira_da_carreira.gd")
-const DEMONSTRACOES: Array[Array] = [
-	["tom_2", "longo_solto", "castanho_escuro", "nenhuma", "nenhum"],
-	["tom_2", "longo_preso", "preto", "nenhuma", "redondo"],
-	["tom_3", "degrade", "descolorido", "rala", "nenhum"],
-	["tom_3", "topete", "castanho_escuro", "cavanhaque", "retangular"],
-	["tom_2", "curto", "castanho", "nenhuma", "nenhum"],
-	["tom_5", "black", "preto", "nenhuma", "nenhum"],
-	["tom_6", "crespo", "preto", "cheia", "redondo"],
-	["tom_3", "cacheado", "ruivo", "nenhuma", "nenhum"],
-	["tom_4", "raspado", "grisalho", "cheia", "retangular"],
-]
+const DEMONSTRACOES: Dictionary = {
+	"feminino": [
+		["tom_2", "longo_solto", "castanho_escuro", "nenhuma", "nenhum"],
+		["tom_2", "longo_preso", "preto", "nenhuma", "redondo"],
+		["tom_3", "curto", "castanho_escuro", "nenhuma", "nenhum"],
+		["tom_4", "cacheado", "preto", "nenhuma", "nenhum"],
+		["tom_2", "longo_solto", "ruivo", "nenhuma", "redondo"],
+		["tom_5", "black", "preto", "nenhuma", "nenhum"],
+		["tom_6", "raspado", "preto", "nenhuma", "redondo"],
+		["tom_4", "longo_preso", "preto", "nenhuma", "nenhum"],
+		["tom_5", "crespo", "castanho_escuro", "nenhuma", "retangular"],
+	],
+	"masculino": [
+		["tom_2", "curto", "castanho", "nenhuma", "nenhum"],
+		["tom_3", "degrade", "preto", "nenhuma", "nenhum"],
+		["tom_3", "topete", "castanho_escuro", "rala", "nenhum"],
+		["tom_3", "curto", "castanho_escuro", "cavanhaque", "retangular"],
+		["tom_2", "longo_preso", "castanho_escuro", "nenhuma", "nenhum"],
+		["tom_5", "crespo", "preto", "cheia", "nenhum"],
+		["tom_6", "black", "preto", "nenhuma", "nenhum"],
+		["tom_3", "cacheado", "ruivo", "rala", "nenhum"],
+		["tom_3", "raspado", "grisalho", "cheia", "retangular"],
+	],
+}
 
 var _jogo: Node
 var _retrato: Script
@@ -38,15 +51,16 @@ func _executar() -> void:
 	bandeira.fill(Color("#71384c"))
 	_checar(_jogo.definir_bandeira(BANDEIRA.codificar(bandeira))["ok"], "define a cor do clube pela bandeira")
 	var gerador: GeradorJogadores = GeradorJogadores.new(323)
-	var titular: Jogador = _admitir(gerador, "Ícaro", "topo")
-	var reserva: Jogador = _admitir(gerador, "Nino", "topo")
-	var escala: Dictionary = {"topo": titular.id}
-	for posicao: String in ["selva", "meio", "atirador", "suporte"]:
+	var titular: Jogador = _admitir(gerador, "Laura", "selva")
+	titular.nome_real = "Laura Santos"
+	var reserva: Jogador = _admitir(gerador, "Nino", "selva")
+	var escala: Dictionary = {"selva": titular.id}
+	for posicao: String in ["topo", "meio", "atirador", "suporte"]:
 		escala[posicao] = _admitir(gerador, posicao.capitalize(), posicao).id
 	_jogo.definir_titulares(escala)
 	var visual_jogador: Dictionary = {
-		"sexo": "masculino", "biotipo": "alto_magro", "pele": "tom_4", "cabelo": "topete", "cor_cabelo": "preto",
-		"barba": "nenhuma", "oculos": "nenhum",
+		"sexo": "feminino", "biotipo": "medio_medio", "pele": "tom_2", "cabelo": "longo_solto", "cor_cabelo": "ruivo",
+		"barba": "nenhuma", "oculos": "redondo",
 	}
 	titular.aparencia = visual_jogador
 	var tecnico: Tecnico = Tecnico.new()
@@ -61,21 +75,26 @@ func _executar() -> void:
 	await process_frame
 	await process_frame
 	var sede: Control = current_scene
-	sede._botoes["topo"].pressed.emit()
+	sede._botoes["selva"].pressed.emit()
 	var jogador_ficha: PanelContainer = sede._ficha.find_child("RetratoPessoa", true, false) as PanelContainer
-	_checar(jogador_ficha != null, "estação abre a ficha com o retrato do titular")
+	_checar(jogador_ficha != null and _texto(sede._ficha, "Caçadora"), "estação abre a ficha da caçadora")
 	if jogador_ficha:
 		var corpo: TextureRect = jogador_ficha.find_child("corpo", true, false) as TextureRect
 		var uniforme: ShaderMaterial = corpo.material as ShaderMaterial
 		_checar(uniforme.get_shader_parameter("tingir_uniforme") and
 			uniforme.get_shader_parameter("cor").x > uniforme.get_shader_parameter("cor").y,
 			"retrato do clube usa a paleta da bandeira")
+		_checar((corpo.texture as AtlasTexture).atlas.resource_path.ends_with("corpos_femininos.webp"),
+			"ficha usa o atlas feminino para o biótipo comum")
 	await _capturar("ficha-jogador")
 	sede._botoes["tecnico"].pressed.emit()
 	var retrato: PanelContainer = sede._ficha.find_child("RetratoPessoa", true, false) as PanelContainer
 	_checar(retrato != null, "mesa mostra o retrato do técnico")
 	if retrato:
 		_checar(retrato.find_child("barba", true, false) != null and retrato.find_child("oculos", true, false) != null, "técnico compõe barba e armação")
+		var corpo: TextureRect = retrato.find_child("corpo", true, false) as TextureRect
+		_checar((corpo.texture as AtlasTexture).atlas.resource_path.ends_with("corpos_masculinos.webp"),
+			"ficha do técnico usa o atlas masculino")
 	await _capturar("ficha-tecnico")
 	var dia_do_jogo: int = _jogo.proximo_compromisso()["dia"]
 	var saude: Dictionary = SistemaTreino.estado(titular)
@@ -83,8 +102,8 @@ func _executar() -> void:
 	saude["motivo"] = "Dor no punho"
 	sede._proximo_jogo.pressed.emit()
 	_checar(_texto(sede._ficha, "Escalação prevista"), "mostra previsão para jogo futuro")
-	_checar(_texto(sede._ficha, "Nino entra no lugar de Ícaro"), "usa os dois nomes do contrato")
-	_checar(_jogo.titulares()["topo"] == titular.id, "ler a previsão preserva os titulares")
+	_checar(_texto(sede._ficha, "Nino entra no lugar de Laura"), "usa os dois nomes do contrato")
+	_checar(_jogo.titulares()["selva"] == titular.id, "ler a previsão preserva os titulares")
 	_jogo.carreira.dia = dia_do_jogo
 	sede._atualizar_sede()
 	sede._proximo_jogo.pressed.emit()
@@ -94,7 +113,8 @@ func _executar() -> void:
 	sede._proximo_jogo.pressed.emit()
 	_checar(_texto(sede._ficha, "W.O."), "mostra W.O. previsto pela lógica")
 	_checar(_jogo.salvar()["ok"] and _jogo.carregar(0)["ok"], "salva e reabre carreira")
-	_checar(_jogo.detalhe_jogador(titular.id)["aparencia"] == visual_jogador, "mantém o rosto ao recarregar")
+	_checar(_jogo.detalhe_jogador(titular.id)["aparencia"] == visual_jogador, "mantém o rosto da caçadora ao recarregar")
+	_checar(_jogo.tecnico_atual()["aparencia"] == tecnico.aparencia, "mantém o rosto do técnico ao recarregar")
 	_jogo.saves.excluir(0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_jogo.saves.pasta))
 	if DisplayServer.get_name() != "headless":
@@ -115,32 +135,36 @@ func _galeria(catalogo: Dictionary) -> void:
 	var quadro: BoxContainer = VISUAL.linha(centro, 16, true)
 	VISUAL.rotulo(quadro, "Retratos da sede", TEMA.TITULO)
 	var grade: GridContainer = GridContainer.new()
-	grade.columns = 3
+	grade.columns = 6
 	grade.add_theme_constant_override("h_separation", 12)
 	grade.add_theme_constant_override("v_separation", 10)
 	quadro.add_child(grade)
-	var regioes: Array[Rect2] = []
+	var regioes: Array[String] = []
+	var partes: Array[String] = ["pele", "cabelo", "cor_cabelo", "barba", "oculos"]
 	for i: int in range(catalogo["biotipo"].size()):
-		var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][i]["id"]}
-		var partes: Array[String] = ["pele", "cabelo", "cor_cabelo", "barba", "oculos"]
-		for indice: int in range(partes.size()):
-			aparencia[partes[indice]] = DEMONSTRACOES[i][indice]
-		var dados: BoxContainer = VISUAL.linha(VISUAL.painel(grade, TEMA.SUPERFICIE, TEMA.BORDA, 8), 4, true)
-		var retrato: PanelContainer = _retrato.new()
-		dados.add_child(retrato)
-		retrato.configurar(aparencia, 124)
-		var legenda: Label = VISUAL.rotulo(dados, catalogo["biotipo"][i]["nome"], TEMA.LEGENDA)
-		legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var base: AtlasTexture = (retrato.find_child("corpo", true, false) as TextureRect).texture
-		regioes.append(base.region)
-		_checar(base.region.size == Vector2(414, 414), "biótipo tem render em alta resolução: " + aparencia["biotipo"])
-	_checar(regioes.size() == 9 and regioes.all(func(regiao: Rect2) -> bool: return regioes.count(regiao) == 1),
-		"nove biótipos usam nove regiões distintas")
+		for sexo: String in DEMONSTRACOES:
+			var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][i]["id"], "sexo": sexo}
+			for indice: int in range(partes.size()):
+				aparencia[partes[indice]] = DEMONSTRACOES[sexo][i][indice]
+			var dados: BoxContainer = VISUAL.linha(VISUAL.painel(grade, TEMA.SUPERFICIE, TEMA.BORDA, 8), 4, true)
+			var retrato: PanelContainer = _retrato.new()
+			dados.add_child(retrato)
+			retrato.configurar(aparencia, 124)
+			var legenda: Label = VISUAL.rotulo(dados, "%s\n%s" % [catalogo["biotipo"][i]["nome"], sexo.capitalize()], TEMA.LEGENDA)
+			legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var corpo: TextureRect = retrato.find_child("corpo", true, false) as TextureRect
+			var base: AtlasTexture = corpo.texture
+			var mascara: Texture2D = corpo.material.get_shader_parameter("mascara")
+			regioes.append("%s:%s" % [base.atlas.resource_path, base.region])
+			_checar(base.region.size == Vector2(414, 414) and base.atlas.resource_path.ends_with("corpos_%ss.webp" % sexo)
+				and mascara.resource_path.ends_with("mascaras_%ss.webp" % sexo), "biótipo usa o busto e a máscara de " + sexo)
+	_checar(regioes.size() == 18 and regioes.all(func(regiao: String) -> bool: return regioes.count(regiao) == 1),
+		"dezoito retratos usam regiões distintas")
 	await _capturar("galeria-pessoas")
-	for i: int in range(9):
+	for i: int in range(18):
 		var atual: PanelContainer = grade.get_child(i).get_child(0).get_child(0) as PanelContainer
-		var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][i]["id"], "cabelo": "curto",
-			"pele": "tom_6" if i in [0, 1, 4] else "tom_1"}
+		var aparencia: Dictionary = {"biotipo": catalogo["biotipo"][floori(float(i) / 2.0)]["id"], "cabelo": "curto",
+			"sexo": "feminino" if i % 2 == 0 else "masculino", "pele": "tom_6" if i % 2 == 0 else "tom_1"}
 		atual.configurar(aparencia, 124)
 	await _capturar("tons-extremos")
 	tela.queue_free()
@@ -149,7 +173,7 @@ func _galeria(catalogo: Dictionary) -> void:
 
 func _testar_composicao(catalogo: Dictionary) -> void:
 	var retrato: PanelContainer = _retrato.new()
-	var aparencia: Dictionary = {"biotipo": "medio_medio", "pele": "tom_2", "cor_cabelo": "castanho"}
+	var aparencia: Dictionary = {"sexo": "masculino", "biotipo": "medio_medio", "pele": "tom_2", "cor_cabelo": "castanho"}
 	var vazios: Dictionary = {"cabelo": "careca", "barba": "nenhuma", "oculos": "nenhum"}
 	for parte: String in vazios:
 		var regioes: Array[Rect2] = []
@@ -167,6 +191,10 @@ func _testar_composicao(catalogo: Dictionary) -> void:
 			regioes.all(func(regiao: Rect2) -> bool: return regioes.count(regiao) == 1),
 			parte + " usa uma região distinta por peça")
 		aparencia[parte] = vazios[parte]
+	aparencia.merge({"sexo": "feminino", "barba": "cheia", "cabelo": "cacheado", "oculos": "redondo"}, true)
+	retrato.configurar(aparencia, 90)
+	_checar(retrato.find_child("barba", true, false) == null and retrato.find_child("cabelo", true, false) != null
+		and retrato.find_child("oculos", true, false) != null, "ficha feminina conserva acessórios, mesmo se receber barba de dados antigos")
 	retrato.configurar({}, 90)
 	_checar(retrato.get_child_count() == 1 and retrato.find_child("corpo", true, false) != null,
 		"reconfiguração limpa as camadas e mantém um retrato de reserva")
