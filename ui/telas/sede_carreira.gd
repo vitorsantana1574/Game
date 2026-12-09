@@ -10,8 +10,8 @@ const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
 const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
 const LigaVisual = preload("res://ui/telas/tela_liga.gd")
 const AgendaVisual = preload("res://ui/telas/tela_agenda.gd")
-const Avisos = preload("res://ui/componentes/avisos_elenco.gd")
 const CaixaVisual = preload("res://ui/telas/tela_caixa_entrada.gd")
+const VidaVisual = preload("res://ui/telas/tela_vida_clube.gd")
 const RetratoPessoa = preload("res://ui/componentes/retrato_pessoa.gd")
 const ARTE: String = "res://assets/sprites/sede/aurora.webp"
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
@@ -86,7 +86,7 @@ var _confirmacao: ConfirmationDialog
 var _liga_visual: LigaVisual
 var _agenda_visual: AgendaVisual
 var _caixa_visual: CaixaVisual
-var _avisos: Node
+var _vida_visual: VidaVisual
 var _animacao_caixa: Tween
 
 
@@ -96,9 +96,8 @@ func _ready() -> void:
 	var preferencias: ConfigFile = ConfigFile.new()
 	if preferencias.load("user://preferencias_apresentacao.cfg") == OK:
 		_animar = bool(preferencias.get_value("abertura", "animacao", true))
-	_avisos = Avisos.instalar(get_tree())
 	_montar_cena()
-	_avisos.mudou.connect(_atualizar_contador_caixa)
+	Eventos.caixa_mudou.connect(_atualizar_contador_caixa)
 	_atualizar_contador_caixa()
 	_ligar_sinais()
 	_atualizar_sede()
@@ -452,7 +451,7 @@ func _mostrar_aviso(mensagem: String) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if is_instance_valid(_liga_visual) or is_instance_valid(_agenda_visual) or is_instance_valid(_caixa_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
+	if is_instance_valid(_liga_visual) or is_instance_valid(_agenda_visual) or is_instance_valid(_caixa_visual) or is_instance_valid(_vida_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_voltar()
@@ -539,15 +538,16 @@ func _calendario() -> void:
 	var corpo: VBoxContainer = _ficha.atualizar("Quadro da temporada", titulo, false)
 	var jogo: VBoxContainer = _cartao_sede(corpo, "Próximo jogo" if not hoje else "Compromisso da rodada")
 	_mostrar_compromisso(jogo, compromisso)
+	if not compromisso.is_empty():
+		_botao(jogo, "Relatório do olheiro", _abrir_vida.bind("olheiro", compromisso["adversario"]["id"]))
 	_botao(jogo, "Abrir Liga", _abrir_liga)
 	var agenda: VBoxContainer = _cartao_sede(corpo, "Agenda de hoje")
 	_mostrar_agenda_do_dia(agenda, _dia_com_jogo(compromisso))
 	_botao(agenda, "Agenda semanal", _abrir_agenda)
-	var prioridades: Array[Dictionary] = _avisos.listar().filter(func(item: Dictionary) -> bool:
-		return item["atencao"] and (item.has("proposta") or not _avisos.lido(item["id"])))
+	var prioridades: Array = Jogo.caixa_de_entrada("pedem_resposta", 3)["mensagens"]
 	if not prioridades.is_empty():
 		var atencao: VBoxContainer = _cartao_sede(corpo, "Pedem sua atenção")
-		for item: Dictionary in prioridades.slice(0, 3):
+		for item: Dictionary in prioridades:
 			var aviso: Button = _botao(atencao, item["titulo"], _abrir_caixa.bind(item["id"]))
 			aviso.tooltip_text = aviso.text
 			aviso.add_theme_font_size_override("font_size", Tema.LEGENDA)
@@ -617,7 +617,7 @@ func _nomes_atividades() -> Dictionary:
 
 
 func _atualizar_contador_caixa() -> void:
-	var novos: int = _avisos.total_novos()
+	var novos: int = Jogo.caixa_de_entrada("", 1)["nao_lidas"]
 	_botao_caixa.text = "Caixa de entrada" if novos == 0 else "Caixa de entrada · %d" % novos
 	_botao_caixa.tooltip_text = "Nenhuma mensagem nova" if novos == 0 else "%d sem ler" % novos
 
@@ -627,7 +627,6 @@ func _abrir_caixa(id: String = "") -> void:
 		return
 	_caixa_visual = CaixaVisual.new()
 	_caixa_visual.name = "CaixaDeEntrada"
-	_caixa_visual.fonte = _avisos
 	_caixa_visual.selecionado = id
 	_caixa_visual.voltar.connect(_fechar_caixa)
 	_caixa_visual.abrir_destino.connect(_ir_do_aviso)
@@ -655,10 +654,38 @@ func _ir_do_aviso(acao: String, id: String) -> void:
 	match acao:
 		"agenda": _abrir_agenda()
 		"tecnico": _abrir("tecnico")
-		"conversa", "campeoes":
+		"coletiva": _abrir_vida("coletiva")
+		"conversa", "campeoes", "contrato", "perfil":
 			if Jogo.detalhe_jogador(id).get("no_elenco", false):
+				var abas: Dictionary = {"conversa": "convivencia_jogador", "campeoes": "campeoes_jogador",
+					"contrato": "contrato_jogador", "perfil": "perfil"}
 				_abrir("equipe")
-				_navegar("convivencia_jogador" if acao == "conversa" else "campeoes_jogador", id)
+				_navegar(abas[acao], id)
+
+
+func _abrir_vida(modo: String, rival_id: String = "") -> void:
+	if _fim or _saindo or is_instance_valid(_vida_visual):
+		return
+	_vida_visual = VidaVisual.new()
+	_vida_visual.name = "VidaDoClube"
+	_vida_visual.modo = modo
+	_vida_visual.rival_id = rival_id
+	_vida_visual.voltar.connect(_fechar_vida)
+	_vida_visual.abrir_agenda.connect(func() -> void:
+		_fechar_vida()
+		_abrir_agenda())
+	_espaco.hide()
+	_topo.hide()
+	_rodape.hide()
+	add_child(_vida_visual)
+	_vida_visual.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+func _fechar_vida() -> void:
+	_vida_visual.hide()
+	_vida_visual.queue_free()
+	_vida_visual = null
+	_restaurar_quadro()
 
 
 func _mostrar_compromisso(corpo: VBoxContainer, compromisso: Dictionary) -> void:
@@ -1020,6 +1047,7 @@ func _lista_equipe() -> void:
 			_texto(corpo, motivo, Tema.LEGENDA, Tema.SUAVE)
 	_botao(corpo, "Contratos", _navegar.bind("contratos"))
 	_botao(corpo, "Ver agentes livres", _navegar.bind("mercado_equipe"))
+	_botao(corpo, "Memória do clube", _abrir_vida.bind("memoria"))
 
 
 func _lista_contratos() -> void:
@@ -1130,7 +1158,8 @@ func _perfil_jogador(categoria: String, jogador: Dictionary) -> void:
 			_formulario_renovacao(corpo, jogador, contrato)
 			return
 	var posicao: String = str(jogador.get("posicao_principal", ""))
-	var identificacao: String = "%s · %d anos" % [POSICOES.get(posicao, ""), jogador["idade"]]
+	var identificacao: String = "%s · %d anos" % [
+		SistemaClube.nome_posicao(posicao, jogador.get("aparencia", {}).get("sexo", "masculino")).capitalize(), jogador["idade"]]
 	if aba == "perfil":
 		var dados: VBoxContainer = _apresentacao_pessoa(corpo, jogador, _cor_uniforme)
 		dados.size_flags_vertical = SIZE_SHRINK_CENTER

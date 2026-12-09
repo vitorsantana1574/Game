@@ -45,7 +45,7 @@ func _executar() -> void:
 		escala[posicao] = _admitir(gerador, posicao.capitalize(), posicao).id
 	_jogo.definir_titulares(escala)
 	var visual_jogador: Dictionary = {
-		"biotipo": "alto_magro", "pele": "tom_4", "cabelo": "topete", "cor_cabelo": "preto",
+		"sexo": "masculino", "biotipo": "alto_magro", "pele": "tom_4", "cabelo": "topete", "cor_cabelo": "preto",
 		"barba": "nenhuma", "oculos": "nenhum",
 	}
 	titular.aparencia = visual_jogador
@@ -54,7 +54,7 @@ func _executar() -> void:
 	tecnico.nome = "Augusto Alves"
 	tecnico.atributos = {"macro": 63, "conhecimento": 58, "olheiro": 76}
 	tecnico.contrato = Contrato.new()
-	tecnico.aparencia = {"biotipo": "medio_forte", "pele": "tom_2", "cabelo": "curto",
+	tecnico.aparencia = {"sexo": "masculino", "biotipo": "medio_forte", "pele": "tom_2", "cabelo": "curto",
 		"cor_cabelo": "grisalho", "barba": "cheia", "oculos": "retangular"}
 	_jogo.carreira.organizacao.tecnico = tecnico
 	change_scene_to_file("res://ui/telas/sede_carreira.tscn")

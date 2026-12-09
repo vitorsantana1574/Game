@@ -9,6 +9,7 @@ const Texturas = preload("res://ui/componentes/texturas_webp.gd")
 const Placar = preload("res://ui/partida/placar_transmissao.gd")
 const Superior = preload("res://ui/partida/placar_superior.gd")
 const Mapa = preload("res://ui/partida/mapa_caldeira.gd")
+const VidaVisual = preload("res://ui/telas/tela_vida_clube.gd")
 const COR_FUNDO: Color = Color("#06101b")
 const COR_DERROTA: Color = Color("#f19a97")
 
@@ -31,9 +32,13 @@ var _venceu: bool
 var _time_do_jogador: int
 var _animar: bool
 var _acoes_liberadas: bool = true
+var _partida: Dictionary
+var _coletiva: Button
+var _vida_visual: VidaVisual
 
 
 func preparar(partida: Dictionary, animar: bool) -> void:
+	_partida = partida
 	_animar = animar
 	_time_do_jogador = 0 if partida.get("lado_jogador", "azul") == "azul" else 1
 	_venceu = bool(partida.get("venceu", int(partida["vencedor"]) == _time_do_jogador))
@@ -73,6 +78,7 @@ func preparar(partida: Dictionary, animar: bool) -> void:
 
 func entrar() -> void:
 	_exibir_placar(false)
+	_atualizar_coletiva()
 	show()
 	_rever_animacao()
 
@@ -138,6 +144,10 @@ func _montar_conteudo(partida: Dictionary) -> void:
 	_acoes.add_child(Tema.botao("Rever animação", _rever_animacao))
 	_ver_placar = Tema.botao("Ver placar  ›", _exibir_placar.bind(true), true)
 	_acoes.add_child(_ver_placar)
+	if not partida.get("notas", {}).is_empty():
+		_acoes.add_child(Tema.botao("Notas e destaque", _abrir_vida.bind("notas")))
+	_coletiva = Tema.botao("Coletiva de imprensa", _abrir_vida.bind("coletiva"))
+	_acoes.add_child(_coletiva)
 	_acoes.add_child(Tema.botao("Rever partida", rever_partida_pedido.emit))
 	_acoes.add_child(Tema.botao("Voltar à sede", voltar_sede_pedido.emit))
 
@@ -255,6 +265,33 @@ func _exibir_placar(abrir: bool) -> void:
 		_placar.reiniciar()
 	elif is_visible_in_tree() and _ver_placar.is_visible_in_tree():
 		_ver_placar.grab_focus()
+
+
+func _atualizar_coletiva() -> void:
+	_coletiva.visible = _partida.get("oficial", false) and not Jogo.coletiva().is_empty()
+
+
+func _abrir_vida(modo: String) -> void:
+	if is_instance_valid(_vida_visual):
+		_fechar_vida()
+	_coluna.hide()
+	_vida_visual = VidaVisual.new()
+	_vida_visual.name = "VidaDoClube"
+	_vida_visual.modo = modo
+	_vida_visual.partida = _partida
+	_vida_visual.voltar.connect(_fechar_vida)
+	_vida_visual.abrir_coletiva.connect(_abrir_vida.bind("coletiva"))
+	add_child(_vida_visual)
+	_vida_visual.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+func _fechar_vida() -> void:
+	_vida_visual.hide()
+	_vida_visual.queue_free()
+	_vida_visual = null
+	_atualizar_coletiva()
+	_coluna.show()
+	_ver_placar.grab_focus()
 
 
 func _input(evento: InputEvent) -> void:

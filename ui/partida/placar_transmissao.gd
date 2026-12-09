@@ -231,13 +231,9 @@ func _retrato(id: String, nome: String, cor: Color) -> Control:
 	var moldura: PanelContainer = PanelContainer.new()
 	moldura.add_theme_stylebox_override("panel", Tema.caixa(Color("#1b303b"), cor.darkened(0.45), 1))
 	moldura.tooltip_text = nome
-	var icone: Texture2D = Retratos.icone(id)
+	var icone: Texture2D = Retratos.icone_recortado(id)
 	if icone != null:
-		var recorte: AtlasTexture = AtlasTexture.new()
-		recorte.atlas = icone
-		recorte.filter_clip = true
-		recorte.region = Retratos.regiao_icone()
-		moldura.add_child(_imagem(recorte, 36))
+		moldura.add_child(_imagem(icone, 36))
 	else:
 		var sigla: Label = _valor(nome.left(2).to_upper(), 36, 16, cor)
 		sigla.custom_minimum_size.y = 36

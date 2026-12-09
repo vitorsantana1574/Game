@@ -9,6 +9,17 @@ static func icone(id: String) -> Texture2D:
 	return _carregar("icones/" + id)
 
 
+static func icone_recortado(id: String) -> Texture2D:
+	var textura: Texture2D = icone(id)
+	if textura == null:
+		return null
+	var recorte: AtlasTexture = AtlasTexture.new()
+	recorte.atlas = textura
+	recorte.filter_clip = true
+	recorte.region = regiao_icone()
+	return recorte
+
+
 static func carta(id: String) -> Texture2D:
 	return _carregar(id)
 

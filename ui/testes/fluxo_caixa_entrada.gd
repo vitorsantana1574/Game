@@ -1,5 +1,5 @@
 extends SceneTree
-## Os avisos alimentam a sede e as propostas passam pelas ações reais do jogo.
+## Exercita a caixa da carreira, as propostas e o destino das mensagens do elenco.
 
 var _jogo: Node
 var _sede: Control
@@ -20,6 +20,7 @@ func _executar() -> void:
 	var gerador: GeradorJogadores = GeradorJogadores.new(712)
 	var jogador: Jogador = gerador.gerar({"qualidade": 56, "posicao": "atirador"})
 	jogador.apelido = "Peds"
+	jogador.aparencia["sexo"] = "feminino"
 	jogador.contrato = Contrato.new()
 	jogador.contrato.salario = 2500
 	jogador.contrato.multa_rescisoria = 20000
@@ -54,13 +55,12 @@ func _executar() -> void:
 	eventos.tecnico_voltou_do_treino.emit("macro", 71)
 	eventos.resumo_semana.emit({"dia": 7, "jogadores": [{"id": jogador.id, "apelido": jogador.apelido,
 		"energia": 71, "satisfacao": 57, "carga": 6, "indisposto": true, "motivo": "Dor no punho"}]})
-	_ofertar("normal", rival, jogador.id, false)
 	_ofertar("multa", outro_rival, jogador.id, true)
-	eventos.proposta_recebida.emit(_jogo.listar_propostas().back())
+	_ofertar("normal", rival, jogador.id, false)
 	_sede._proximo_jogo.pressed.emit()
 	await _quadros()
 	_check(_sede._botao_caixa.text.ends_with("10"), "o contador inclui avisos e propostas já registradas")
-	_check(_botao(_sede._ficha, "Peds pediu para sair") == null, "quadro destaca só as primeiras prioridades")
+	_check(_botao(_sede._ficha, "Peds pede uma vaga de titular") == null, "quadro destaca só as primeiras prioridades")
 	await _capturar("sede")
 	if DisplayServer.get_name() == "headless":
 		_sede._botao_caixa.pressed.emit()
@@ -87,6 +87,7 @@ func _executar() -> void:
 	_check(_jogo.listar_propostas().size() == 1, "recusa chega à lógica")
 	_check(_texto(_caixa, "Proposta recusada."), "mostra mensagem devolvida")
 	_clicar(_caixa, "Propostas")
+	_caixa._selecionar(_mensagem("proposta:multa")["id"])
 	_check(_botao(_caixa, "Recusar") == null and _texto(_caixa, "O rival pagou a multa"), "pela multa só aceitar ou igualar")
 	_clicar(_caixa, "Igualar salário · R$ 3.400")
 	_caixa._confirmacao.confirmed.emit()
@@ -100,14 +101,16 @@ func _executar() -> void:
 	_sede._botao_caixa.pressed.emit()
 	await _quadros()
 	_caixa = _sede._caixa_visual
-	var pedido: Button = _botao(_caixa, "Não lido · Peds pediu uma vaga de titular")
+	var pedido: Button = _botao(_caixa, "Não lido · Peds pede uma vaga de titular")
 	_check(pedido != null, "pedido de titularidade mantém marca de não lido")
 	if pedido:
 		pedido.pressed.emit()
 		_clicar(_caixa, "Abrir conversa")
 		_check(_sede._alvo == "equipe" and _sede._detalhe == "convivencia_jogador", "pedido leva à ficha de Convivência")
+		_check(_jogo.conversar(jogador.id, "elogiar")["ok"] and _mensagem("vaga:" + jogador.id)["respondida"],
+			"conversa responde ao pedido na caixa")
 	_ofertar("vencida", rival, jogador.id, false)
-	_sede._abrir_caixa("proposta:vencida")
+	_sede._abrir_caixa(_mensagem("proposta:vencida")["id"])
 	_caixa = _sede._caixa_visual
 	_clicar(_caixa, "Recusar")
 	_jogo.carreira.propostas.clear()
@@ -118,16 +121,22 @@ func _executar() -> void:
 	_check(_sede._espaco.visible, "voltar restaura a sede")
 	var antes_da_venda: int = _jogo.resumo_carreira()["dinheiro"]
 	_ofertar("aceitar", rival, jogador.id, false, 16000)
-	_sede._abrir_caixa("proposta:aceitar")
+	_sede._abrir_caixa(_mensagem("proposta:aceitar")["id"])
 	_caixa = _sede._caixa_visual
 	_clicar(_caixa, "Aceitar · R$ 20.000")
 	_caixa._confirmacao.confirmed.emit()
 	_check(_jogo.resumo_carreira()["dinheiro"] == antes_da_venda + 20000 and
 		_jogo.carreira.organizacao.jogador_por_id(jogador.id) == null, "aceitar conclui a transferência na lógica")
-	_check(_texto(_caixa, "foi vendido"), "mostra o resultado da proposta aceita")
+	_check(_texto(_caixa, "foi vendida"), "mostra o resultado da proposta aceita no feminino")
+	_clicar(_caixa, "Marcar todas como lidas")
+	await _quadros()
+	_check(_jogo.caixa_de_entrada()["nao_lidas"] == 0, "marca toda a caixa como lida")
 	_clicar(_caixa, "Voltar à sede")
-	_check(_jogo.salvar()["ok"] and _jogo.carregar(0)["ok"] and _sede._avisos.mensagens.is_empty(),
-		"recarregar remove apenas a memória de avisos da sessão")
+	var mensagens: int = _jogo.caixa_de_entrada()["mensagens"].size()
+	_check(_jogo.salvar()["ok"] and _jogo.carregar(0)["ok"] and _jogo.caixa_de_entrada()["mensagens"].size() == mensagens,
+		"recarregar mantém mensagens no save")
+	_check(_jogo.caixa_de_entrada()["nao_lidas"] == 0 and _mensagem("vaga:" + jogador.id)["respondida"],
+		"recarregar mantém leitura e resposta")
 	_jogo.saves.excluir(0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_jogo.saves.pasta))
 	if DisplayServer.get_name() != "headless":
@@ -139,6 +148,17 @@ func _executar() -> void:
 func _ofertar(id: String, time: String, jogador: String, multa: bool, salario: int = 3400) -> void:
 	_jogo.carreira.propostas.append({"id": id, "time_id": time, "jogador_id": jogador, "valor": 20000,
 		"salario": salario, "pela_multa": multa, "expira_em": 6})
+	for proposta: Dictionary in _jogo.listar_propostas():
+		if proposta["id"] == id:
+			root.get_node("Eventos").proposta_recebida.emit(proposta)
+			return
+
+
+func _mensagem(ref: String) -> Dictionary:
+	for mensagem: Dictionary in _jogo.caixa_de_entrada()["mensagens"]:
+		if mensagem["ref"] == ref:
+			return mensagem
+	return {}
 
 
 func _quadros() -> void:

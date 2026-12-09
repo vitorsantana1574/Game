@@ -1,5 +1,5 @@
 extends Control
-## Avisos da sessão e propostas em aberto, com a apresentação da maquete da sede.
+## Mensagens e estados de leitura vêm da carreira.
 
 signal voltar
 signal abrir_destino(acao: String, id: String)
@@ -8,12 +8,12 @@ const Tema = preload("res://ui/temas/estilo.gd")
 const V = preload("res://ui/componentes/estilo_liga.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const AudioUI = preload("res://ui/componentes/audio_interface.gd")
-const FILTROS: Dictionary = {"todos": "Todos", "elenco": "Elenco", "propostas": "Propostas"}
+const FILTROS: Dictionary = {"": "Todos", "pedem_resposta": "Pendentes", "elenco": "Elenco",
+	"proposta": "Propostas", "liga": "Liga", "financas": "Finanças", "mercado": "Mercado", "clube": "Clube"}
 
-var fonte: Node
 var selecionado: String
-var _filtro: String = "todos"
-var _filtros: BoxContainer
+var _filtro: String
+var _filtros: HFlowContainer
 var _lista: BoxContainer
 var _detalhe: PanelContainer
 var _contador: Label
@@ -41,6 +41,7 @@ func _ready() -> void:
 	V.rotulo(topo, "Caixa de entrada", 42)
 	_contador = V.rotulo(topo, "", 15, Tema.ALERTA, true)
 	_contador.size_flags_vertical = SIZE_SHRINK_CENTER
+	V.botao(topo, "Marcar todas como lidas", Jogo.marcar_todas_lidas, false, 14)
 	_caixa = V.rotulo(topo, "", 22, Tema.VERDE)
 	_caixa.size_flags_vertical = SIZE_SHRINK_CENTER
 	var colunas: BoxContainer = V.linha(tela, 14)
@@ -49,7 +50,10 @@ func _ready() -> void:
 	esquerda.size_flags_horizontal = SIZE_EXPAND_FILL
 	esquerda.size_flags_stretch_ratio = 0.62
 	var painel_lista: BoxContainer = V.linha(esquerda, 12, true)
-	_filtros = V.linha(painel_lista, 6)
+	_filtros = HFlowContainer.new()
+	_filtros.add_theme_constant_override("h_separation", 6)
+	_filtros.add_theme_constant_override("v_separation", 6)
+	painel_lista.add_child(_filtros)
 	var rolagem: ScrollContainer = ScrollContainer.new()
 	rolagem.size_flags_vertical = SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -58,7 +62,7 @@ func _ready() -> void:
 	_lista.size_flags_horizontal = SIZE_EXPAND_FILL
 	_detalhe = V.painel(colunas, Tema.SUPERFICIE, Tema.BORDA, 18)
 	_detalhe.size_flags_horizontal = SIZE_EXPAND_FILL
-	fonte.mudou.connect(_atualizar.call_deferred)
+	Eventos.caixa_mudou.connect(_atualizar.call_deferred)
 	_atualizar()
 	Movimento.entrada(margem, Movimento.TELA)
 
@@ -66,12 +70,16 @@ func _ready() -> void:
 func _atualizar() -> void:
 	if not is_inside_tree() or not visible:
 		return
-	_itens = fonte.listar().filter(func(item: Dictionary) -> bool: return _filtro == "todos" or item["tipo"] == _filtro)
+	var caixa: Dictionary = Jogo.caixa_de_entrada(_filtro, 150)
+	_itens.assign(caixa["mensagens"])
 	if _item_selecionado().is_empty() and not _itens.is_empty() and _resposta.is_empty() and _erro_resposta.is_empty():
 		selecionado = _itens[0]["id"]
-	if not _item_selecionado().is_empty():
-		fonte.ler(selecionado)
-	_metadados()
+	var aberta: Dictionary = _item_selecionado()
+	var novos: int = caixa["nao_lidas"]
+	if not aberta.is_empty() and not aberta["lida"] and Jogo.marcar_mensagem_lida(selecionado)["ok"]:
+		aberta["lida"] = true
+		novos -= 1
+	_metadados(novos)
 	_limpar(_filtros)
 	var grupo: ButtonGroup = ButtonGroup.new()
 	for filtro: String in FILTROS:
@@ -90,7 +98,7 @@ func _atualizar() -> void:
 
 func _montar_item(item: Dictionary) -> void:
 	var id: String = item["id"]
-	var novo: bool = not fonte.lido(id)
+	var novo: bool = not item["lida"]
 	var botao: Button = V.botao(_lista, "", _selecionar.bind(id), id == selecionado)
 	botao.accessibility_name = ("Não lido · " if novo else "") + item["titulo"]
 	botao.tooltip_text = "%s\n%s" % [item["titulo"], item["texto"]]
@@ -101,15 +109,13 @@ func _montar_item(item: Dictionary) -> void:
 	margem.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 11)
 	var coluna: BoxContainer = V.linha(margem, 3, true)
 	coluna.mouse_filter = MOUSE_FILTER_IGNORE
-	var tipo: String = "Elenco"
-	if item["tipo"] == "propostas":
-		tipo = "Pela multa" if item.get("proposta", {}).get("pela_multa", false) else "Proposta"
-	V.rotulo(coluna, ("●  " if novo else "") + tipo, 13, Tema.OURO if item["tipo"] == "propostas" else Tema.AZUL)
+	var tipo: String = FILTROS.get(item["categoria"], "Clube")
+	var estado: String = " · Respondida" if item["respondida"] else (" · Aguardando resposta" if item["pede_resposta"] else "")
+	V.rotulo(coluna, ("●  " if novo else "") + tipo + estado, 13, Tema.OURO if item["pede_resposta"] else Tema.AZUL)
 	V.rotulo(coluna, item["titulo"], 16, Tema.TEXTO, true)
 
 
-func _metadados() -> void:
-	var novos: int = fonte.total_novos()
+func _metadados(novos: int) -> void:
 	_contador.text = "" if novos == 0 else ("%d não lido%s" % [novos, "s" if novos != 1 else ""])
 	_caixa.text = V.moeda(Jogo.resumo_carreira().get("dinheiro", 0))
 
@@ -134,31 +140,65 @@ func _montar_detalhe() -> void:
 	parte.add_child(rolagem)
 	var corpo: BoxContainer = V.linha(rolagem, 13, true)
 	corpo.size_flags_horizontal = SIZE_EXPAND_FILL
-	if item.has("proposta"):
-		_proposta(corpo, parte, item)
+	var proposta: Dictionary = _proposta_aberta(item)
+	if not proposta.is_empty():
+		_proposta(corpo, parte, item, proposta)
 		return
-	V.rotulo(corpo, FILTROS[item["tipo"]].to_upper(), 14, Tema.AZUL)
+	V.rotulo(corpo, "%s  ·  %s" % [str(FILTROS.get(item["categoria"], "Clube")).to_upper(),
+		V.dia(int(item["dia"]))], 14, Tema.AZUL)
 	var titulo: Label = V.texto_longo(corpo, item["titulo"], 36, Tema.TEXTO)
 	titulo.theme_type_variation = "TituloTela"
 	V.texto_longo(corpo, item["texto"], Tema.CORPO)
-	for jogador: Dictionary in item["resumo"]:
+	if item["respondida"]:
+		V.rotulo(corpo, "Respondida", Tema.LEGENDA, Tema.VERDE)
+	var dados: Dictionary = item.get("dados", {})
+	for jogador: Dictionary in dados.get("jogadores", []):
 		var painel: BoxContainer = V.linha(V.painel(corpo, Tema.ELEVADA, Tema.BORDA, 10), 6, true)
 		V.rotulo(painel, jogador["apelido"], 20, Tema.TEXTO)
-		V.texto_longo(painel, "Energia %s  ·  Satisfação %s  ·  Carga %s" % [
-			jogador["energia"], jogador["satisfacao"], jogador["carga"]], Tema.LEGENDA)
+		V.texto_longo(painel, "Energia %d  ·  Satisfação %d  ·  Carga %d" % [
+			int(jogador["energia"]), int(jogador["satisfacao"]), int(jogador["carga"])], Tema.LEGENDA)
+		if int(jogador["acima_da_carga"]) > 0:
+			V.rotulo(painel, "%d acima da carga" % int(jogador["acima_da_carga"]), Tema.LEGENDA, Tema.ALERTA)
 		if jogador["indisposto"]:
-			V.texto_longo(painel, "Indisposto · " + str(jogador["motivo"]), Tema.LEGENDA, Tema.ALERTA)
-	var acao: String = item["acao"]
-	if not acao.is_empty():
-		var rotulos: Dictionary = {"agenda": "Abrir agenda", "conversa": "Abrir conversa",
-			"campeoes": "Ver campeões do jogador", "tecnico": "Abrir comissão técnica"}
-		if acao in ["conversa", "campeoes"] and not Jogo.detalhe_jogador(item["alvo"]).get("no_elenco", false):
-			return
-		V.botao(parte, rotulos[acao], abrir_destino.emit.bind(acao, item["alvo"]), true).size_flags_horizontal = SIZE_SHRINK_END
+			V.texto_longo(painel, str(jogador["motivo"]), Tema.LEGENDA, Tema.ALERTA)
+	_acoes_da_mensagem(parte, item)
 
 
-func _proposta(corpo: BoxContainer, parte: BoxContainer, item: Dictionary) -> void:
-	var p: Dictionary = item["proposta"]
+func _acoes_da_mensagem(parte: BoxContainer, item: Dictionary) -> void:
+	var id: String = item.get("jogador_id", "")
+	var ref: String = item["ref"]
+	var acoes: HFlowContainer = HFlowContainer.new()
+	parte.add_child(acoes)
+	if item["tipo"] == "resumo_semana" or item["tipo"] == "indisposicao":
+		V.botao(acoes, "Abrir agenda", abrir_destino.emit.bind("agenda", ""), true)
+	elif ref.begins_with("coletiva:") and not item["respondida"]:
+		var coletiva: Dictionary = Jogo.coletiva()
+		if not coletiva.is_empty() and ref == "coletiva:%d" % int(coletiva["dia"]):
+			V.botao(acoes, "Coletiva de imprensa", abrir_destino.emit.bind("coletiva", ""), true)
+	elif item["tipo"] == "tecnico_voltou_do_treino":
+		V.botao(acoes, "Abrir comissão técnica", abrir_destino.emit.bind("tecnico", ""))
+	if id.is_empty() or not Jogo.detalhe_jogador(id).get("no_elenco", false):
+		return
+	if not item["respondida"] and (ref.begins_with("vaga:") or ref.begins_with("saida:")):
+		V.botao(acoes, "Abrir conversa", abrir_destino.emit.bind("conversa", id), true)
+	elif ref.begins_with("contrato:"):
+		V.botao(acoes, "Ver contrato", abrir_destino.emit.bind("contrato", id), true)
+	elif item["tipo"] == "maestria_mudou_de_faixa":
+		V.botao(acoes, "Ver campeões", abrir_destino.emit.bind("campeoes", id))
+	V.botao(acoes, "Ver ficha", abrir_destino.emit.bind("perfil", id))
+
+
+func _proposta_aberta(item: Dictionary) -> Dictionary:
+	var ref: String = item["ref"]
+	if item["respondida"] or not ref.begins_with("proposta:"):
+		return {}
+	for proposta: Dictionary in Jogo.listar_propostas():
+		if proposta["id"] == ref.trim_prefix("proposta:"):
+			return proposta
+	return {}
+
+
+func _proposta(corpo: BoxContainer, parte: BoxContainer, item: Dictionary, p: Dictionary) -> void:
 	var dias: int = p["dias_para_responder"]
 	var prazo: String = "Último dia para responder" if dias == 0 else ("Responda em 1 dia" if dias == 1 else "Responda em até %d dias" % dias)
 	V.rotulo(corpo, "PROPOSTA DE TRANSFERÊNCIA  ·  " + prazo, 14, Tema.OURO)
@@ -171,7 +211,9 @@ func _proposta(corpo: BoxContainer, parte: BoxContainer, item: Dictionary) -> vo
 	titulo.theme_type_variation = "TituloTela"
 	titulo.size_flags_horizontal = SIZE_EXPAND_FILL
 	var detalhes: Dictionary = Jogo.detalhe_jogador(p["jogador_id"])
-	V.rotulo(corpo, "%s · %s" % [detalhes.get("posicao_principal", "").capitalize(),
+	var posicao: String = SistemaClube.nome_posicao(detalhes.get("posicao_principal", ""),
+		detalhes.get("aparencia", {}).get("sexo", "masculino"))
+	V.rotulo(corpo, "%s · %s" % [posicao.capitalize(),
 		"Titular" if detalhes.get("titular", false) else "Reserva"], 16, Tema.APAGADO)
 	var valores: BoxContainer = V.linha(corpo, 10)
 	var rotulos: Dictionary = {"valor": "Valor ao clube", "salario": "Salário oferecido", "salario_atual": "Salário atual", "multa": "Multa rescisória"}
@@ -251,7 +293,6 @@ func _selecionar(id: String) -> void:
 	selecionado = id
 	_resposta = ""
 	_erro_resposta = ""
-	fonte.ler(id)
 	_atualizar()
 
 
