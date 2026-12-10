@@ -259,8 +259,9 @@
 		"banimentos": 3
 	},
 	"memoria": {
-		"_comentario": "Memória do clube do jogador.",
-		"ex_jogadores_maximo": 40
+		"_comentario": "Memória do clube do jogador. sequencia_minima: vitórias seguidas para virar recorde (1 ou 2 não é feito para a vitrine).",
+		"ex_jogadores_maximo": 40,
+		"sequencia_minima": 3
 	},
 	"caixa": {
 		"_comentario": "Caixa de entrada: mensagens geradas pelos avisos do jogo. Categorias: proposta, elenco, liga, mercado, financas, clube. Guarda as mais recentes.",

@@ -189,6 +189,7 @@ func teste_memoria_guarda_recordes_e_ex_jogadores() -> void:
 	SistemaClube.pular_coletiva(c)
 	SistemaClube.jogo_do_jogador(c, _liga(), _resultado(elenco, _rival_id(), true, [7.0, 7.0, 7.0, 7.0, 7.0], 24, 6))
 	SistemaClube.pular_coletiva(c)
+	executor.verificar(not Jogo.memoria_do_clube()["recordes"].has("sequencia"), "2 vitórias ainda não é recorde")
 	SistemaClube.jogo_do_jogador(c, _liga(), _resultado(elenco, _rival_id(), true, [7.0, 7.0, 7.0, 7.0, 7.0], 12, 10))
 	SistemaClube.pular_coletiva(c)
 	var memoria: Dictionary = Jogo.memoria_do_clube()

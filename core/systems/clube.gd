@@ -77,7 +77,8 @@ static func jogo_do_jogador(carreira: Carreira, liga: Liga, resultado: Dictionar
 	var memoria: Dictionary = c["memoria"]
 	memoria["sequencia_atual"] = int(memoria["sequencia_atual"]) + 1 if venceu else 0
 	var recordes: Dictionary = memoria["recordes"]
-	if int(memoria["sequencia_atual"]) > int(recordes.get("sequencia", {}).get("jogos", 0)):
+	if int(memoria["sequencia_atual"]) >= int(regras()["memoria"]["sequencia_minima"]) \
+			and int(memoria["sequencia_atual"]) > int(recordes.get("sequencia", {}).get("jogos", 0)):
 		recordes["sequencia"] = {"jogos": int(memoria["sequencia_atual"]), "dia": carreira.dia}
 	if bool(resultado.get("wo", false)) or not resultado.has("linhas"):
 		return
@@ -375,6 +376,9 @@ static func memoria_publica(carreira: Carreira) -> Dictionary:
 				posicao = int(linha["posicao"])
 		temporadas.append({"ano": liga.ano, "etapa": liga.etapa, "liga": liga.nivel, "posicao": posicao, "em_andamento": true, "destaque": {}})
 	var recordes: Dictionary = memoria["recordes"].duplicate(true)
+	# Saves de antes de 10/12 guardavam sequências de 1 ou 2 vitórias.
+	if int(recordes.get("sequencia", {}).get("jogos", 0)) < int(regras()["memoria"]["sequencia_minima"]):
+		recordes.erase("sequencia")
 	if recordes.has("maior_vitoria"):
 		recordes["maior_vitoria"]["rival"] = GestaoLiga.nome_do_time(carreira, str(recordes["maior_vitoria"]["rival"]))
 	if recordes.has("maior_venda"):

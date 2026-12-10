@@ -59,7 +59,7 @@ Valores de capital e força dos rivais de cada predefinição estão em `data/co
 Cinco posições: **Topo, Selva, Meio, Atirador, Suporte**.
 
 - Cada jogador tem uma **posição principal** e pode jogar em **outras posições com desempenho reduzido**.
-- Tamanho da penalidade fora da posição principal (e se existem posições secundárias com penalidade menor): **[A DEFINIR]**
+- **Fora da posição principal (implementado):** cada jogador tem 1 ou 2 posições secundárias. Especialista rende 100% na principal, 55% nas secundárias e 40% nas outras; versátil, 92%, 85% e 40%. A maioria fica no meio-termo (`data/config/balanceamento.json`, `afinidade_posicao`).
 - Cada posição dá **peso diferente aos atributos**. Exemplos:
   - Suporte quase não farma → Farm pesa pouco.
   - Selva → "farm" significa limpar os monstros da selva, não minions de rota.
@@ -351,7 +351,7 @@ Regras comuns aos dois:
 - **Os acampamentos são o farm do caçador**, já que minions não chegam à selva (como no LoL). Por isso **todos são obrigatórios na rotina normal da selva**.
 - **Pular um acampamento é decisão de Macro:** um caçador com Macro alto pode deixar um acampamento para trás quando enxerga uma oportunidade melhor (um gank, um objetivo, uma invasão).
 - **Bônus herdado:** se o portador do bônus do Sapo ou do Polvo morrer, **quem deu o abate herda o bônus** pelo tempo que restava.
-- Posição exata no mapa, tempos de reaparição, duração e valores dos bônus: **[A DEFINIR]**
+- **Implementado com valores provisórios:** posições em `data/config/mapa.json`; reaparição, duração (2 minutos) e bônus em `data/config/partida.json`. Ajustes ficam para o balanceamento.
 
 ### Gank
 
@@ -386,7 +386,7 @@ Gank é quando o caçador sai da selva para ajudar uma rota a abater o inimigo.
 
 - Um jogador com vários abates seguidos sem morrer passa a valer mais ouro para quem derrotá-lo.
 - Ajuda o time que está atrás e conversa com o atributo Mental.
-- Valores: **[A DEFINIR]**
+- **Implementado:** +100 de ouro na recompensa por abate seguido, até 500 (`data/config/partida.json`, `abates`).
 
 ## 7.2 Itens
 
@@ -649,7 +649,7 @@ Fase de banimentos e escolhas antes de cada partida.
 
 - **Os candidatos não aparecem na hora:** chegam depois de um tempo.
 - O anúncio pode ter uma **oferta mínima**: oferecer mais garante que os candidatos apareçam mais rápido.
-- Custo de cada anúncio e tempos de espera: **[A DEFINIR]**
+- **Implementado:** pequeno R$ 1.000 (1 candidato, 5 dias), médio R$ 3.000 (3, 7 dias), grande R$ 6.000 (5, 10 dias). Oferecer mais encurta a espera (`data/config/tecnicos.json`).
 - **Formas extras de conseguir técnicos melhores:**
   - **Reputação da organização:** títulos e bons resultados atraem candidatos melhores nos anúncios.
   - **Tirar técnico de outro time:** pagar uma multa para levar o técnico de um rival. É caro, mas você escolhe exatamente quem quer.
@@ -788,13 +788,13 @@ Formato das séries no play-in e na fase suíça, valores de premiação: **[A D
 - Cada jogador tem uma **barra de experiência**.
 - Quem **já disputou a regional** antes começa com alguma experiência.
 - Experiência e atributos definem o quanto o jogador é "conhecido" e quanto ele pede de salário.
-- Como a experiência é ganha e quanto ela influencia: **[A DEFINIR]**
+- **Implementado:** +1 por partida oficial da liga e +2 nos playoffs. Quem chega ao mercado já tem experiência proporcional aos anos de carreira. Ela deixa o jogador mais estável (ver 8.14) e encarece o salário pedido (+0,4% por ponto).
 
 ### Durante o contrato
 
 - **Renegociação:** se um jogador evolui muito (por exemplo, um iniciante que ganhou muita experiência, mas assinou 2 anos com salário de iniciante), ele pode **pedir revisão do contrato com aumento de salário**.
 - Se o pedido não for atendido, ele pode **quebrar o contrato, pagando uma multa, e sair**.
-- **Demissão não é livre:** dependendo do contrato, o time não pode simplesmente demitir o jogador. Regras e custo de rescisão: **[A DEFINIR]**
+- **Demissão não é livre:** dependendo do contrato, o time não pode simplesmente demitir o jogador. Custo de rescisão: **50% do salário que ainda seria pago** até o fim do contrato (`data/config/contratos.json`).
 - **Multa rescisória definida no contrato:** negociada na assinatura. Uma multa alta protege o jogador contra outros times, que podem levá-lo pagando esse valor; em troca, o jogador pede mais salário para aceitar uma multa alta.
 - **Bônus por desempenho:** em vez de um salário alto, oferecer prêmios por título ou por classificação para o mundial. É mais barato se o time não vencer, mas mais arriscado para o jogador, então nem todos aceitam.
 
