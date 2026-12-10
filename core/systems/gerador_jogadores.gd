@@ -58,7 +58,7 @@ func gerar(opcoes: Dictionary = {}) -> Jogador:
 	jogador.lealdade = float(geracao["lealdade_inicial"])
 	jogador.salario_pedido = calcular_salario_pedido(jogador)
 	# Semente própria: gerar o domínio não muda a sequência dos outros sorteios.
-	jogador.dominio_campeoes = DominioCampeoes.gerar(jogador, hash("%s:%d" % [jogador.id, _semente]))
+	jogador.dominio_campeoes = DominioCampeoes.gerar(jogador, hash("%s:%d" % [jogador.id, _semente]), opcoes.get("favoritos", {}))
 	return jogador
 
 

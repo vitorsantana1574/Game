@@ -21,6 +21,7 @@ const LIGA: String = "res://data/config/liga.json"
 const TREINO: String = "res://data/config/treino.json"
 const CLUBE: String = "res://data/config/clube.json"
 const APARENCIA: String = "res://data/config/aparencia.json"
+const MUNDIAL: String = "res://data/config/mundial.json"
 
 static var _cache: Dictionary = {}
 
@@ -48,6 +49,11 @@ static func treino() -> Dictionary:
 ## Notas e estatísticas, coletiva, torcida, relatório do olheiro e memória do clube.
 static func clube() -> Dictionary:
 	return carregar(CLUBE)
+
+
+## Mundial: regiões, vagas, formato, prêmios.
+static func mundial() -> Dictionary:
+	return carregar(MUNDIAL)
 
 
 ## Partes da aparência das pessoas (corpo, pele, cabelo, barba, óculos).

@@ -16,7 +16,22 @@ static func regras() -> Dictionary:
 
 
 ## Gera a maestria de um jogador para todos os campeões. Determinístico pela semente.
-static func gerar(jogador: Jogador, semente: int) -> Dictionary:
+## favoritos (opcional, Mundial): {"classe": [...], "curva_de_forca": [...], "dependencia_macro_minima": n,
+## "dificuldade_minima": n, "fator": x}. Campeão que bate com o estilo pesa "fator" vezes mais no sorteio.
+## O campeão combina com o estilo de uma região do Mundial? Basta bater com um dos critérios.
+static func eh_favorito(campeao: Dictionary, favoritos: Dictionary) -> bool:
+	if favoritos.has("classe") and (favoritos["classe"] as Array).has(campeao.get("classe", "")):
+		return true
+	if favoritos.has("curva_de_forca") and (favoritos["curva_de_forca"] as Array).has(campeao.get("curva_de_forca", "")):
+		return true
+	if favoritos.has("dependencia_macro_minima") and int(campeao.get("dependencia_macro", 0)) >= int(favoritos["dependencia_macro_minima"]):
+		return true
+	if favoritos.has("dificuldade_minima") and int(campeao.get("dificuldade", 0)) >= int(favoritos["dificuldade_minima"]):
+		return true
+	return false
+
+
+static func gerar(jogador: Jogador, semente: int, favoritos: Dictionary = {}) -> Dictionary:
 	var r: Dictionary = regras()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = semente
@@ -34,7 +49,7 @@ static func gerar(jogador: Jogador, semente: int) -> Dictionary:
 			var afinidade: float = float(jogador.afinidade_posicao.get(posicoes[indice], 0.0))
 			var fator: float = float(r["peso_posicao_principal_do_campeao"]) if indice == 0 else float(r["peso_posicao_secundaria_do_campeao"])
 			peso = maxf(peso, afinidade * afinidade * fator)
-		pesos[campeao["id"]] = maxf(peso, float(r["peso_fora_da_posicao"]))
+		pesos[campeao["id"]] = maxf(peso, float(r["peso_fora_da_posicao"])) * (float(favoritos.get("fator", 1.0)) if eh_favorito(campeao, favoritos) else 1.0)
 
 	var maestria: Dictionary = {}
 	var restantes: Array = pesos.keys()

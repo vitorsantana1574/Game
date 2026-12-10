@@ -20,6 +20,7 @@ static func processar_dia(carreira: Carreira) -> Array[Dictionary]:
 		var anuncios: Array[Dictionary] = Transferencias.anunciar_aposentadorias(carreira)
 		if not anuncios.is_empty():
 			avisos.append({"sinal": "aposentadoria_anunciada", "args": [anuncios]})
+	SistemaMundial.descansar(carreira)
 	for time: Organizacao in carreira.rivais.values():
 		for jogador: Jogador in time.elenco:
 			SistemaEnergia.descansar_dia(jogador)
@@ -91,22 +92,36 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 				avisos.append({"sinal": "jogo_automatico", "args": [jogo_publico(carreira, liga, jogo)]})
 			_registrar_resultado(carreira, liga, jogo["resultado"], do_jogador)
 		_atualizar_fase_de_liga(carreira, liga, avisos)
-		for serie: Dictionary in liga.series:
-			if not String(serie["vencedor"]).is_empty() or int(serie["dia"]) > carreira.dia:
-				continue
-			var do_jogador: bool = serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR
-			if do_jogador and int(serie["dia"]) == carreira.dia:
-				continue
-			while String(serie["vencedor"]).is_empty():
-				var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
-				if do_jogador:
-					SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
-				_registrar_resultado(carreira, liga, resultado_serie, do_jogador)
-				SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
-			if do_jogador:
-				avisos.append({"sinal": "jogo_automatico", "args": [serie_publica(carreira, serie)]})
+		_jogar_series_pendentes(carreira, liga, avisos)
 		if not jogados.is_empty():
 			avisos.append({"sinal": "rodada_jogada", "args": [nivel]})
+	# Mundial: várias rodadas podem acontecer no mesmo dia em sequência (cada uma abre a próxima).
+	if SistemaMundial.em_andamento(carreira):
+		for _volta: int in range(8):
+			var antes: int = carreira.mundial.series.size()
+			_jogar_series_pendentes(carreira, carreira.mundial, avisos)
+			SistemaMundial.atualizar(carreira, avisos)
+			if carreira.mundial.series.size() == antes:
+				break
+
+
+## Séries marcadas até hoje que ainda não acabaram. A do jogador de hoje fica para a tela; a de um dia que
+## ele deixou passar é jogada no automático.
+static func _jogar_series_pendentes(carreira: Carreira, liga: Liga, avisos: Array[Dictionary]) -> void:
+	for serie: Dictionary in liga.series:
+		if not String(serie["vencedor"]).is_empty() or int(serie["dia"]) > carreira.dia:
+			continue
+		var do_jogador: bool = serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR
+		if do_jogador and int(serie["dia"]) == carreira.dia:
+			continue
+		while String(serie["vencedor"]).is_empty():
+			var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
+			if do_jogador:
+				SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
+			_registrar_resultado(carreira, liga, resultado_serie, do_jogador)
+			SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
+		if do_jogador:
+			avisos.append({"sinal": "jogo_automatico", "args": [serie_publica(carreira, serie)]})
 
 
 ## Depois de um jogo oficial: a vida do clube (se for do jogador) e o acumulado da etapa, nessa ordem
@@ -219,6 +234,10 @@ static func compromisso_pendente(carreira: Carreira) -> Dictionary:
 	var nivel: String = carreira.liga_do_time(Organizacao.ID_JOGADOR)
 	if nivel.is_empty():
 		return {}
+	if SistemaMundial.em_andamento(carreira):
+		for serie: Dictionary in SistemaLiga.series_do_dia(carreira.mundial, carreira.dia):
+			if String(serie["vencedor"]).is_empty() and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
+				return {"liga": carreira.mundial, "serie": serie}
 	var liga: Liga = carreira.ligas[nivel]
 	for jogo: Dictionary in SistemaLiga.jogos_do_dia(liga, carreira.dia):
 		if (jogo["resultado"] as Dictionary).is_empty() and (jogo["a"] == Organizacao.ID_JOGADOR or jogo["b"] == Organizacao.ID_JOGADOR):
@@ -276,6 +295,7 @@ static func _atualizar_fases(carreira: Carreira, avisos: Array[Dictionary]) -> v
 	var nacional: Liga = carreira.ligas["nacional"]
 	if regional.fase == "encerrada" and nacional.fase == "encerrada":
 		_fechar_etapa(carreira, avisos)
+	SistemaMundial.atualizar(carreira, avisos)
 
 
 ## Fim da etapa nas duas ligas: prêmios, colocação (verba), reputação, diretoria, acesso e rebaixamento,
@@ -336,6 +356,7 @@ static func _fechar_etapa(carreira: Carreira, avisos: Array[Dictionary]) -> void
 			avisos.append({"sinal": "liga_mudou", "args": [carreira.nivel_liga, "acesso" if subiu else "rebaixamento"]})
 	resumo["sobem"] = sobem
 	resumo["caem"] = caem
+
 	# Próxima etapa.
 	var ano: int = regional.ano + (1 if regional.etapa == 2 else 0)
 	var etapa: int = 1 if regional.etapa == 2 else 2
@@ -344,6 +365,9 @@ static func _fechar_etapa(carreira: Carreira, avisos: Array[Dictionary]) -> void
 		"nacional": SistemaLiga.criar_etapa("nacional", novos_nacional, ano, etapa, carreira.semente),
 	}
 	avisos.append({"sinal": "etapa_encerrada", "args": [resumo]})
+	# Fim do ano: o campeão da Nacional na etapa 2 vai ao Mundial.
+	if nacional.etapa == 2:
+		avisos.append_array(SistemaMundial.montar(carreira, nacional.classificacao_final[0], nacional.ano))
 
 
 ## Reputação "normal" de um time: a do perfil (ou a base do jogador), mais o bônus da nacional.
@@ -429,7 +453,8 @@ static func serie_publica(carreira: Carreira, serie: Dictionary) -> Dictionary:
 	return {"fase": serie["fase"], "dia": serie["dia"], "a": nome_do_time(carreira, serie["a"]),
 		"b": nome_do_time(carreira, serie["b"]), "vitorias": {"a": int(serie["vitorias"][serie["a"]]),
 		"b": int(serie["vitorias"][serie["b"]])}, "vencedor": serie["vencedor"], "jogos": jogos,
-		"escolhe_lado": SistemaLiga.escolhe_lado_na_serie(serie) if String(serie["vencedor"]).is_empty() else ""}
+		"escolhe_lado": SistemaLiga.escolhe_lado_na_serie(serie) if String(serie["vencedor"]).is_empty() else "",
+		"melhor_de": int(serie.get("vitorias_necessarias", 3)) * 2 - 1}
 
 
 static func compromisso_publico(carreira: Carreira, compromisso: Dictionary) -> Dictionary:
@@ -444,7 +469,7 @@ static func compromisso_publico(carreira: Carreira, compromisso: Dictionary) -> 
 	else:
 		var serie: Dictionary = compromisso["serie"]
 		saida["tipo"] = serie["fase"]
-		saida["formato"] = "MD5"
+		saida["formato"] = "MD%d" % (int(serie.get("vitorias_necessarias", 3)) * 2 - 1)
 		saida["serie"] = serie_publica(carreira, serie)
 		saida["jogo_da_serie"] = (serie["jogos"] as Array).size() + 1
 		saida["indisponiveis"] = SistemaLiga.usados_na_serie(serie, Organizacao.ID_JOGADOR)

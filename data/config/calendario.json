@@ -24,7 +24,7 @@
 
 	"mundial": {
 		"_comentario": "Mais apertado de propósito: aqui a Resistência e o rodízio pesam. Sempre pelo menos 1 dia livre entre jogos.",
-		"play_in": [303, 305],
+		"play_in": [302, 304, 306],
 		"fase_suica": [308, 310, 312, 314, 316],
 		"quartas": 320,
 		"semifinal": 324,

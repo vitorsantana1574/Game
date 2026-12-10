@@ -741,30 +741,40 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 - O time começa na **regional**. Os melhores sobem para a **nacional** na temporada seguinte, e os piores da nacional caem para a regional.
 - **2 sobem e 2 caem** ao fim de cada etapa (ver o calendário acima).
 
-### Mundial
+### Mundial (implementado em 10/12)
 
-**1. Classificação**
-- Campeões e mais bem colocados das ligas nacionais de várias **regiões fictícias**, cada uma com seu estilo de jogo e seus campeões favoritos.
-- Quantas vagas cada região tem: **[A DEFINIR]**
+**1. Classificação (decidido em 10/12)**
+- **Da sua região vai só o campeão da Nacional na etapa 2**, direto à fase suíça. O título da etapa 2 vale a vaga.
+- **6 regiões e 20 times:** a sua (Brasil, 1 vaga) e cinco fictícias, cada uma com estilo e campeões favoritos:
+  - **Kaigen** (forte, 3 vagas diretas e 1 no play-in): macro paciente, campeões de fim de jogo e que dependem de macro.
+  - **Nordhal** (forte, 3 + 1): lutas em grupo, com tanques e lutadores.
+  - **Valtória** (média, 2 + 2): caçadas, com assassinos e campeões de começo de jogo.
+  - **Solmira** (média, 2 + 2): desgaste de longe, com magos e atiradores.
+  - **Ilhas Corais** (fraca, 1 + 2): imprevisível, com campeões difíceis.
+- Os times estrangeiros são **permanentes**: você reencontra os mesmos a cada ano, com o elenco envelhecendo e jovens chegando. Não negociam jogadores com a sua região. Em cada região, os mais fortes do ano ficam com as vagas.
+- **Força (calibrada em 10/12):** forte ~64, média ~59, fraca ~53 no Normal (a Nacional fica perto de 56). O campeão da Nacional costuma estar no nível das regiões médias: em 20 Mundiais simulados, um campeão de força 59 chegou às quartas ou mais longe 7 vezes, e as regiões fortes levaram 17 títulos.
 
-**2. Play-in**
-- Times de regiões mais fracas disputam as vagas restantes.
+**2. Play-in (8 times, 4 vagas)**
+- Dois grupos de 4 em **dupla eliminação, MD3**: quem vence duas séries se classifica; quem perde duas cai.
 
 **3. Fase suíça (16 times)**
-- A cada rodada, cada time enfrenta alguém com a mesma campanha.
+- A cada rodada, cada time enfrenta alguém com a mesma campanha, sem repetir confronto.
 - **3 vitórias: avança. 3 derrotas: eliminado.**
+- **MD1, mas MD3 quando a série classifica ou elimina alguém** (decidido em 10/12).
 
 **4. Mata-mata (8 times)**
-- Chave fixa, todas as séries em **MD5**, até a grande final.
+- Chave fixa pela campanha na suíça (3-0 primeiro). Todas as séries em **MD5** com fearless, até a grande final.
+
+**Calendário:** play-in nos dias 302, 304 e 306; suíça de 308 a 316, em dias alternados; quartas em 320, semifinal em 324 e final em 328.
 
 **5. Extras**
 - **Bootcamp antes do torneio:** gastar dinheiro para treinar fora e se adaptar ao meta do mundial.
 - **Viagem e fuso horário:** cansam os jogadores e afetam a energia nos primeiros dias.
 - **Meta do mundial:** costuma vir num patch especial; o Conhecimento do técnico conta muito.
-- **Prêmios individuais:** MVP do torneio, melhor jogador por posição, seleção do mundial.
-- **Premiação em dinheiro e grande ganho de reputação.**
-
-Formato das séries no play-in e na fase suíça, valores de premiação: **[A DEFINIR]**
+- **Prêmios individuais (implementado):** MVP do torneio (melhor nota média com pelo menos 3 jogos) e seleção do Mundial (o melhor de cada posição).
+- **Premiação (decidida em 10/12, escala grande), pela fase em que o time parou:** play-in R$ 15.000 · suíça R$ 30.000 · quartas R$ 60.000 · semifinal R$ 100.000 · vice R$ 180.000 · campeão R$ 350.000 (cerca de um ano de verba da Nacional). Reputação: +3 na suíça, +5 nas quartas, +7 na semifinal, +10 para o vice e +15 para o campeão. A torcida sobe na mesma medida.
+- **Bônus de classificação** previsto nos contratos é pago quando o time se classifica.
+- **Ainda não implementados:** bootcamp, viagem e fuso, e patch especial do Mundial (precisam de decisão de valores).
 
 ## 8.11 Contratos e transferências
 

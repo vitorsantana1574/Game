@@ -1,0 +1,93 @@
+{
+	"_comentario": "Mundial (GDD 8.10; decidido pelo dono em 10/12). Só o campeão da Nacional na etapa 2 vai, direto à fase suíça. 6 regiões e 20 times: 12 direto na suíça, 8 no play-in disputando 4 vagas. Séries em MD1, MD3 nos jogos que classificam ou eliminam; mata-mata em MD5. Os times estrangeiros são permanentes: o mesmo time volta nos anos seguintes, com o elenco envelhecendo e se renovando.",
+
+	"sua_regiao": {"id": "brasil", "nome": "Brasil", "estilo": "Sua região. Manda só o campeão da Nacional na etapa 2."},
+
+	"_comentario_regioes": "nivel: forte, media ou fraca (força em 'forca'). vagas: diretas na suíça e no play-in. favoritos: o que os jogadores da região mais jogam; o campeão que bate com qualquer um dos critérios (classe, curva_de_forca, dependencia_macro mínima, dificuldade mínima) pesa 'favoritos_fator' vezes mais no sorteio do repertório. times: o primeiro da lista começa mais forte.",
+	"regioes": [
+		{
+			"id": "kaigen", "nome": "Kaigen", "nivel": "forte", "vagas": {"suica": 3, "play_in": 1},
+			"estilo": "Macro paciente: controla o mapa, cede o começo e vence no fim do jogo.",
+			"favoritos": {"curva_de_forca": ["fim", "constante"], "dependencia_macro_minima": 3},
+			"times": [
+				{"id": "kg_tigres_de_jade", "nome": "Tigres de Jade", "sigla": "TJD", "cor": "#2FA37A"},
+				{"id": "kg_lotus_negra", "nome": "Lótus Negra", "sigla": "LTN", "cor": "#3B3F58"},
+				{"id": "kg_dinastia_hoshi", "nome": "Dinastia Hoshi", "sigla": "DHS", "cor": "#C9A227"},
+				{"id": "kg_ronin", "nome": "Rōnin Gaming", "sigla": "RNN", "cor": "#B33A3A"},
+				{"id": "kg_mare_de_seda", "nome": "Maré de Seda", "sigla": "MSD", "cor": "#7FA8D6"},
+				{"id": "kg_sakura_storm", "nome": "Sakura Storm", "sigla": "SKS", "cor": "#E38FB0"}
+			]
+		},
+		{
+			"id": "nordhal", "nome": "Nordhal", "nivel": "forte", "vagas": {"suica": 3, "play_in": 1},
+			"estilo": "Lutas em grupo: tanques e lutadores que forçam o confronto em todo objetivo.",
+			"favoritos": {"classe": ["tanque", "lutador"]},
+			"times": [
+				{"id": "nh_lobos_de_gelo", "nome": "Lobos de Gelo", "sigla": "LBG", "cor": "#8FB8D8"},
+				{"id": "nh_fiorde", "nome": "Fiorde Esports", "sigla": "FRD", "cor": "#2C5D8A"},
+				{"id": "nh_martelo_de_ferro", "nome": "Martelo de Ferro", "sigla": "MTF", "cor": "#7C7F86"},
+				{"id": "nh_aurora_boreal", "nome": "Aurora Boreal", "sigla": "ABR", "cor": "#5FD3B3"},
+				{"id": "nh_corvos", "nome": "Corvos de Odal", "sigla": "CRV", "cor": "#2A2A33"},
+				{"id": "nh_vikings", "nome": "Drakkar Club", "sigla": "DKR", "cor": "#B5652B"}
+			]
+		},
+		{
+			"id": "valtoria", "nome": "Valtória", "nivel": "media", "vagas": {"suica": 2, "play_in": 2},
+			"estilo": "Caçadas: assassinos e um caçador que invade a selva desde o primeiro minuto.",
+			"favoritos": {"classe": ["assassino"], "curva_de_forca": ["inicio", "pico"]},
+			"times": [
+				{"id": "vt_adaga_rubra", "nome": "Adaga Rubra", "sigla": "ADR", "cor": "#A3242B"},
+				{"id": "vt_falcoes", "nome": "Falcões de Varno", "sigla": "FDV", "cor": "#D08A2E"},
+				{"id": "vt_sombra_azul", "nome": "Sombra Azul", "sigla": "SBA", "cor": "#2F4FA8"},
+				{"id": "vt_coroa", "nome": "Coroa Partida", "sigla": "CRP", "cor": "#9B7BC0"},
+				{"id": "vt_lince", "nome": "Lince Gaming", "sigla": "LNC", "cor": "#C7B36B"},
+				{"id": "vt_espora", "nome": "Espora Club", "sigla": "ESP", "cor": "#5B6E3A"}
+			]
+		},
+		{
+			"id": "solmira", "nome": "Solmira", "nivel": "media", "vagas": {"suica": 2, "play_in": 2},
+			"estilo": "Desgaste de longe: magos e atiradores que cercam objetivos sem entrar na luta.",
+			"favoritos": {"classe": ["mago", "atirador"]},
+			"times": [
+				{"id": "sm_oasis", "nome": "Oásis Esports", "sigla": "OAS", "cor": "#3FB6B0"},
+				{"id": "sm_escaravelho", "nome": "Escaravelho Dourado", "sigla": "ESD", "cor": "#D9B23A"},
+				{"id": "sm_dunas", "nome": "Dunas de Sal", "sigla": "DDS", "cor": "#E2CFA6"},
+				{"id": "sm_miragem", "nome": "Miragem", "sigla": "MRG", "cor": "#C76B3A"},
+				{"id": "sm_farol", "nome": "Farol de Amar", "sigla": "FDA", "cor": "#F0E2B6"},
+				{"id": "sm_simum", "nome": "Simum Gaming", "sigla": "SMM", "cor": "#8C5A3C"}
+			]
+		},
+		{
+			"id": "ilhas_corais", "nome": "Ilhas Corais", "nivel": "fraca", "vagas": {"suica": 1, "play_in": 2},
+			"estilo": "Imprevisível: campeões difíceis e escolhas que ninguém espera.",
+			"favoritos": {"dificuldade_minima": 3},
+			"times": [
+				{"id": "ic_recife", "nome": "Recife Vivo", "sigla": "RCV", "cor": "#FF7F6B"},
+				{"id": "ic_tubaroes", "nome": "Tubarões de Nalu", "sigla": "TDN", "cor": "#3E7CB1"},
+				{"id": "ic_lagoa", "nome": "Lagoa Azul", "sigla": "LGA", "cor": "#49C6E5"},
+				{"id": "ic_mangue", "nome": "Mangue Bravo", "sigla": "MGB", "cor": "#5C8A4A"},
+				{"id": "ic_ondas", "nome": "Ondas Esports", "sigla": "OND", "cor": "#7BD3C9"}
+			]
+		}
+	],
+
+	"_comentario_forca": "Qualidade dos titulares por nível de região, somada à 'qualidade_rivais' da dificuldade menos 50 (no Normal: forte 64, média 59, fraca 53; a Nacional fica perto de 56 e o campeão dela perto de 59, no nível das regiões médias). Calibrado em 10/12 com tools/calibracao/calibrar_mundial.gd. 'escada': quanto o primeiro time da lista fica acima do último. 'favoritos_fator': peso extra de um campeão que bate com o estilo da região.",
+	"forca": {"forte": 64, "media": 59, "fraca": 53, "escada": 5, "variacao_time": 2, "variacao_jogador": 5, "reservas": 2, "reserva_abaixo": 6, "favoritos_fator": 3.0},
+
+	"_comentario_renovacao": "Uma vez por ano, quando o Mundial é montado: cada jogador estrangeiro envelhece e treina um ano; a partir de 'idade_aposentadoria' (com chance crescente) dá lugar a um jovem da região. Depois, o time que passar 'margem_alvo' da força do seu lugar na região volta metade do excesso (os estrangeiros não sobem sem parar). 'sorteio_classificacao': variação na força que decide quem da região se classifica no ano.",
+	"renovacao": {"margem_alvo": 3, "puxada": 0.5, "idade_aposentadoria": 28, "chance_por_ano_acima": 0.35, "jovem_idade": [17, 19], "jovem_abaixo": 4, "sorteio_classificacao": 3},
+
+	"formato": {
+		"play_in": {"_comentario": "Dois grupos de 4 em dupla eliminação (MD3): quem vence duas séries se classifica; quem perde duas cai.", "melhor_de": 3},
+		"suica": {"_comentario": "16 times; enfrenta quem tem a mesma campanha. 3 vitórias classificam, 3 derrotas eliminam. MD3 quando a série classifica ou elimina alguém; senão MD1.", "vitorias": 3, "derrotas": 3, "melhor_de": 1, "melhor_de_decisiva": 3},
+		"mata_mata": {"_comentario": "8 times, chave fixa pela campanha na suíça (3-0 primeiro). MD5 com fearless.", "melhor_de": 5}
+	},
+
+	"_comentario_premios": "Dinheiro pela fase em que o time parou. Aprovado pelo dono em 10/12 (escala grande).",
+	"premios": {"play_in": 15000, "suica": 30000, "quartas": 60000, "semifinal": 100000, "vice": 180000, "campeao": 350000},
+
+	"_comentario_reputacao": "Reputação somada pela fase em que o time parou (só times da sua região).",
+	"reputacao": {"suica": 3, "quartas": 5, "semifinal": 7, "vice": 10, "campeao": 15},
+
+	"torcida": {"suica": 2, "quartas": 4, "semifinal": 6, "vice": 8, "campeao": 15}
+}

@@ -87,7 +87,7 @@ static func jogo_do_jogador(carreira: Carreira, liga: Liga, resultado: Dictionar
 	var deles: int = int(resultado["abates"].get(rival, 0))
 	if venceu and meus - deles > int(recordes.get("maior_vitoria", {}).get("saldo", -1)):
 		recordes["maior_vitoria"] = {"saldo": meus - deles, "abates": meus, "sofridos": deles, "rival": rival,
-			"dia": carreira.dia, "ano": liga.ano, "etapa": liga.etapa}
+			"dia": carreira.dia, "ano": liga.ano, "etapa": liga.etapa, "liga": liga.nivel}
 	for id: String in resultado["linhas"]:
 		var linha: Dictionary = resultado["linhas"][id]
 		if linha["time"] == Organizacao.ID_JOGADOR and int(linha["abates"]) > int(recordes.get("mais_abates", {}).get("abates", 0)):
@@ -368,6 +368,21 @@ static func memoria_publica(carreira: Carreira) -> Dictionary:
 		temporadas.append(item)
 		if int(h["posicao"]) == 1:
 			titulos.append(item)
+	# Mundiais disputados: entram como "etapa 3" do ano, com a fase em que o time parou.
+	var lugar: Dictionary = {"campeao": 1, "vice": 2, "semifinal": 3, "quartas": 5, "suica": 9, "play_in": 17}
+	for m: Dictionary in carreira.mundiais:
+		var fase: String = str(m.get("colocacao", {}).get(Organizacao.ID_JOGADOR, ""))
+		if fase.is_empty():
+			continue
+		var item_m: Dictionary = {"ano": int(m["ano"]), "etapa": 3, "liga": "mundial", "posicao": int(lugar.get(fase, 9)), "fase": fase,
+			"em_andamento": false, "destaque": {}}
+		temporadas.append(item_m)
+		if fase == "campeao":
+			titulos.append(item_m)
+	if SistemaMundial.em_andamento(carreira) and carreira.mundial.times.has(Organizacao.ID_JOGADOR):
+		temporadas.append({"ano": carreira.mundial.ano, "etapa": 3, "liga": "mundial", "posicao": 0,
+			"fase": str(carreira.mundial.extra["eliminados"].get(Organizacao.ID_JOGADOR, "ativo")), "em_andamento": true, "destaque": {}})
+	temporadas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["ano"] < b["ano"] or a["ano"] == b["ano"] and a["etapa"] < b["etapa"])
 	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(Organizacao.ID_JOGADOR))
 	if liga != null and liga.fase != "encerrada":
 		var posicao: int = 0
@@ -412,6 +427,8 @@ static func relatorio(carreira: Carreira, time: Organizacao) -> Dictionary:
 	var olheiro: int = int(carreira.organizacao.tecnico.atributos.get("olheiro", 0)) if carreira.organizacao.tecnico else 0
 	var semente: int = hash([Organizacao.ID_JOGADOR, carreira.dia / 7])
 	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(time.id))
+	if SistemaMundial.em_andamento(carreira) and carreira.mundial.times.has(time.id):
+		liga = carreira.mundial   # no Mundial, o que importa é o que eles fizeram no torneio
 	var catalogo: Array = Dados.campeoes()["campeoes"]
 	var jogadores: Array[Dictionary] = []
 	var em_boa_fase: Array[Dictionary] = []

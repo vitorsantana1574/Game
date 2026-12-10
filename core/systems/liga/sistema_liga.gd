@@ -275,7 +275,8 @@ static func iniciar_playoffs(liga: Liga, semente: int, anterior: Dictionary = {}
 
 static func _nova_serie(liga: Liga, fase: String, dia: int, a: String, b: String) -> Dictionary:
 	var melhor: String = a if posicao_na_fase_de_pontos(liga, a) < posicao_na_fase_de_pontos(liga, b) else b
-	return {"fase": fase, "dia": dia, "a": a, "b": b, "melhor": melhor, "jogos": [], "vitorias": {a: 0, b: 0}, "vencedor": ""}
+	return {"fase": fase, "dia": dia, "a": a, "b": b, "melhor": melhor, "jogos": [], "vitorias": {a: 0, b: 0}, "vencedor": "",
+		"vitorias_necessarias": VITORIAS_SERIE, "info": {}}
 
 
 static func posicao_na_fase_de_pontos(liga: Liga, id: String) -> int:
@@ -321,7 +322,7 @@ static func registrar_jogo_serie(serie: Dictionary, resultado: Dictionary) -> bo
 		return true
 	serie["jogos"].append(resultado)
 	serie["vitorias"][resultado["vencedor"]] = int(serie["vitorias"][resultado["vencedor"]]) + 1
-	if int(serie["vitorias"][resultado["vencedor"]]) >= VITORIAS_SERIE:
+	if int(serie["vitorias"][resultado["vencedor"]]) >= int(serie.get("vitorias_necessarias", VITORIAS_SERIE)):
 		serie["vencedor"] = resultado["vencedor"]
 		return true
 	return false

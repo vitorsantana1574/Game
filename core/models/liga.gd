@@ -12,7 +12,8 @@ var times: Array[String] = []
 ## Fase de pontos: [{"rodada", "dia", "a", "b", "resultado"}]. "resultado" fica {} até o jogo acontecer;
 ## depois: {"vencedor", "azul", "abates": {id: n}, "duracao", "campeoes": {id: [5 ids]}}.
 var jogos: Array[Dictionary] = []
-## Playoffs: [{"fase": "semifinal" | "final", "dia", "a", "b", "melhor", "jogos": [resultado], "vitorias": {id: n}, "vencedor"}].
+## Playoffs: [{"fase": "semifinal" | "final", "dia", "a", "b", "melhor", "jogos": [resultado], "vitorias": {id: n}, "vencedor",
+## "vitorias_necessarias" (3 = MD5; no Mundial também 1 = MD1 e 2 = MD3), "info" (dados da fase no Mundial)}].
 ## "melhor" = o mais bem colocado na fase de pontos (escolhe o lado no jogo 1).
 var series: Array[Dictionary] = []
 ## "pontos" | "playoffs" | "encerrada"
@@ -24,6 +25,8 @@ var tabela_final: Array[Dictionary] = []
 ## Acumulado da etapa por jogador (líderes da liga): {jogador_id: {"time", "posicao", "jogos", "abates", "mortes",
 ## "assistencias", "cs", "soma_notas", "destaques", "campeoes": {id: n}}}. Ver Estatisticas.
 var estatisticas: Dictionary = {}
+## Só no Mundial (nivel "mundial"): regiões, campanhas da suíça, eliminados e colocação. Ver SistemaMundial.
+var extra: Dictionary = {}
 
 
 func para_dicionario() -> Dictionary:
@@ -38,6 +41,7 @@ func para_dicionario() -> Dictionary:
 		"classificacao_final": classificacao_final,
 		"tabela_final": tabela_final,
 		"estatisticas": estatisticas,
+		"extra": extra,
 	}
 
 
@@ -60,7 +64,8 @@ static func de_dicionario(dados: Dictionary) -> Liga:
 			jogos_serie.append(_resultado_de(resultado))
 		liga.series.append({"fase": str(serie["fase"]), "dia": int(serie["dia"]), "a": str(serie["a"]),
 			"b": str(serie["b"]), "melhor": str(serie["melhor"]), "jogos": jogos_serie, "vitorias": vitorias,
-			"vencedor": str(serie["vencedor"])})
+			"vencedor": str(serie["vencedor"]), "vitorias_necessarias": int(serie.get("vitorias_necessarias", 3)),
+			"info": (serie.get("info", {}) as Dictionary).duplicate(true)})
 	liga.fase = str(dados["fase"])
 	for id: Variant in dados.get("classificacao_final", []):
 		liga.classificacao_final.append(str(id))
@@ -75,6 +80,7 @@ static func de_dicionario(dados: Dictionary) -> Liga:
 		liga.estatisticas[id] = {"time": str(e["time"]), "posicao": str(e["posicao"]), "apelido": str(e.get("apelido", "")), "jogos": int(e["jogos"]),
 			"abates": int(e["abates"]), "mortes": int(e["mortes"]), "assistencias": int(e["assistencias"]),
 			"cs": int(e["cs"]), "soma_notas": float(e["soma_notas"]), "destaques": int(e["destaques"]), "campeoes": campeoes}
+	liga.extra = (dados.get("extra", {}) as Dictionary).duplicate(true)
 	return liga
 
 

@@ -356,6 +356,16 @@
 				"titulo": "Fim da etapa",
 				"texto": "{texto}"
 			},
+			"mundial_definido": {
+				"categoria": "liga",
+				"titulo": "{titulo}",
+				"texto": "{texto}"
+			},
+			"mundial_encerrado": {
+				"categoria": "liga",
+				"titulo": "{campeao} é campeão do Mundial",
+				"texto": "{texto}"
+			},
 			"liga_mudou": {
 				"categoria": "liga",
 				"titulo": "{texto}",

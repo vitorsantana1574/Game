@@ -635,6 +635,32 @@ func catalogo_aparencia() -> Dictionary:
 	return Aparencia.catalogo()
 
 
+# --- Mundial (CONTRATO 2.12) ----------------------------------------------------------------
+
+## O Mundial do ano: o em andamento ou o último que acabou. {} antes do primeiro (fim da etapa 2 do ano 1).
+func estado_mundial() -> Dictionary:
+	if carreira == null:
+		return {}
+	return SistemaMundial.estado_publico(carreira)
+
+
+## As seis regiões: a sua e as cinco estrangeiras, com estilo, vagas e times (força atual).
+func regioes_mundiais() -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	return SistemaMundial.regioes_publicas(carreira)
+
+
+## Campeões de cada ano, com MVP, seleção e até onde o seu time foi.
+func historico_mundial() -> Array[Dictionary]:
+	var saida: Array[Dictionary] = []
+	if carreira == null:
+		return saida
+	for item: Dictionary in carreira.mundiais:
+		saida.append(SistemaMundial.historico_publico(carreira, item))
+	return saida
+
+
 ## Pula a coletiva de hoje (sem efeito nenhum).
 func pular_coletiva() -> Dictionary:
 	if carreira == null or not SistemaClube.pular_coletiva(carreira):
@@ -654,8 +680,8 @@ func relatorio_olheiro(time_id: String = "") -> Dictionary:
 		if proximo.is_empty():
 			return {}
 		id = str(proximo["adversario"]["id"])
-	var time: Organizacao = carreira.rivais.get(id)
-	if time == null:
+	var time: Organizacao = carreira.organizacao_por_id(id)   # rival da liga ou estrangeiro do Mundial
+	if time == null or time.eh_jogador():
 		return {}
 	return SistemaClube.relatorio(carreira, time)
 
@@ -715,6 +741,8 @@ func _ligar_caixa() -> void:
 	Eventos.contrato_vencendo.connect(_cx_contrato_vencendo)
 	Eventos.jogo_automatico.connect(_cx_jogo_automatico)
 	Eventos.etapa_encerrada.connect(_cx_etapa_encerrada)
+	Eventos.mundial_definido.connect(_cx_mundial_definido)
+	Eventos.mundial_encerrado.connect(_cx_mundial_encerrado)
 	Eventos.liga_mudou.connect(func(nivel: String, motivo: String) -> void:
 		_caixa("liga_mudou", {"texto": "Acesso à Liga Nacional!" if motivo == "acesso" else "Rebaixado para a Liga Regional", "nivel": nivel.capitalize()}))
 	Eventos.premio_recebido.connect(func(valor: int, descricao: String) -> void: _caixa("premio_recebido", {"descricao": descricao, "valor": _reais(valor)}))
@@ -809,6 +837,25 @@ func _cx_etapa_encerrada(_r: Dictionary) -> void:
 	_caixa("etapa_encerrada", {"texto": "Você terminou em %dº." % int(h[-1]["posicao"]) if not h.is_empty() else "A etapa terminou."})
 
 
+func _cx_mundial_definido(estado: Dictionary) -> void:
+	var classificado: bool = bool(estado.get("seu_time", {}).get("classificado", false))
+	var titulo: String = "Estamos no Mundial!" if classificado else "Mundial definido"
+	var texto: String = "Campeões da Nacional, vamos direto à fase suíça. O torneio começa em novembro." if classificado \
+		else "O campeão da Nacional representa a nossa região. Só o campeão da etapa 2 vai."
+	_caixa("mundial_definido", {"titulo": titulo, "texto": texto}, "", "", {"classificado": classificado})
+
+
+func _cx_mundial_encerrado(resumo: Dictionary) -> void:
+	var seu: String = str(resumo.get("seu_resultado", ""))
+	var texto: String = "Somos campeões do mundo!" if seu == "campeao" else (
+		"Nossa campanha terminou: %s." % SistemaMundial.nome_da_fase(seu) if not seu.is_empty() else
+		"Vitória de %s, da região %s." % [resumo["campeao"]["nome"], resumo.get("campeao_regiao", "")])
+	var mvp: Dictionary = resumo.get("mvp", {})
+	if not mvp.is_empty():
+		texto += " MVP: %s (%s)." % [mvp["apelido"], mvp["time"]["nome"]]
+	_caixa("mundial_encerrado", {"campeao": resumo["campeao"]["nome"], "texto": texto}, "", "", {"seu_resultado": seu})
+
+
 func _caixa(tipo: String, campos: Dictionary, ref: String = "", jogador_id: String = "", dados: Dictionary = {}) -> void:
 	if carreira == null:
 		return
@@ -859,6 +906,9 @@ func proximo_compromisso() -> Dictionary:
 		hoje["hoje"] = true
 		hoje["escalacao"] = GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, carreira.dia)
 		return hoje
+	var mundial: Dictionary = _proximo_do_mundial()
+	if not mundial.is_empty():
+		return mundial
 	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(Organizacao.ID_JOGADOR))
 	if liga == null:
 		return {}
@@ -874,6 +924,40 @@ func proximo_compromisso() -> Dictionary:
 			return {"hoje": false, "dia": serie["dia"], "dias_ate": int(serie["dia"]) - carreira.dia, "tipo": serie["fase"],
 				"adversario": GestaoLiga.nome_do_time(carreira, adv2), "liga": liga.nivel,
 				"escalacao": GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, int(serie["dia"]))}
+	return {}
+
+
+## Próximo jogo seu no Mundial em andamento. Se a próxima rodada ainda não foi sorteada, o adversário vem
+## "A definir" e o dia é o da próxima fase. {} se você não está (ou não está mais) no torneio.
+func _proximo_do_mundial() -> Dictionary:
+	if not SistemaMundial.em_andamento(carreira) or not carreira.mundial.times.has(Organizacao.ID_JOGADOR):
+		return {}
+	var liga: Liga = carreira.mundial
+	if liga.extra["eliminados"].has(Organizacao.ID_JOGADOR):
+		return {}
+	for serie: Dictionary in liga.series:
+		if String(serie["vencedor"]).is_empty() and int(serie["dia"]) > carreira.dia and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
+			var adv: String = serie["b"] if serie["a"] == Organizacao.ID_JOGADOR else serie["a"]
+			return {"hoje": false, "dia": serie["dia"], "dias_ate": int(serie["dia"]) - carreira.dia, "tipo": serie["fase"],
+				"adversario": GestaoLiga.nome_do_time(carreira, adv), "liga": SistemaMundial.NIVEL,
+				"formato": "MD%d" % (int(serie["vitorias_necessarias"]) * 2 - 1),
+				"escalacao": GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, int(serie["dia"]))}
+	# Próxima rodada ainda sem sorteio: o dia da próxima fase que você joga.
+	var m: Dictionary = Calendario.dados()["mundial"]
+	var candidatos: Array = []   # [[dia do ano, fase]]
+	var avancou: bool = (liga.extra["avancaram_suica"] as Array).has(Organizacao.ID_JOGADOR)
+	if liga.fase == "play_in" or (liga.fase == "suica" and not avancou):
+		for d: Variant in m["fase_suica"]:
+			candidatos.append([int(d), "suica"])
+	for fase_mm: String in ["quartas", "semifinal", "final"]:
+		candidatos.append([int(m[fase_mm]), fase_mm])
+	for par: Array in candidatos:
+		var dia: int = SistemaLiga.dia_absoluto(liga.ano, int(par[0]))
+		if dia > carreira.dia:
+			var fase: String = str(par[1])
+			return {"hoje": false, "dia": dia, "dias_ate": dia - carreira.dia, "tipo": fase, "liga": SistemaMundial.NIVEL,
+				"adversario": {"id": "", "nome": "A definir", "sigla": "?", "cor": "", "eh_jogador": false},
+				"escalacao": GestaoLiga.escalacao_do_jogo(carreira, carreira.organizacao, dia)}
 	return {}
 
 
@@ -1124,7 +1208,10 @@ func _resumo_time(time: Organizacao) -> Dictionary:
 	return {"id": time.id, "nome": time.nome, "sigla": time.sigla_ou_iniciais(), "cor": time.cor, "eh_jogador": time.eh_jogador(),
 		"liga": nivel, "reputacao": roundi(time.reputacao), "forca": roundi(time.forca_titulares()),
 		"investimento": portes.get(time.perfil, ""), "ultima_posicao": time.ultima_posicao, "tamanho_elenco": time.elenco.size(),
-		"tecnico_nome": time.tecnico.nome if time.tecnico else "", "bandeira_png": time.bandeira_png}
+		"tecnico_nome": time.tecnico.nome if time.tecnico else "", "bandeira_png": time.bandeira_png,
+		"regiao": SistemaMundial.regiao_do_time(carreira, time.id),
+		"regiao_nome": str(SistemaMundial.regiao(SistemaMundial.regiao_do_time(carreira, time.id)).get("nome", "")),
+		"estrangeiro": carreira.estrangeiros.has(time.id)}
 
 
 func _resumo_jogador_de_time(time: Organizacao, jogador: Jogador) -> Dictionary:
@@ -1133,9 +1220,18 @@ func _resumo_jogador_de_time(time: Organizacao, jogador: Jogador) -> Dictionary:
 	resumo["titular"] = time.eh_titular(jogador.id)
 	resumo["posicao_titular"] = time.titulares.find_key(jogador.id) if resumo["titular"] else ""
 	resumo["estatisticas_etapa"] = _estatisticas_etapa(time.id, jogador.id)
-	if not time.eh_jogador():
+	if carreira.estrangeiros.has(time.id):
+		resumo["disposicao"] = "nao_vende"   # times de outras regiões não negociam com a sua
+		resumo["estatisticas_etapa"] = _estatisticas_do_mundial(jogador.id)
+	elif not time.eh_jogador():
 		resumo["disposicao"] = Transferencias.preco_pedido(carreira, time, jogador)["disposicao"]
 	return resumo
+
+
+func _estatisticas_do_mundial(jogador_id: String) -> Dictionary:
+	if carreira.mundial == null:
+		return {}
+	return Estatisticas.resumo(carreira.mundial, jogador_id)
 
 
 func _texto_noticia(noticia_original: Dictionary) -> String:
@@ -2060,6 +2156,10 @@ func _processar_dia() -> void:
 func _emitir_avisos(avisos: Array[Dictionary]) -> void:
 	for aviso: Dictionary in avisos:
 		Eventos.emit_signal.callv([StringName(aviso["sinal"])] + aviso["args"])
+		# Vencer o Mundial no Difícil desbloqueia o Pesadelo para as próximas carreiras (GDD 2.1).
+		if aviso["sinal"] == "mundial_encerrado" and carreira != null and str(aviso["args"][0].get("seu_resultado", "")) == "campeao" \
+				and str(carreira.config.get("dificuldade", "")) == "dificil":
+			desbloquear_pesadelo()
 	if carreira != null and bool(carreira.clube.get("coletiva_nova", false)):
 		carreira.clube.erase("coletiva_nova")
 		Eventos.caixa_mudou.emit()

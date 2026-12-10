@@ -883,6 +883,43 @@ Cada valor é o id de uma opção de `data/config/aparencia.json`. É estável p
 
 **Saves antigos:** o número antigo vira um conjunto de partes de forma estável; sem o campo, a aparência sai do id. O sexo de quem ainda não tinha sai do primeiro nome da pessoa, e uma barba que não serve é trocada por `"nenhuma"`.
 
+## 2.12 Mundial — **[PRONTO]** (10/12)
+
+Decisões do dono (GDD 8.10): só o **campeão da Nacional na etapa 2** vai, direto à fase suíça; 6 regiões e 20 times; MD1 com MD3 nos jogos decisivos; premiação grande. Regras em `data/config/mundial.json`.
+
+**Calendário (novembro):** play-in nos dias 302, 304 e 306; fase suíça em 308, 310, 312, 314 e 316; quartas em 320, semifinal em 324 e final em 328. O torneio é montado no fim da etapa 2 (por volta do dia 293).
+
+**Formato:**
+- **Play-in:** dois grupos de 4 (A e B), em dupla eliminação MD3. Quem vence duas séries se classifica; quem perde duas cai. Rodadas: `info.jogo` = `"abertura"`, depois `"vencedores"` e `"eliminacao"`, depois `"decisiva"`.
+- **Fase suíça:** 16 times. Cada rodada pareia times com a mesma campanha. 3 vitórias classificam; 3 derrotas eliminam. A série é MD3 quando classifica ou elimina alguém (`info.decisiva`); senão, MD1.
+- **Mata-mata:** 8 times em chave fixa (3-0 primeiro, depois 3-1 e 3-2). Quartas, semifinal e final em MD5, com fearless.
+
+### O jogo do jogador
+
+Funciona como nos playoffs da liga: `proximo_compromisso()` devolve `"liga": "mundial"`, `"tipo"` (`"suica"`, `"quartas"`, `"semifinal"`, `"final"`) e **`"formato"`: `"MD1"`, `"MD3"` ou `"MD5"`** (o campo também passou a valer para a liga). Depois disso, `iniciar_draft`, `jogar_compromisso_automatico`, `"indisponiveis"` (fearless), `"escalacao"`, `relatorio_olheiro()` (que agora lê estrangeiros), coletiva e notas funcionam sem mudança. Enquanto a próxima rodada não foi sorteada, `proximo_compromisso()` traz o dia da próxima fase e `"adversario": {"id": "", "nome": "A definir", "sigla": "?"}`. Toda série pública (`serie_publica`, em `estado_liga` e no Mundial) ganhou **`"melhor_de"`** (1, 3 ou 5).
+
+### Leitura
+
+| Função | Retorno |
+|---|---|
+| `Jogo.estado_mundial()` | `{}` antes do primeiro Mundial. Senão, o do ano (o em andamento ou o último): `{"ano", "fase"` (`"play_in"` \| `"suica"` \| `"mata_mata"` \| `"encerrada"`), `"rodada_suica"` (0 a 5), `"times": [{time + "regiao", "regiao_nome", "campanha": {"v", "d"}, "situacao"` (`"ativo"` ou a fase em que parou: `"play_in"`, `"suica"`, `"quartas"`, `"semifinal"`, `"vice"`, `"campeao"`), `"entrada"` (`"suica"` \| `"play_in"`)}], `"play_in": [série]`, `"grupos_play_in": {"A": [ids], "B": [ids]}`, `"suica": [série]`, `"mata_mata": {"quartas": [série], "semifinal": [série], "final": [série]}`, `"seu_time": {"classificado", "situacao", "campanha"}`, `"premios": {fase: valor}`, `"lideres"` (como na liga), `"resultado"` (só encerrado: igual a um item de `historico_mundial()`)}`. Cada série é a mesma da liga, mais `"melhor_de"` e `"info"`: no play-in `{"grupo", "rodada", "jogo"}`; na suíça `{"rodada", "campanha" ("1-0"...), "decisiva"}`; no mata-mata `{"chave"}`. |
+| `Jogo.regioes_mundiais()` | `[{"id", "nome", "nivel"` (`"sua"` \| `"forte"` \| `"media"` \| `"fraca"`), `"estilo"` (frase pronta), `"vagas": {"suica", "play_in"}`, `"times": [time + "forca"]}]`, com a sua região primeiro. A `"forca"` é só para ordenar a lista: **não mostre o número** (vale a mesma regra do meta). |
+| `Jogo.historico_mundial()` | `[{"ano", "campeao": {time}, "vice": {time}, "campeao_regiao", "seu_resultado"` (`""` se você não foi; senão a fase em que parou), `"mvp": {"jogador_id", "apelido", "time": {time}, "posicao", "nota_media", "jogos", "destaques"}` (ou `{}`), `"selecao": {posicao: mesmo formato}}]`, do mais antigo ao mais recente. |
+| `Jogo.memoria_do_clube()` | Os Mundiais que você disputou entram em `"temporadas"` como `{"ano", "etapa": 3, "liga": "mundial", "posicao"` (1 campeão, 2 vice, 3 semifinal, 5 quartas, 9 suíça), `"fase"`, `"em_andamento"`}; o título vai para `"titulos"` com `"liga": "mundial"`. |
+| `Jogo.detalhe_time(id)` | Também funciona com os estrangeiros. Todo resumo de time ganhou `"regiao"`, `"regiao_nome"` e `"estrangeiro"`. Nos estrangeiros, todos os jogadores vêm com `"disposicao": "nao_vende"` (não negociam com a sua região) e `"estatisticas_etapa"` traz os números do Mundial. |
+
+### Sinais
+
+| Sinal | Quando |
+|---|---|
+| `mundial_definido(estado)` | Fim da etapa 2: torneio montado (mesmo formato de `estado_mundial()`). Chega depois de `etapa_encerrada`. |
+| `mundial_fase(fase)` | `"suica"` (play-in acabou) ou `"mata_mata"` (suíça acabou) |
+| `mundial_encerrado(resumo)` | Final jogada; `resumo` = item de `historico_mundial()` |
+
+Os sinais de sempre continuam: `dia_de_jogo`, `serie_encerrada`, `jogo_automatico`, `coletiva_aberta`, `premio_recebido`. Na caixa chegam `"mundial_definido"` (`dados.classificado`) e `"mundial_encerrado"` (`dados.seu_resultado`).
+
+**Prêmios (fase em que o time parou):** play-in R$ 15 mil · suíça R$ 30 mil · quartas R$ 60 mil · semifinal R$ 100 mil · vice R$ 180 mil · campeão R$ 350 mil. A reputação e a torcida também sobem; o título vale +15 nas duas. Ao se classificar, o clube paga o "bônus de Mundial" previsto nos contratos. **Vencer o Mundial no Difícil desbloqueia o Pesadelo.**
+
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 
 Resumo dos modelos. Os campos exatos serão listados aqui quando cada modelo for implementado.

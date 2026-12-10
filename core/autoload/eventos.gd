@@ -99,6 +99,12 @@ signal serie_encerrada(serie: Dictionary)
 signal etapa_encerrada(resumo: Dictionary)
 ## Sua organização mudou de liga. motivo: "acesso" | "rebaixamento".
 signal liga_mudou(nivel: String, motivo: String)
+## O Mundial do ano foi montado (fim da etapa 2). estado = Jogo.estado_mundial().
+signal mundial_definido(estado: Dictionary)
+## O Mundial passou de fase: "suica" | "mata_mata".
+signal mundial_fase(fase: String)
+## O Mundial acabou. resumo = item de Jogo.historico_mundial().
+signal mundial_encerrado(resumo: Dictionary)
 ## Você recebeu um prêmio em dinheiro (campeão ou vice).
 signal premio_recebido(valor: int, descricao: String)
 ## Um rival fez proposta por um jogador seu. proposta = item de Jogo.listar_propostas().

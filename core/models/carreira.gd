@@ -53,6 +53,13 @@ var campeoes: Array[Dictionary] = []
 ## Cada item: {"dia", "descricao", "valor", "categoria"}. Guarda só os últimos MAXIMO_LANCAMENTOS.
 ## Vida do clube do jogador (SistemaClube, 08/12): torcida, memória, caixa de entrada e coletiva.
 var clube: Dictionary = {}
+## Mundial: times das outras regiões (id -> Organizacao; ficam fora do mercado e das ligas), a região de cada um
+## ({"regiao_do_time": {id: regiao}, "ano_renovado": n}), o torneio deste ano (Liga com nivel "mundial", ou null)
+## e o histórico [{"ano", "campeao", "vice", "colocacao": {id: fase}, "mvp", ...}]. Ver SistemaMundial.
+var estrangeiros: Dictionary = {}
+var mundo: Dictionary = {}
+var mundial: Liga = null
+var mundiais: Array[Dictionary] = []
 var lancamentos: Array[Dictionary] = []
 const MAXIMO_LANCAMENTOS: int = 200
 
@@ -72,7 +79,9 @@ func mes() -> int:
 func organizacao_por_id(id: String) -> Organizacao:
 	if id == Organizacao.ID_JOGADOR:
 		return organizacao
-	return rivais.get(id)
+	if rivais.has(id):
+		return rivais[id]
+	return estrangeiros.get(id)
 
 
 ## Todas as organizações: a sua primeiro, depois os rivais.
@@ -84,6 +93,9 @@ func apelidos_em_uso() -> Dictionary:
 			usados[jogador.apelido.to_lower()] = true
 	for jogador: Jogador in mercado:
 		usados[jogador.apelido.to_lower()] = true
+	for time: Organizacao in estrangeiros.values():
+		for jogador: Jogador in time.elenco:
+			usados[jogador.apelido.to_lower()] = true
 	return usados
 
 
@@ -119,7 +131,7 @@ func registrar_noticia(noticia: Dictionary) -> void:
 
 ## Um jogador em qualquer lugar do mundo (times e mercado); null se não existe mais.
 func pessoa(id: String) -> Jogador:
-	for time: Organizacao in todas_organizacoes():
+	for time: Organizacao in todas_organizacoes() + estrangeiros.values():
 		var jogador: Jogador = time.jogador_por_id(id)
 		if jogador:
 			return jogador
@@ -170,6 +182,10 @@ func para_dicionario() -> Dictionary:
 		"bloqueios_proposta": bloqueios_proposta,
 		"campeoes": campeoes,
 		"clube": clube,
+		"estrangeiros": estrangeiros.values().map(func(o: Organizacao) -> Dictionary: return o.para_dicionario()),
+		"mundo": mundo,
+		"mundial": mundial.para_dicionario() if mundial else {},
+		"mundiais": mundiais,
 	}
 
 
@@ -232,6 +248,14 @@ static func de_dicionario(dados: Dictionary) -> Carreira:
 	for id: String in dados.get("bloqueios_proposta", {}):
 		carreira.bloqueios_proposta[id] = int(dados["bloqueios_proposta"][id])
 	carreira.clube = (dados.get("clube", {}) as Dictionary).duplicate(true)
+	for time: Dictionary in dados.get("estrangeiros", []):
+		var estrangeiro: Organizacao = Organizacao.de_dicionario(time)
+		carreira.estrangeiros[estrangeiro.id] = estrangeiro
+	carreira.mundo = (dados.get("mundo", {}) as Dictionary).duplicate(true)
+	if not (dados.get("mundial", {}) as Dictionary).is_empty():
+		carreira.mundial = Liga.de_dicionario(dados["mundial"])
+	for item: Dictionary in dados.get("mundiais", []):
+		carreira.mundiais.append(item.duplicate(true))
 	for item: Dictionary in dados.get("campeoes", []):
 		carreira.campeoes.append({"ano": int(item["ano"]), "etapa": int(item["etapa"]), "liga": str(item["liga"]),
 			"campeao": str(item["campeao"]), "vice": str(item["vice"])})
