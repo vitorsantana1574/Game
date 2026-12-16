@@ -239,7 +239,9 @@ func _memoria() -> void:
 		var destaque: Dictionary = etapa["destaque"]
 		if not destaque.is_empty():
 			posicao += " · %s, %d abates" % [destaque["apelido"], int(destaque["abates"])]
-		_par(temporadas, "Ano %d · Etapa %d · %s" % [etapa["ano"], etapa["etapa"], LIGAS.get(etapa["liga"], etapa["liga"])], posicao)
+		var titulo: String = "Ano %d · Mundial" % etapa["ano"] if etapa["liga"] == "mundial" else (
+			"Ano %d · Etapa %d · %s" % [etapa["ano"], etapa["etapa"], LIGAS.get(etapa["liga"], etapa["liga"])])
+		_par(temporadas, titulo, posicao)
 	var lateral: BoxContainer = V.linha(grade, 12, true)
 	lateral.size_flags_horizontal = SIZE_EXPAND_FILL
 	_recordes(_cartao(lateral, "Recordes"), dados["recordes"])

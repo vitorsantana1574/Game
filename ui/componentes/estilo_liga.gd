@@ -105,3 +105,8 @@ static func duracao(segundos: int) -> String:
 
 static func dia(absoluto: int) -> String:
 	return str(Calendario.data(absoluto).get("texto", "")) if absoluto > 0 else ""
+
+
+static func formato_serie(serie: Dictionary) -> String:
+	var melhor_de: int = int(serie.get("melhor_de", 0))
+	return "MD%d" % melhor_de if melhor_de > 0 else ""

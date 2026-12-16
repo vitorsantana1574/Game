@@ -177,6 +177,9 @@ func _acoes_da_mensagem(parte: BoxContainer, item: Dictionary) -> void:
 			V.botao(acoes, "Coletiva de imprensa", abrir_destino.emit.bind("coletiva", ""), true)
 	elif item["tipo"] == "tecnico_voltou_do_treino":
 		V.botao(acoes, "Abrir comissão técnica", abrir_destino.emit.bind("tecnico", ""))
+	elif item["tipo"] in ["mundial_definido", "mundial_encerrado"] and not Jogo.estado_mundial().is_empty():
+		var pagina: String = "historico" if item["tipo"] == "mundial_encerrado" else ""
+		V.botao(acoes, "Abrir Mundial", abrir_destino.emit.bind("mundial", pagina), true)
 	if id.is_empty() or not Jogo.detalhe_jogador(id).get("no_elenco", false):
 		return
 	if not item["respondida"] and (ref.begins_with("vaga:") or ref.begins_with("saida:")):

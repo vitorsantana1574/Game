@@ -2,6 +2,7 @@ extends Control
 ## Painel da temporada. Resultados e classificação são lidos do contrato de Jogo.
 
 signal voltar
+signal abrir_mundial
 
 const V = preload("res://ui/componentes/estilo_liga.gd")
 const RESUMO = preload("res://ui/componentes/classificacao_liga.gd")
@@ -118,6 +119,8 @@ func _montar() -> void:
 	for nivel: String in ["regional", "nacional"]:
 		var aba: Button = V.botao(barra, nivel.capitalize(), _trocar_nivel.bind(nivel), _nivel == nivel)
 		_abas[nivel] = aba
+	if not Jogo.estado_mundial().is_empty():
+		V.botao(barra, "Mundial", abrir_mundial.emit).name = "AbrirMundial"
 	_cabecalho(miolo)
 	var quadros: BoxContainer = V.linha(miolo, 14, _estreita)
 	var centro: PanelContainer = V.painel(quadros, V.PAINEL, V.BORDA, 16)
@@ -380,7 +383,8 @@ func _celula(pai: Node, texto: String, cor: Color) -> void:
 func _mostrar_playoffs(pai: BoxContainer) -> void:
 	V.rotulo(pai, "Playoffs", 26)
 	var series: Array = _liga.get("series", [])
-	V.texto_longo(pai, "A chave é sorteada após a fase de pontos." if series.is_empty() else "Semifinais e final · MD5", 15)
+	if series.is_empty():
+		V.texto_longo(pai, "A chave é sorteada após a fase de pontos.", 15)
 	var quadro: BoxContainer = V.linha(pai, 12, _estreita)
 	var semis: BoxContainer = V.linha(quadro, 10, true)
 	semis.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -407,6 +411,9 @@ func _serie(pai: Node, titulo: String, serie: Dictionary, data: int) -> void:
 	var corpo: BoxContainer = V.linha(V.painel(pai, Color("#081631"), V.BORDA, 10), 6, true)
 	var cab: BoxContainer = V.linha(corpo)
 	V.rotulo(cab, titulo, 17, V.TEXTO, true)
+	var formato: String = V.formato_serie(serie)
+	if not formato.is_empty():
+		V.rotulo(cab, formato, 12, V.OURO)
 	V.rotulo(cab, V.dia(data), 12, V.SUAVE)
 	var pontos: Dictionary = serie.get("vitorias", {})
 	for lado: String in ["a", "b"]:
@@ -856,7 +863,8 @@ func _equipe_no_placar(pai: BoxContainer, time: Dictionary) -> void:
 
 
 func _mostrar_serie(titulo: String, serie: Dictionary) -> void:
-	var corpo: BoxContainer = _dialogo(titulo, 480)
+	var formato: String = V.formato_serie(serie)
+	var corpo: BoxContainer = _dialogo(titulo if formato.is_empty() else "%s · %s" % [titulo, formato], 480)
 	var a: Dictionary = serie["a"]
 	var b: Dictionary = serie["b"]
 	var resultado: Dictionary = serie["vitorias"]
