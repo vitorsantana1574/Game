@@ -92,29 +92,137 @@ for i, (raio, alt) in enumerate([(3.0, 0.35), (2.4, 0.6)]):
     d.rotation_euler[2] = math.radians(30)
     ligar(d, principled("Degrau%d" % i, **{"Base Color": (0.01, 0.008, 0.02, 1), "Metallic": 0.4, "Roughness": 0.1}))
 
-# Prisma holográfico gigante: arestas de luz de uma bipirâmide hexagonal, flutuando atrás do palco.
-def arestas_bipiramide(centro, raio, alt, nome, mat, espessura=0.05):
-    topo = Vector((0, 0, alt)) + centro
-    fundo = Vector((0, 0, -alt * 0.75)) + centro
-    anel = [centro + Vector((raio * math.cos(2 * math.pi * i / 6), raio * math.sin(2 * math.pi * i / 6), 0)) for i in range(6)]
-    segs = []
-    for i in range(6):
-        segs += [(anel[i], anel[(i + 1) % 6]), (anel[i], topo), (anel[i], fundo)]
-    for a, b in segs:
-        meio = (a + b) / 2
-        d = b - a
-        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=espessura, depth=d.length, location=meio)
-        c = bpy.context.active_object
-        c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
-        ligar(c, mat)
-    return topo
+# Globo holográfico: casca de vidro que brilha só na borda, malha fina de latitude e longitude,
+# continentes em pontos de luz e três anéis orbitais. Muitos polígonos para nada parecer facetado.
+CENTRO = Vector((0, 9.0, 7.4))
+RAIO = 3.9
 
-arestas_bipiramide(Vector((0, 9.0, 7.2)), 3.4, 4.6, "PrismaGrande", emissao("ArestaPrisma", (0.50, 0.30, 1.0), 4.0), 0.05)
-# Faces do prisma: vidro quase invisível que pega reflexo.
-bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=3.4, radius2=0, depth=4.6, location=(0, 9.0, 7.2 + 2.3))
-ligar(bpy.context.active_object, emissao("FacePrisma", (0.45, 0.32, 0.95), 1.2, alfa=0.18))
-bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=3.4, radius2=0, depth=3.45, location=(0, 9.0, 7.2 - 1.725), rotation=(math.pi, 0, 0))
-ligar(bpy.context.active_object, emissao("FacePrisma2", (0.30, 0.55, 1.0), 1.0, alfa=0.14))
+def borda_brilhante(nome, cor, forca, potencia, alfa):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    l = m.node_tree.links
+    n.clear()
+    sai = n.new("ShaderNodeOutputMaterial")
+    em = n.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*cor, 1)
+    em.inputs["Strength"].default_value = forca
+    tr = n.new("ShaderNodeBsdfTransparent")
+    mix = n.new("ShaderNodeMixShader")
+    camada = n.new("ShaderNodeLayerWeight")
+    camada.inputs["Blend"].default_value = 0.35
+    pot = n.new("ShaderNodeMath")
+    pot.operation = "POWER"
+    pot.inputs[1].default_value = potencia
+    mult = n.new("ShaderNodeMath")
+    mult.operation = "MULTIPLY"
+    mult.inputs[1].default_value = alfa
+    l.new(camada.outputs["Facing"], pot.inputs[0])
+    l.new(pot.outputs[0], mult.inputs[0])
+    l.new(mult.outputs[0], mix.inputs[0])
+    l.new(tr.outputs[0], mix.inputs[1])
+    l.new(em.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], sai.inputs[0])
+    return m
+
+# Casca: esfera lisa, borda violeta.
+bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=RAIO, location=CENTRO)
+casca = bpy.context.active_object
+bpy.ops.object.shade_smooth()
+ligar(casca, borda_brilhante("Casca", (0.46, 0.30, 1.0), 2.4, 3.5, 0.95))
+
+# Malha de latitude e longitude: arame fino sobre uma esfera de 48 x 24.
+bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=RAIO * 1.004, location=CENTRO)
+grade = bpy.context.active_object
+arame = grade.modifiers.new("arame", "WIREFRAME")
+arame.thickness = 0.008
+arame.use_replace = True
+ligar(grade, emissao("Grade", (0.42, 0.50, 1.0), 1.2, alfa=0.32))
+
+# Continentes: pontos numa esfera de Fibonacci, mantidos onde o ruído passa do limiar.
+from mathutils import noise
+pontos_terra = emissao("Terra", (1.0, 0.74, 0.36), 3.2)
+pontos_mar = emissao("Mar", (0.40, 0.65, 1.0), 0.8, alfa=0.45)
+bm_t = bmesh.new()
+bm_m = bmesh.new()
+N = 5200
+ouro_ang = math.pi * (3 - math.sqrt(5))
+for i in range(N):
+    y = 1 - 2 * (i + 0.5) / N
+    r = math.sqrt(1 - y * y)
+    th = ouro_ang * i
+    d = Vector((r * math.cos(th), y, r * math.sin(th)))
+    # Gira para o "norte" ficar para cima (Z).
+    d = Vector((d.x, d.z, d.y))
+    v = noise.noise(d * 1.7 + Vector((3.1, 0.7, 5.3))) + 0.45 * noise.noise(d * 4.2)
+    p = CENTRO + d * (RAIO * 1.01)
+    if v > 0.12:
+        bmesh.ops.create_icosphere(bm_t, subdivisions=1, radius=0.034, matrix=Matrix.Translation(p))
+    elif i % 3 == 0:
+        bmesh.ops.create_icosphere(bm_m, subdivisions=1, radius=0.014, matrix=Matrix.Translation(p))
+for bm, nome, mat in ((bm_t, "Terra", pontos_terra), (bm_m, "Mar", pontos_mar)):
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.collection.objects.link(ob)
+    ligar(ob, mat)
+
+# Anéis orbitais finos, cada um com nós de luz; as seis gemas das regiões no anel dourado.
+CORES_REG = [(0.25, 0.76, 0.56), (0.61, 0.78, 0.91), (0.91, 0.38, 0.42), (0.90, 0.75, 0.29), (1.0, 0.54, 0.45), (0.28, 0.82, 0.54)]
+for k, (raio, inc, giro, cor, forca, gemas) in enumerate([
+        (RAIO * 1.30, 74, 14, (1.0, 0.76, 0.40), 6.0, True),
+        (RAIO * 1.18, 62, -38, (0.45, 0.80, 1.0), 3.5, False),
+        (RAIO * 1.42, 84, 62, (0.62, 0.45, 1.0), 3.0, False)]):
+    rot = Matrix.Rotation(math.radians(giro), 4, "Z") @ Matrix.Rotation(math.radians(inc), 4, "X")
+    bpy.ops.mesh.primitive_torus_add(major_radius=raio, minor_radius=0.016, major_segments=384, minor_segments=12, location=CENTRO)
+    anel = bpy.context.active_object
+    anel.rotation_euler = rot.to_euler()
+    ligar(anel, emissao("Orbita%d" % k, cor, forca))
+    nos = 6 if gemas else 3
+    for j in range(nos):
+        a = 2 * math.pi * j / nos + k
+        pos = CENTRO + rot @ Vector((raio * math.cos(a), raio * math.sin(a), 0))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.11 if gemas else 0.06, location=pos)
+        no = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        ligar(no, emissao("No%d_%d" % (k, j), CORES_REG[j] if gemas else cor, 14.0 if gemas else 8.0))
+
+# Halo atrás do globo: disco que some do centro para fora, virado para a câmera.
+bpy.ops.mesh.primitive_circle_add(vertices=128, radius=RAIO * 2.3, fill_type="TRIFAN", location=CENTRO + Vector((0, 2.5, 0)))
+halo = bpy.context.active_object
+halo.rotation_euler = (math.radians(90), 0, 0)
+mh = bpy.data.materials.new("Halo")
+mh.use_nodes = True
+hn = mh.node_tree.nodes
+hl = mh.node_tree.links
+hn.clear()
+o = hn.new("ShaderNodeOutputMaterial")
+e = hn.new("ShaderNodeEmission")
+e.inputs["Color"].default_value = (0.42, 0.26, 0.95, 1)
+e.inputs["Strength"].default_value = 0.9
+t = hn.new("ShaderNodeBsdfTransparent")
+mx = hn.new("ShaderNodeMixShader")
+gc = hn.new("ShaderNodeTexCoord")
+grad = hn.new("ShaderNodeTexGradient")
+grad.gradient_type = "SPHERICAL"
+mp = hn.new("ShaderNodeMapping")
+mp.inputs["Scale"].default_value = (0.5, 0.5, 0.5)
+pw = hn.new("ShaderNodeMath")
+pw.operation = "POWER"
+pw.inputs[1].default_value = 2.5
+mu = hn.new("ShaderNodeMath")
+mu.operation = "MULTIPLY"
+mu.inputs[1].default_value = 0.55
+hl.new(gc.outputs["Object"], mp.inputs[0])
+hl.new(mp.outputs[0], grad.inputs[0])
+hl.new(grad.outputs["Fac"], pw.inputs[0])
+hl.new(pw.outputs[0], mu.inputs[0])
+hl.new(mu.outputs[0], mx.inputs[0])
+hl.new(t.outputs[0], mx.inputs[1])
+hl.new(e.outputs[0], mx.inputs[2])
+hl.new(mx.outputs[0], o.inputs[0])
+ligar(halo, mh)
 
 # Feixes de luz: cones abertos emissivos que somem para cima.
 def feixe(base, alvo, raio_base, raio_topo, cor, forca, alfa):
@@ -132,7 +240,7 @@ for lado in (-1, 1):
         feixe(Vector((x, y, 0.1)), Vector((x * 0.45 - lado * 3, y + 10, 38)), 0.22, 3.2,
               (0.55, 0.35, 1.0) if k % 2 == 0 else (1.0, 0.68, 0.30), 2.2, 0.2)
 # Feixe central dourado descendo sobre o palco.
-feixe(Vector((0, 0, 0.6)), Vector((0, 1.5, 40)), 1.2, 3.6, (1.0, 0.72, 0.38), 1.4, 0.1)
+feixe(Vector((0, 0, 0.6)), Vector((0, 1.5, 40)), 1.2, 3.6, (1.0, 0.72, 0.38), 1.0, 0.06)
 
 # Telões laterais e arquibancada: blocos escuros com pontos de luz (público com celulares).
 for lado in (-1, 1):

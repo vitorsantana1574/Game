@@ -35,7 +35,7 @@ O HTML de cada prancha tem as animações funcionando. Abra no canvas para ver o
   - São 72 quadros numa volta inteira, de 5° em 5°.
   - Cada atlas tem 24 quadros (6 colunas × 4 linhas) de 336 × 448, num total de 2016 × 1792, dentro do limite de 2048.
   - Toque em `AnimatedSprite2D` a **18 quadros por segundo**: são 4 segundos por volta.
-- `arena_mundial.webp`: o fundo do herói e da cerimônia, 1920 × 1080.
+- `arena_mundial.webp`: o fundo do herói e da cerimônia, 1920 × 1080. No centro há um **globo holográfico**: linhas finas de latitude e longitude, continentes em pontos dourados, três anéis orbitais e as seis gemas das regiões.
 - Scripts do Blender em `tools/arte/blender/` (`trofeu_mundial.py`, `arena_mundial.py`), se precisar renderizar de novo.
   - Exemplo: `python3 trofeu_mundial.py saida.png 480 640 32 90` renderiza o quadro de 90°.
 

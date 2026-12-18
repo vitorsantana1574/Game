@@ -354,7 +354,7 @@ def mata():
   <div class="k" style="color:{OURO_CLARO};position:relative">Grande final · MD5 com fearless</div>
   <div class="entra voce" style="animation-delay:.55s,0s;margin-top:10px;width:500px;padding:16px 22px;border-radius:16px;border:1.5px solid {OURO};background:linear-gradient(180deg,rgba(58,42,14,.9),rgba(16,12,34,.95));box-shadow:0 0 50px rgba(242,196,107,.25);display:flex;align-items:center;gap:16px;position:relative">
    {brasao("COB", 64)}<div style="flex:1"><div class="bc" style="font-size:30px;font-weight:700;line-height:1">Cobalto</div><div style="font-size:13px;color:{SUAVE};margin-top:3px;white-space:nowrap">Brasil · 3-1 na suíça</div></div>
-   <div style="text-align:center"><div class="bc ouro" style="font-size:34px;font-weight:700">×</div><div style="font-size:12px;color:{OURO_CLARO};font-weight:600">dia 320</div></div>
+   <div style="text-align:center"><div class="bc ouro" style="font-size:34px;font-weight:700">×</div><div style="font-size:12px;color:{OURO_CLARO};font-weight:600;white-space:nowrap">dia 320</div></div>
    <div style="flex:1;text-align:right"><div class="bc" style="font-size:30px;font-weight:700;line-height:1;white-space:nowrap">Lobos de Gelo</div><div style="font-size:13px;color:{SUAVE};margin-top:3px">Nordhal · 3-0 na suíça</div></div>{brasao("LBG", 64)}
   </div>
   <div style="display:flex;gap:12px;margin-top:18px;position:relative"><button class="bo">Preparar a final</button><button class="b2">Campanha dos dois</button></div>
