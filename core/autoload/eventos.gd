@@ -99,6 +99,14 @@ signal serie_encerrada(serie: Dictionary)
 signal etapa_encerrada(resumo: Dictionary)
 ## Sua organização mudou de liga. motivo: "acesso" | "rebaixamento".
 signal liga_mudou(nivel: String, motivo: String)
+## O cansaço do técnico passou do ponto em que ele começa a render menos.
+signal tecnico_cansado(cansaco: int)
+## O técnico chegou a 100 de cansaço e saiu de férias forçadas (sem ele por "dias").
+signal tecnico_esgotado(dias: int, volta_no_dia: int)
+## Você mandou o técnico de férias.
+signal tecnico_saiu_de_ferias(dias: int, volta_no_dia: int)
+## O técnico voltou das férias, descansado (cansaço zerado).
+signal tecnico_voltou_das_ferias(forcadas: bool)
 ## O Mundial do ano foi montado (fim da etapa 2). estado = Jogo.estado_mundial().
 signal mundial_definido(estado: Dictionary)
 ## O Mundial passou de fase: "suica" | "mata_mata".

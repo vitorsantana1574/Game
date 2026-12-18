@@ -14,6 +14,8 @@ var _propostas: Array[String] = []
 
 
 var _torcida_mes: Array = []
+var _cansaco_mes: Array = []
+var _fas_mes: Array = []
 var _reputacao_mes: Array = []
 var _coletivas: int = 0
 var _respostas: Dictionary = {}
@@ -69,6 +71,9 @@ func _initialize() -> void:
 			dinheiro_minimo[time.id] = mini(int(dinheiro_minimo.get(time.id, time.dinheiro)), time.dinheiro)
 		if Calendario.dia_do_ano(c.dia) % 30 == 0:
 			_torcida_mes.append(int(round(float(SistemaClube.estado(c)["torcida"]))))
+			if c.organizacao.tecnico:
+				_cansaco_mes.append(roundi(c.organizacao.tecnico.cansaco) if not SistemaTecnicos.de_ferias(c.organizacao, c.dia) else -1)
+			_fas_mes.append(roundi(float(SistemaClube.estado(c)["fas"])))
 			_reputacao_mes.append(int(round(c.organizacao.reputacao)))
 		if Calendario.dia_do_ano(c.dia) == 360:
 			evolucao.append(_forca_media_por_liga(c))
@@ -105,6 +110,7 @@ func _montar_time(jogo: Node, c: Carreira) -> void:
 	falso.reputacao = 25.0
 	c.organizacao.tecnico = GeradorRivais.criar_tecnico(c, falso, rng)
 	c.organizacao.tecnico.contrato.dia_fim = 99999
+	jogo.definir_agenda("equilibrado")   # uso normal do treino (o cansaço do técnico depende dele)
 
 
 ## Mantém o seu time jogável: se alguém sair, contrata o melhor agente livre barato da posição.
@@ -213,6 +219,8 @@ func _relatorio_jogadores(c: Carreira) -> void:
 func _relatorio_clube(jogo: Node, c: Carreira) -> void:
 	print("\n== Vida do clube")
 	print("  torcida por mês: %s" % str(_torcida_mes))
+	print("  cansaço do técnico por mês (-1 = de férias): %s" % str(_cansaco_mes))
+	print("  fãs por mês: %s" % str(_fas_mes))
 	print("  reputação por mês: %s" % str(_reputacao_mes))
 	print("  coletivas abertas: %d · respostas: %s" % [_coletivas, str(_respostas)])
 	var satisfacao: Array = c.organizacao.elenco.map(func(j: Jogador) -> int: return int(round(j.satisfacao)))

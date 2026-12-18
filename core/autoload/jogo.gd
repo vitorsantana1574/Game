@@ -36,6 +36,7 @@ func resumo_carreira() -> Dictionary:
 		"nome": carreira.organizacao.nome,
 		"dinheiro": carreira.organizacao.dinheiro,
 		"reputacao": roundi(carreira.organizacao.reputacao),
+		"fas": roundi(float(carreira.clube.get("fas", SistemaClube.regras()["fas"]["inicial"]))),   # sem criar nada no save
 		"dificuldade": carreira.config.get("dificuldade", ""),
 		"nivel_liga": carreira.nivel_liga,
 		"dia": carreira.dia,
@@ -271,7 +272,7 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 		if SistemaTreino.indisposto(jogador, carreira.dia):
 			return _erro("titulares", "titular_indisposto", "%s está indispost%s hoje." % [jogador.apelido, Aparencia.pronomes(jogador.sexo())["fim"]])
 		meus[posicao] = jogador
-	var tecnico_meu: Tecnico = carreira.organizacao.tecnico
+	var tecnico_meu: Tecnico = SistemaTecnicos.efetivo(carreira.organizacao, carreira.dia)   # de férias: sem técnico
 	var meu_time: Dictionary = {"id": Organizacao.ID_JOGADOR, "nome": carreira.organizacao.nome, "jogadores": meus,
 		"qualidade": _qualidade_draft(tecnico_meu), "controlado": true,
 		"olheiro": int(tecnico_meu.atributos.get("olheiro", 0)) if tecnico_meu else 0,
@@ -283,7 +284,7 @@ func iniciar_draft(opcoes: Dictionary = {}) -> Dictionary:
 	if _draft_oficial:
 		var adversario: Organizacao = carreira.organizacao_por_id(GestaoLiga.adversario(compromisso))
 		GestaoRivais.escolher_titulares(adversario)
-		rival = PartidaOficial.time_para_draft(adversario, false)
+		rival = PartidaOficial.time_para_draft(adversario, false, carreira.dia)
 		var escolhe: String = GestaoLiga.quem_escolhe_lado(carreira, compromisso)
 		var quero_azul: bool = bool(opcoes.get("primeira_escolha", true)) if escolhe == Organizacao.ID_JOGADOR else false
 		_lado_jogador = "azul" if quero_azul else "vermelho"
@@ -321,7 +322,7 @@ func estado_draft() -> Dictionary:
 		var n: int = feitos[item["time"]][item["acao"]]
 		feitos[item["time"]][item["acao"]] = n + 1
 		passos.append({"acao": item["acao"], "time": item["time"], "campeao": lista[n] if n < lista.size() else ""})
-	var tecnico: Tecnico = carreira.organizacao.tecnico
+	var tecnico: Tecnico = SistemaTecnicos.efetivo(carreira.organizacao, carreira.dia)
 	var olheiro: int = int(tecnico.atributos.get("olheiro", 0)) if tecnico != null else 0
 	# Favoritos do rival: todos com olheiro a partir de 60; com 40 a 59, só os descobertos por acaso (mesma regra da IA).
 	var revela: bool = olheiro >= int(ConhecimentoOlheiro.regras()["revela_parcial"])
@@ -743,6 +744,13 @@ func _ligar_caixa() -> void:
 	Eventos.etapa_encerrada.connect(_cx_etapa_encerrada)
 	Eventos.mundial_definido.connect(_cx_mundial_definido)
 	Eventos.mundial_encerrado.connect(_cx_mundial_encerrado)
+	Eventos.tecnico_cansado.connect(func(cansaco: int) -> void:
+		_caixa("tecnico_cansado", {"tecnico": _nome_tecnico(), "sexo": _sexo_tecnico(), "cansaco": cansaco,
+			"dias": SistemaTecnicos.dias_de_ferias(carreira.organizacao.tecnico) if carreira else 0}))
+	Eventos.tecnico_esgotado.connect(func(dias: int, _volta: int) -> void:
+		_caixa("tecnico_esgotado", {"tecnico": _nome_tecnico(), "sexo": _sexo_tecnico(), "dias": dias}, "", "", {"dias": dias}))
+	Eventos.tecnico_voltou_das_ferias.connect(func(_forcadas: bool) -> void:
+		_caixa("tecnico_voltou_das_ferias", {"tecnico": _nome_tecnico(), "sexo": _sexo_tecnico()}))
 	Eventos.liga_mudou.connect(func(nivel: String, motivo: String) -> void:
 		_caixa("liga_mudou", {"texto": "Acesso à Liga Nacional!" if motivo == "acesso" else "Rebaixado para a Liga Regional", "nivel": nivel.capitalize()}))
 	Eventos.premio_recebido.connect(func(valor: int, descricao: String) -> void: _caixa("premio_recebido", {"descricao": descricao, "valor": _reais(valor)}))
@@ -835,6 +843,14 @@ func _cx_etapa_encerrada(_r: Dictionary) -> void:
 		return
 	var h: Array = carreira.organizacao.historico
 	_caixa("etapa_encerrada", {"texto": "Você terminou em %dº." % int(h[-1]["posicao"]) if not h.is_empty() else "A etapa terminou."})
+
+
+func _sexo_tecnico() -> String:
+	return carreira.organizacao.tecnico.sexo() if carreira and carreira.organizacao.tecnico else "masculino"
+
+
+func _nome_tecnico() -> String:
+	return carreira.organizacao.tecnico.nome if carreira and carreira.organizacao.tecnico else "O técnico"
 
 
 func _cx_mundial_definido(estado: Dictionary) -> void:
@@ -1422,7 +1438,36 @@ func listar_candidatos_tecnico() -> Array[Dictionary]:
 func tecnico_atual() -> Dictionary:
 	if carreira == null or carreira.organizacao.tecnico == null:
 		return {}
-	return carreira.organizacao.tecnico.resumo(carreira.dia)
+	var time: Organizacao = carreira.organizacao
+	var resumo: Dictionary = time.tecnico.resumo(carreira.dia)
+	var f: Dictionary = time.convivencia.get("tecnico_ferias", {})
+	resumo["ferias"] = {} if f.is_empty() else {"inicio": int(f["inicio"]), "volta_no_dia": int(f["ate"]) + 1, "forcadas": bool(f.get("forcadas", false))}
+	resumo["rendimento"] = roundi(SistemaTecnicos.rendimento(time.tecnico) * 100.0)
+	resumo["dias_de_ferias"] = SistemaTecnicos.dias_de_ferias(time.tecnico)
+	resumo["treinando"] = SistemaTreino.tecnico_treinando(time, carreira.dia)
+	return resumo
+
+
+## Manda o técnico de férias agora. Os dias são proporcionais ao cansaço (até 1 mês); na volta, o cansaço zera.
+## Enquanto isso o time fica sem ele (bônus de Macro, Conhecimento, Olheiro e treino), e o salário segue normal.
+## Retorno: {"ok", "dias", "volta_no_dia"}.
+func tirar_ferias_tecnico() -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var time: Organizacao = carreira.organizacao
+	if time.tecnico == null:
+		return _erro("tecnico", "sem_tecnico", "O time não tem técnico.")
+	if SistemaTecnicos.de_ferias(time, carreira.dia):
+		return _erro("tecnico", "ja_de_ferias", "O técnico já está de férias.")
+	if SistemaTreino.tecnico_treinando(time, carreira.dia):
+		return _erro("tecnico", "treinando", "O técnico está treinando. Espere ele voltar.")
+	if time.tecnico.cansaco < 1.0:
+		return _erro("tecnico", "sem_cansaco", "O técnico está descansado e não precisa de férias.")
+	var dias: int = SistemaTecnicos.dias_de_ferias(time.tecnico)
+	time.convivencia["tecnico_ferias"] = {"inicio": carreira.dia, "ate": carreira.dia + dias - 1, "forcadas": false}
+	Eventos.tecnico_saiu_de_ferias.emit(dias, carreira.dia + dias)
+	return {"ok": true, "dias": dias, "volta_no_dia": carreira.dia + dias}
 
 
 # --- Etapa 2: ações ----------------------------------------------------------
@@ -1561,6 +1606,7 @@ func contratar_tecnico(candidato_id: String, duracao_meses: int) -> Dictionary:
 			contrato.multa_rescisoria = tecnico.salario_pedido * int(Dados.contratos()["multa_padrao_meses"])
 			tecnico.contrato = contrato
 			carreira.organizacao.tecnico = tecnico
+			carreira.organizacao.convivencia.erase("tecnico_ferias")
 			carreira.candidatos_tecnico.clear()
 			# Agenda ainda vazia: o técnico novo monta a semana (o gestor pode mudar quando quiser).
 			if SistemaTreino.agenda_vazia(carreira.organizacao):
@@ -1584,6 +1630,7 @@ func dispensar_tecnico() -> Dictionary:
 		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para pagar a rescisão (R$ %s)." % Negociacao._formatar(custo))
 	_mudar_dinheiro(-custo, "Rescisão do técnico %s" % tecnico.nome, "rescisao")
 	carreira.organizacao.tecnico = null
+	carreira.organizacao.convivencia.erase("tecnico_ferias")
 	Eventos.tecnico_saiu.emit(tecnico.resumo(carreira.dia), "dispensado")
 	return {"ok": true, "custo": custo}
 
@@ -1934,6 +1981,8 @@ func treinar_tecnico(atributo: String, dias: int) -> Dictionary:
 		return _erro("tecnico", "sem_tecnico", "O time não tem técnico.")
 	if SistemaTreino.tecnico_treinando(time, carreira.dia):
 		return _erro("tecnico", "ja_treinando", "O técnico já está treinando.")
+	if SistemaTecnicos.de_ferias(time, carreira.dia):
+		return _erro("tecnico", "de_ferias", "O técnico está de férias.")
 	if not atributo in Tecnico.ATRIBUTOS:
 		return _erro("atributo", "atributo_invalido", "Atributo do técnico desconhecido.")
 	if not r["opcoes"].has(str(dias)):
@@ -2196,6 +2245,7 @@ func _processar_contratos() -> void:
 	if tecnico and tecnico.contrato:
 		if carreira.dia > tecnico.contrato.dia_fim:
 			carreira.organizacao.tecnico = null
+			carreira.organizacao.convivencia.erase("tecnico_ferias")
 			_limpar_avisos(tecnico.id)
 			Eventos.tecnico_saiu.emit(tecnico.resumo(carreira.dia), "contrato_encerrado")
 		else:

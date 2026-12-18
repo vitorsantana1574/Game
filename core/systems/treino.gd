@@ -126,7 +126,9 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 	var avisos: Array[Dictionary] = []
 	var custo: int = 0
 	var jogo_hoje: bool = not GestaoLiga.compromisso_pendente(carreira).is_empty()
+	SistemaTecnicos.conferir_ferias(carreira, avisos)
 	var f_tecnico: float = fator_tecnico_do_time(time, dia)
+	var turnos_treinados: int = 0
 	var disponiveis: int = 0
 	for jogador: Jogador in time.elenco:
 		if not indisposto(jogador, dia):
@@ -148,12 +150,15 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 				if atividade == "interna":
 					tem_interna = true
 				custo += aplicar_atividade(time, jogador, atividade, dia, f_tecnico)
+				if regras()["atividades"][atividade]["tipo"] == "treino":
+					turnos_treinados += 1
 		_noite(jogador)
 		_sortear_indisposicao(carreira, jogador, dia, avisos)
 		_conferir_promessa(jogador, dia, avisos)
 	if tem_interna:
 		_duelos_da_interna(carreira, time, dia, avisos)
 	_conferir_tecnico_treinando(carreira, time, dia, avisos)
+	SistemaTecnicos.cansar(carreira, SistemaTecnicos.cansaco_do_treino(turnos_treinados, time.elenco.size()), avisos)
 	if dia_da_semana(dia) == 6:
 		_fechar_semana(carreira, time, dia, avisos)
 	if (dia - 1) % Dados.dias_por_mes() == 0 and dia > 1:
@@ -162,10 +167,11 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 
 
 ## Fator do técnico no treino: enquanto ele está fora treinando, o time treina como se não tivesse técnico.
+## De férias, também; cansado demais, rende menos (SistemaTecnicos.efetivo).
 static func fator_tecnico_do_time(time: Organizacao, dia: int) -> float:
 	if tecnico_treinando(time, dia):
 		return float(regras()["tecnico_treino"]["fator_time"])
-	return SistemaEvolucao.fator_tecnico(time.tecnico)
+	return SistemaEvolucao.fator_tecnico(SistemaTecnicos.efetivo(time, dia))
 
 
 static func tecnico_treinando(time: Organizacao, dia: int) -> bool:

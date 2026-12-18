@@ -237,6 +237,8 @@ static func montar(carreira: Carreira, campeao_nacional: String, ano: int) -> Ar
 	carreira.mundial = liga
 	# Bônus de classificação para o Mundial previsto nos contratos.
 	var brasileiro: Organizacao = carreira.organizacao_por_id(campeao_nacional)
+	if brasileiro and brasileiro.eh_jogador():
+		SistemaClube.salto_de_fas(carreira, "mundial_classificado")
 	if brasileiro:
 		var bonus: int = 0
 		for jogador: Jogador in brasileiro.elenco:
@@ -567,6 +569,7 @@ static func _encerrar(carreira: Carreira, liga: Liga, final: Dictionary, avisos:
 			float(Dados.liga()["reputacao"]["maxima"]))
 		if time.eh_jogador():
 			SistemaClube.mudar_torcida(carreira, float(r["torcida"].get(fase, 0)))
+			SistemaClube.salto_de_fas(carreira, "mundial_campeao" if fase == "campeao" else "")
 			if fase == "campeao":
 				SistemaTreino.titulo(carreira)
 				GestaoLiga._pagar_bonus_titulo(carreira, time, 1, avisos)

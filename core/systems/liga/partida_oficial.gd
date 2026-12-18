@@ -6,11 +6,12 @@ extends RefCounted
 
 
 ## Time no formato do Draft. olheiro e qualidade vêm do técnico (sem técnico: qualidade mínima e olheiro 0).
-static func time_para_draft(time: Organizacao, controlado: bool) -> Dictionary:
+## dia: para levar em conta férias e cansaço do técnico (-1: o técnico como está).
+static func time_para_draft(time: Organizacao, controlado: bool, dia: int = -1) -> Dictionary:
 	var jogadores: Dictionary = {}
 	for posicao: String in Draft.POSICOES:
 		jogadores[posicao] = time.jogador_por_id(str(time.titulares.get(posicao, "")))
-	var tecnico: Tecnico = time.tecnico
+	var tecnico: Tecnico = time.tecnico if dia < 0 else SistemaTecnicos.efetivo(time, dia)
 	var qualidade: float = float(Dados.draft()["ia"]["qualidade_sem_tecnico"])
 	if tecnico != null:
 		qualidade = clampf((float(tecnico.atributos.get("macro", 50)) + float(tecnico.atributos.get("conhecimento", 50))) / 200.0, 0.0, 1.0)
@@ -42,8 +43,8 @@ static func jogar(carreira: Carreira, time_a: Organizacao, time_b: Organizacao, 
 	var pode_vermelho: bool = pode_jogar(lado_vermelho)
 	if not pode_azul or not pode_vermelho:
 		return wo(lado_azul.id, lado_vermelho.id, lado_vermelho.id if not pode_azul and pode_vermelho else lado_azul.id)
-	var azul_draft: Dictionary = time_para_draft(lado_azul, false)
-	var vermelho_draft: Dictionary = time_para_draft(lado_vermelho, false)
+	var azul_draft: Dictionary = time_para_draft(lado_azul, false, carreira.dia)
+	var vermelho_draft: Dictionary = time_para_draft(lado_vermelho, false, carreira.dia)
 	var bloqueios: Dictionary = {"azul": indisponiveis.get(lado_azul.id, []), "vermelho": indisponiveis.get(lado_vermelho.id, [])}
 	var draft: Draft = Draft.criar(azul_draft, vermelho_draft, carreira.forcas_patch, semente, bloqueios)
 	draft.dia = carreira.dia

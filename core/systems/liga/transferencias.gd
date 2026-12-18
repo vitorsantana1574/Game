@@ -302,7 +302,8 @@ static func _candidatos(carreira: Carreira, time: Organizacao, posicao: String, 
 	var r: Dictionary = regras()
 	if melhora_minima < 0.0:
 		melhora_minima = float(r["melhora_minima"])
-	var olheiro: int = int(time.tecnico.atributos.get("olheiro", 0)) if time.tecnico else 0
+	var tecnico: Tecnico = SistemaTecnicos.efetivo(time, carreira.dia)
+	var olheiro: int = int(tecnico.atributos.get("olheiro", 0)) if tecnico else 0
 	var nivel: String = carreira.liga_do_time(time.id)
 	var teto: int = GestaoRivais.teto_folha(time, nivel)
 	var caixa: int = orcamento(time)

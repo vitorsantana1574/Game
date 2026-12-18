@@ -30,7 +30,25 @@ static func estado(carreira: Carreira) -> Dictionary:
 		c["contador_mensagens"] = 0
 	if not c.has("coletiva"):
 		c["coletiva"] = {}
+	if not c.has("fas"):
+		c["fas"] = float(regras()["fas"]["inicial"])
+		c["fas_mes"] = c["fas"]
 	return c
+
+
+## Alvo de fãs: cresce com o quadrado da reputação, com a torcida e com a liga.
+static func alvo_de_fas(carreira: Carreira) -> float:
+	var r: Dictionary = regras()["fas"]
+	var rep: float = carreira.organizacao.reputacao
+	var torcida: float = float(estado(carreira)["torcida"])
+	var liga: float = float(r["liga"].get(carreira.liga_do_time(Organizacao.ID_JOGADOR), 1.0))
+	return float(r["base"]) + rep * rep * float(r["por_reputacao2"]) * (1.0 + torcida / 100.0) * liga
+
+
+## Salto de fãs na hora (título, acesso, Mundial): fração dos fãs atuais.
+static func salto_de_fas(carreira: Carreira, motivo: String) -> void:
+	var c: Dictionary = estado(carreira)
+	c["fas"] = float(c["fas"]) * (1.0 + float(regras()["fas"]["salto"].get(motivo, 0.0)))
 
 
 # --- Dia a dia ---------------------------------------------------------------------------------
@@ -54,6 +72,8 @@ static func fechar_mes(carreira: Carreira) -> void:
 	elif float(c["torcida"]) <= float(r["reputacao_baixa"]):
 		time.reputacao = clampf(time.reputacao - float(r["reputacao_mes"]), 0.0, 100.0)
 	c["torcida_mes"] = c["torcida"]
+	c["fas_mes"] = c["fas"]
+	c["fas"] = float(c["fas"]) + (alvo_de_fas(carreira) - float(c["fas"])) * float(regras()["fas"]["aproximacao"])
 
 
 static func mudar_torcida(carreira: Carreira, delta: float) -> void:
@@ -102,6 +122,7 @@ static func fim_de_etapa(carreira: Carreira, liga: Liga, colocacao: int) -> void
 	var r: Dictionary = regras()["torcida"]
 	if colocacao == 1:
 		mudar_torcida(carreira, float(r["titulo"]))
+		salto_de_fas(carreira, "titulo")
 	elif colocacao == 2:
 		mudar_torcida(carreira, float(r["vice"]))
 	var melhor: Dictionary = {}
@@ -117,6 +138,7 @@ static func mudou_de_liga(carreira: Carreira, subiu: bool) -> void:
 	mudar_torcida(carreira, float(regras()["torcida"]["acesso" if subiu else "rebaixamento"]))
 	if subiu:
 		c["memoria"]["acessos"] = int(c["memoria"]["acessos"]) + 1
+		salto_de_fas(carreira, "acesso")
 
 
 ## Jogador que deixou o clube (venda, dispensa, fim de contrato, aposentadoria).
@@ -414,7 +436,8 @@ static func memoria_publica(carreira: Carreira) -> Dictionary:
 	return {"nome": time.nome, "etapas_disputadas": time.historico.size(), "titulos": titulos, "acessos": int(memoria["acessos"]),
 		"temporadas": temporadas, "recordes": recordes, "ex_jogadores": ex,
 		"torcida": {"valor": int(round(float(c["torcida"]))), "variacao_mes": int(round(float(c["torcida"]) - float(c["torcida_mes"])))},
-		"reputacao": int(round(time.reputacao))}
+		"reputacao": int(round(time.reputacao)),
+		"fas": {"valor": roundi(float(c["fas"])), "variacao_mes": roundi(float(c["fas"]) - float(c["fas_mes"]))}}
 
 
 # --- Relatório do olheiro ----------------------------------------------------------------------
@@ -424,7 +447,8 @@ static func memoria_publica(carreira: Carreira) -> Dictionary:
 ## Nunca mostra o que o rival sabe de você.
 static func relatorio(carreira: Carreira, time: Organizacao) -> Dictionary:
 	var r: Dictionary = regras()["relatorio"]
-	var olheiro: int = int(carreira.organizacao.tecnico.atributos.get("olheiro", 0)) if carreira.organizacao.tecnico else 0
+	var tecnico: Tecnico = SistemaTecnicos.efetivo(carreira.organizacao, carreira.dia)
+	var olheiro: int = int(tecnico.atributos.get("olheiro", 0)) if tecnico else 0
 	var semente: int = hash([Organizacao.ID_JOGADOR, carreira.dia / 7])
 	var liga: Liga = carreira.ligas.get(carreira.liga_do_time(time.id))
 	if SistemaMundial.em_andamento(carreira) and carreira.mundial.times.has(time.id):

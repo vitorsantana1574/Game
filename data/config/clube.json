@@ -47,6 +47,15 @@
 		"_comentario": "Líderes da liga na etapa. KDA só conta quem jogou pelo menos metade das rodadas jogadas.",
 		"quantos": 3
 	},
+	"fas": {
+		"_comentario": "Número de fãs do clube (decisão do dono, 18/12: a reputação mexe nos fãs). Todo mês os fãs andam 'aproximacao' do caminho até o alvo = base + reputação² × por_reputacao² × (1 + torcida/100) × multiplicador da liga. Títulos e campanhas dão um salto na hora.",
+		"inicial": 1500,
+		"base": 500,
+		"por_reputacao2": 12,
+		"liga": {"regional": 1.0, "nacional": 2.0},
+		"aproximacao": 0.15,
+		"salto": {"titulo": 0.10, "acesso": 0.05, "mundial_classificado": 0.08, "mundial_campeao": 0.30}
+	},
 	"torcida": {
 		"_comentario": "Termômetro de fãs do time do jogador, de 0 a 100. Até a Fase 2 só mexe na reputação, de leve, no fechamento do mês.",
 		"inicial": 30,
@@ -355,6 +364,21 @@
 				"categoria": "liga",
 				"titulo": "Fim da etapa",
 				"texto": "{texto}"
+			},
+			"tecnico_cansado": {
+				"categoria": "elenco",
+				"titulo": "{tecnico} está cansad{fim}",
+				"texto": "Com {cansaco}% de cansaço, {ele} já rende menos. Férias agora levariam {dias} dias."
+			},
+			"tecnico_esgotado": {
+				"categoria": "elenco",
+				"titulo": "{tecnico} se esgotou",
+				"texto": "Sem forças para continuar, {ele} sai de férias por {dias} dias. Até a volta, o time fica sem técnico."
+			},
+			"tecnico_voltou_das_ferias": {
+				"categoria": "elenco",
+				"titulo": "{tecnico} voltou das férias",
+				"texto": "Descansad{fim} e pront{fim} para trabalhar."
 			},
 			"mundial_definido": {
 				"categoria": "liga",

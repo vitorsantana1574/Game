@@ -26,5 +26,18 @@
 		"referencia": 50,
 		"expoente": 1.8,
 		"minimo": 1500
+	},
+	"_comentario_cansaco": "Cansaço do técnico (decisões do dono em 18/12). Sobe a cada dia de treino (na proporção dos turnos treinados pelo elenco) e a cada jogo oficial, mais nos playoffs e no Mundial; calibrado (18/12, agenda equilibrada) para chegar a 100 em cerca de 10 meses. Só cai com férias. Acima de 'limiar_efeito', o rendimento dele (bônus de Macro, Conhecimento no draft, Olheiro e efeito no treino) cai até 'rendimento_no_maximo' em 100. Férias: até 'ferias_max_dias' dias, proporcionais ao cansaço (menos cansado, menos dias). Se chegar a 100, ele se esgota e sai sozinho por 'esgotado_dias' dias. Salário pago normalmente nas férias.",
+	"cansaco": {
+		"treino_dia_cheio": 0.36,
+		"jogo": 1.0,
+		"jogo_playoff": 1.5,
+		"jogo_mundial": 2.2,
+		"limiar_efeito": 60,
+		"rendimento_no_maximo": 0.6,
+		"ferias_max_dias": 30,
+		"ferias_minimo_dias": 3,
+		"esgotado_em": 100,
+		"esgotado_dias": 60
 	}
 }

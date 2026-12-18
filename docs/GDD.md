@@ -680,14 +680,23 @@ Fase de banimentos e escolhas antes de cada partida.
 - O técnico tem **cansaço**, que **não pode ser treinado**.
 - O cansaço **só se recupera com férias**.
 - **Durante as férias o time fica sem o técnico:** sem o bônus de Macro e sem o Conhecimento dele. Tirar férias entre temporadas é seguro; no meio dos playoffs, é um risco.
-- Efeitos exatos do cansaço e duração das férias: **[A DEFINIR]**
+- **Decidido em 18/12 (implementado):**
+  - O cansaço (0 a 100) **sobe a cada treino**, na proporção dos turnos que o elenco treinou no dia, e **a cada jogo oficial**, mais nos playoffs e ainda mais no Mundial. Na agenda equilibrada, chega a 100 em **cerca de 10 meses**.
+  - **Férias de até 1 mês**, proporcionais ao cansaço: quanto menos cansado, menos dias (50% de cansaço = 15 dias; mínimo de 3). Na volta, o cansaço zera.
+  - **Se chegar a 100, ele se esgota:** sai sozinho por **2 meses**.
+  - O **salário é pago normalmente** nas férias, como o dos jogadores.
+  - **Efeito do cansaço (escolha do Claude, ajustável):** até 60, nada muda; de 60 a 100, o rendimento dele (bônus de Macro, Conhecimento no draft, Olheiro e efeito no treino) cai em linha reta até 60%. O jogo avisa quando ele passa de 60.
+  - Valores em `data/config/tecnicos.json` (`cansaco`).
 
 ## 8.9 Reputação da organização
 
 - A organização tem uma **reputação**.
 - **Sobe** com títulos e bons resultados; **cai** com salários atrasados.
 - Reputação alta atrai **técnicos melhores** nos anúncios.
-- Outros efeitos (jogadores, patrocinadores, fãs) e como é exibida: **[A DEFINIR]**
+- **Decidido em 18/12:** a reputação também muda **patrocinadores**, **facilita contratos**, traz **convites para eventos** e outras **aleatoriedades**, e mexe no **número de fãs**.
+  - **Contratos (já implementado):** o jogador cobra mais para vir a um clube com reputação abaixo da fama dele.
+  - **Fãs (implementado em 18/12):** começam em 1.500. Todo mês andam 15% do caminho até um alvo que cresce com o quadrado da reputação, com a torcida e com a liga (a Nacional dobra). Título (+10%), acesso (+5%), classificação para o Mundial (+8%) e título mundial (+30%) dão um salto na hora. Simulação: de 1.500 para cerca de 12 mil em dois anos de Regional com reputação 15 a 20. Uma reputação 40 na Nacional mira mais de 60 mil.
+  - **Patrocinadores e eventos:** formato em decisão (ver as propostas de 18/12).
 
 ## 8.10 Competições
 
@@ -769,12 +778,14 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 
 **5. Extras**
 - **Bootcamp antes do torneio:** gastar dinheiro para treinar fora e se adaptar ao meta do mundial.
-- **Viagem e fuso horário:** cansam os jogadores e afetam a energia nos primeiros dias.
-- **Meta do mundial:** costuma vir num patch especial; o Conhecimento do técnico conta muito.
+- ~~**Viagem e fuso horário:** cansam os jogadores e afetam a energia nos primeiros dias.~~ Descartado em 18/12.
+- **Meta do mundial:** o mesmo patch do segundo semestre (sem patch especial, decisão de 18/12); o Conhecimento do técnico conta muito.
 - **Prêmios individuais (implementado):** MVP do torneio (melhor nota média com pelo menos 3 jogos) e seleção do Mundial (o melhor de cada posição).
 - **Premiação (decidida em 10/12, escala grande), pela fase em que o time parou:** play-in R$ 15.000 · suíça R$ 30.000 · quartas R$ 60.000 · semifinal R$ 100.000 · vice R$ 180.000 · campeão R$ 350.000 (cerca de um ano de verba da Nacional). Reputação: +3 na suíça, +5 nas quartas, +7 na semifinal, +10 para o vice e +15 para o campeão. A torcida sobe na mesma medida.
 - **Bônus de classificação** previsto nos contratos é pago quando o time se classifica.
-- **Ainda não implementados:** bootcamp, viagem e fuso, e patch especial do Mundial (precisam de decisão de valores).
+- **Viagem e fuso: não entram** (decisão do dono, 18/12: muitos detalhes para o jogador lembrar).
+- **Patch especial do Mundial: não entra** (decisão do dono, 18/12: inutilizaria o patch que o time está treinando).
+- **Bootcamp:** valores em decisão (ver as propostas de 18/12).
 
 ## 8.11 Contratos e transferências
 

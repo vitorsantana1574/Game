@@ -90,7 +90,7 @@ static func _jogar_pendentes(carreira: Carreira, avisos: Array[Dictionary]) -> v
 			if do_jogador:
 				SistemaTreino.resultado_oficial(carreira, jogo["resultado"]["vencedor"] == Organizacao.ID_JOGADOR)
 				avisos.append({"sinal": "jogo_automatico", "args": [jogo_publico(carreira, liga, jogo)]})
-			_registrar_resultado(carreira, liga, jogo["resultado"], do_jogador)
+			_registrar_resultado(carreira, liga, jogo["resultado"], do_jogador, false, avisos)
 		_atualizar_fase_de_liga(carreira, liga, avisos)
 		_jogar_series_pendentes(carreira, liga, avisos)
 		if not jogados.is_empty():
@@ -118,7 +118,7 @@ static func _jogar_series_pendentes(carreira: Carreira, liga: Liga, avisos: Arra
 			var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
 			if do_jogador:
 				SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
-			_registrar_resultado(carreira, liga, resultado_serie, do_jogador)
+			_registrar_resultado(carreira, liga, resultado_serie, do_jogador, true, avisos)
 			SistemaLiga.registrar_jogo_serie(serie, resultado_serie)
 		if do_jogador:
 			avisos.append({"sinal": "jogo_automatico", "args": [serie_publica(carreira, serie)]})
@@ -126,7 +126,10 @@ static func _jogar_series_pendentes(carreira: Carreira, liga: Liga, avisos: Arra
 
 ## Depois de um jogo oficial: a vida do clube (se for do jogador) e o acumulado da etapa, nessa ordem
 ## (as linhas de estatística saem do resultado ao serem somadas).
-static func _registrar_resultado(carreira: Carreira, liga: Liga, resultado: Dictionary, do_jogador: bool) -> void:
+static func _registrar_resultado(carreira: Carreira, liga: Liga, resultado: Dictionary, do_jogador: bool, serie: bool = false,
+		avisos: Array[Dictionary] = []) -> void:
+	if do_jogador:
+		SistemaTecnicos.cansar(carreira, SistemaTecnicos.cansaco_do_jogo(liga, serie), avisos)
 	if do_jogador:
 		SistemaClube.jogo_do_jogador(carreira, liga, resultado)
 	Estatisticas.somar(liga, resultado)
@@ -268,7 +271,7 @@ static func registrar_jogo_do_jogador(carreira: Carreira, resultado: Dictionary)
 	if compromisso.is_empty():
 		return avisos
 	SistemaTreino.resultado_oficial(carreira, resultado["vencedor"] == Organizacao.ID_JOGADOR)
-	_registrar_resultado(carreira, compromisso["liga"], resultado, true)
+	_registrar_resultado(carreira, compromisso["liga"], resultado, true, compromisso.has("serie"), avisos)
 	if compromisso.has("jogo"):
 		compromisso["jogo"]["resultado"] = resultado
 		avisos.append({"sinal": "rodada_jogada", "args": [(compromisso["liga"] as Liga).nivel]})

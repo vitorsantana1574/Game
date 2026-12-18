@@ -920,6 +920,31 @@ Os sinais de sempre continuam: `dia_de_jogo`, `serie_encerrada`, `jogo_automatic
 
 **Prêmios (fase em que o time parou):** play-in R$ 15 mil · suíça R$ 30 mil · quartas R$ 60 mil · semifinal R$ 100 mil · vice R$ 180 mil · campeão R$ 350 mil. A reputação e a torcida também sobem; o título vale +15 nas duas. Ao se classificar, o clube paga o "bônus de Mundial" previsto nos contratos. **Vencer o Mundial no Difícil desbloqueia o Pesadelo.**
 
+## 2.13 Cansaço e férias do técnico; fãs — **[PRONTO]** (18/12)
+
+Decisões do dono em 18/12. Valores em `data/config/tecnicos.json` (`cansaco`) e `data/config/clube.json` (`fas`).
+
+### Técnico
+
+| Função | Retorno |
+|---|---|
+| `Jogo.tecnico_atual()` | Ganhou `"ferias"` (`{}` ou `{"inicio", "volta_no_dia", "forcadas"}`), `"rendimento"` (100 até 60 de cansaço; cai até 60 em 100 de cansaço), `"dias_de_ferias"` (quantos dias ele precisaria se saísse agora) e `"treinando"`. `"cansaco"` (0 a 100) já existia. |
+| `Jogo.tirar_ferias_tecnico()` | `{"ok", "dias", "volta_no_dia"}`. Dias proporcionais ao cansaço (até 30; mínimo 3). Erros: `tecnico`/`sem_tecnico`, `ja_de_ferias`, `treinando`, `sem_cansaco`. |
+| `Jogo.treinar_tecnico(...)` | Novo erro `tecnico`/`de_ferias`. |
+
+**De férias**, o time fica sem técnico em tudo: draft (qualidade e Olheiro), bônus de Macro na partida, relatório do olheiro e treino. Ele não cansa mais, o salário segue na folha e, na volta, o cansaço zera. **Esgotado** (100), ele sai sozinho por 60 dias. Contratar outro técnico ou dispensar o atual encerra as férias.
+
+**Sinais:** `tecnico_cansado(cansaco)` (passou de 60), `tecnico_esgotado(dias, volta_no_dia)`, `tecnico_saiu_de_ferias(dias, volta_no_dia)`, `tecnico_voltou_das_ferias(forcadas)`. Na caixa chegam `"tecnico_cansado"`, `"tecnico_esgotado"` e `"tecnico_voltou_das_ferias"`, com o texto concordando com o sexo.
+
+**Sugestão de tela:** na ficha do técnico, uma barra de cansaço com a marca dos 60, o rendimento, e o botão "Mandar de férias (N dias)". Durante as férias, um selo "De férias até dia X" na sede e no draft.
+
+### Fãs
+
+- `Jogo.resumo_carreira()` ganhou `"fas"` (número inteiro).
+- `Jogo.memoria_do_clube()` ganhou `"fas": {"valor", "variacao_mes"}`.
+- Os fãs mudam no fim de cada mês, puxados pela reputação, pela torcida e pela liga, e dão saltos com título, acesso e Mundial.
+- **Pode mostrar o número** (é o "tamanho" do clube; a reputação continua sendo o número de 0 a 100).
+
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 
 Resumo dos modelos. Os campos exatos serão listados aqui quando cada modelo for implementado.
