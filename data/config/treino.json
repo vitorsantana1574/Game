@@ -356,5 +356,15 @@
 		"recusas_para_banco": 2,
 		"banco_prolongado": -3,
 		"satisfacao_reserva_venceu": 2
+	},
+	"_comentario_bootcamp": "Bootcamp (decisão do dono, 18/12): 7 dias de treino concentrado fora, R$ 3.000 por pessoa (elenco + técnico). Treinos rendem +50% na semana e o elenco termina com energia cheia. Um por janela por ano: na pausa de junho e antes do Mundial (só para quem se classificou). 'ultimo_inicio': último dia do ano para começar sem pegar jogo oficial.",
+	"bootcamp": {
+		"dias": 7,
+		"custo_por_pessoa": 3000,
+		"bonus_treino": 0.5,
+		"janelas": [
+			{"id": "junho", "nome": "Pausa do meio do ano", "inicio": 151, "ultimo_inicio": 178},
+			{"id": "mundial", "nome": "Antes do Mundial", "inicio": 294, "ultimo_inicio": 301, "so_classificado": true}
+		]
 	}
 }

@@ -172,5 +172,7 @@
 		"nome": "Time de treino",
 		"variacao_qualidade": 6,
 		"qualidade_tecnico": 0.5
-	}
+	},
+	"_comentario_meta": "Leitura do meta (decisão do dono, 18/12): o jogador nunca vê a força, só setas 'em alta', 'estável' e 'em baixa' dos campeões já estudados. Classificação pela força do patch (limites). O técnico estuda todo dia: descobre 'por_dia_com_100' campeões por dia com Conhecimento 100 (proporcional abaixo; o Conhecimento que vale é o de hoje, com cansaço). Acerta a leitura com chance 'precisao_base' + Conhecimento × 'precisao_por_ponto'; quando erra, mostra a categoria vizinha. Campeão que o elenco usa em treino ou jogo oficial em 'dias_de_uso_para_revelar' dias diferentes do patch é revelado certo (calibrado em 18/12: com 1 dia, o elenco descobria o patch inteiro em dois meses). A cada patch novo, tudo volta a ser desconhecido (a leitura antiga fica como 'patch anterior').",
+	"meta": {"alta_a_partir_de": 1.035, "baixa_ate": 0.965, "por_dia_com_100": 1.2, "precisao_base": 0.55, "precisao_por_ponto": 0.004, "dias_de_uso_para_revelar": 3}
 }

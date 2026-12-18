@@ -365,6 +365,28 @@
 				"titulo": "Fim da etapa",
 				"texto": "{texto}"
 			},
+			"patrocinio_propostas": {
+				"categoria": "financas",
+				"titulo": "Propostas de patrocínio",
+				"texto": "{quantas} marcas querem patrocinar o clube. A melhor oferece {melhor} por mês.",
+				"pede_resposta": true
+			},
+			"patrocinio_encerrado": {
+				"categoria": "financas",
+				"titulo": "Fim do patrocínio da {marca}",
+				"texto": "O contrato acabou. Novas propostas chegam na próxima pausa."
+			},
+			"evento": {
+				"categoria": "clube",
+				"titulo": "{titulo}",
+				"texto": "{texto}",
+				"pede_resposta": true
+			},
+			"bootcamp_encerrado": {
+				"categoria": "elenco",
+				"titulo": "Fim do bootcamp",
+				"texto": "Uma semana de treino concentrado. O elenco volta com energia cheia."
+			},
 			"tecnico_cansado": {
 				"categoria": "elenco",
 				"titulo": "{tecnico} está cansad{fim}",

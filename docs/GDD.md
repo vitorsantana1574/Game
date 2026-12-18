@@ -619,7 +619,11 @@ Fase de banimentos e escolhas antes de cada partida.
 - **A força de cada campeão no patch NÃO é mostrada.** O meta precisa ser descoberto e aprendido:
   - com **treinos**, numa fase de treinamento; e/ou
   - pelo **técnico, que precisa estudar e treinar o meta**. Um técnico atualizado com o meta orienta melhor o draft.
-- Detalhes de como o conhecimento do meta é exibido e evolui: **[A DEFINIR]**
+- **Decidido em 18/12 (implementado): setas do técnico.** No draft, cada campeão já estudado mostra **em alta**, **estável** ou **em baixa**, nunca um número.
+  - O técnico estuda o meta todo dia: com Conhecimento 100, cerca de 1,2 campeão por dia (o elenco inteiro do patch em umas 6 semanas). Com Conhecimento 50, a metade. De férias ele não estuda.
+  - A leitura do técnico **pode errar**: acerta cerca de 95% com Conhecimento 100 e 75% com 50.
+  - **Jogar o campeão revela ele, sempre certo:** em 3 dias diferentes do patch, em treino (X1, farm, partida interna) ou em jogo oficial. Calibrado: com um técnico mediano, o time conhece o patch inteiro em uns 3 meses (o patch dura 6).
+  - **A cada patch novo tudo volta a ser desconhecido** (é o "Conhecimento cai a cada patch" da seção 8.8). A leitura antiga fica visível como "patch anterior".
 
 ### 8.7.1 Implementação do draft (25/11)
 
@@ -696,7 +700,8 @@ Fase de banimentos e escolhas antes de cada partida.
 - **Decidido em 18/12:** a reputação também muda **patrocinadores**, **facilita contratos**, traz **convites para eventos** e outras **aleatoriedades**, e mexe no **número de fãs**.
   - **Contratos (já implementado):** o jogador cobra mais para vir a um clube com reputação abaixo da fama dele.
   - **Fãs (implementado em 18/12):** começam em 1.500. Todo mês andam 15% do caminho até um alvo que cresce com o quadrado da reputação, com a torcida e com a liga (a Nacional dobra). Título (+10%), acesso (+5%), classificação para o Mundial (+8%) e título mundial (+30%) dão um salto na hora. Simulação: de 1.500 para cerca de 12 mil em dois anos de Regional com reputação 15 a 20. Uma reputação 40 na Nacional mira mais de 60 mil.
-  - **Patrocinadores e eventos:** formato em decisão (ver as propostas de 18/12).
+  - **Patrocinador principal (decidido e implementado em 18/12):** um por vez. Propostas chegam no começo da carreira e de cada pausa (junho e dezembro), se o clube não tem patrocinador ou o contrato está acabando: 2 propostas, ou 3 com reputação 30+. O valor mensal cresce com o quadrado da reputação (cerca de R$ 2 mil com 10, R$ 8,5 mil com 40 e R$ 30 mil com 80), em contratos de 6 ou 12 meses, com bônus por título. Romper custa 2 mensalidades, exceto nos últimos 60 dias do contrato.
+  - **Convites e acontecimentos (decidido e implementado em 18/12):** em média 2 por mês na caixa de entrada, mais com reputação alta. Cada um tem escolhas com custo claro e expira em 5 dias. Exemplos: exibição em outra cidade (dinheiro e fãs, gasta energia), podcast ou live com um jogador (fãs, ego, cansaço), encontro com a torcida, torneio beneficente (doação, reputação) e polêmica nas redes (defender ou cobrar o jogador). Os de prestígio exigem reputação mínima.
 
 ## 8.10 Competições
 
@@ -777,7 +782,7 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 **Calendário:** play-in nos dias 302, 304 e 306; suíça de 308 a 316, em dias alternados; quartas em 320, semifinal em 324 e final em 328.
 
 **5. Extras**
-- **Bootcamp antes do torneio:** gastar dinheiro para treinar fora e se adaptar ao meta do mundial.
+- **Bootcamp antes do torneio:** gastar dinheiro para treinar fora antes do Mundial (ver abaixo).
 - ~~**Viagem e fuso horário:** cansam os jogadores e afetam a energia nos primeiros dias.~~ Descartado em 18/12.
 - **Meta do mundial:** o mesmo patch do segundo semestre (sem patch especial, decisão de 18/12); o Conhecimento do técnico conta muito.
 - **Prêmios individuais (implementado):** MVP do torneio (melhor nota média com pelo menos 3 jogos) e seleção do Mundial (o melhor de cada posição).
@@ -785,7 +790,7 @@ O ano tem 12 meses de 30 dias. Uma rodada da liga por semana.
 - **Bônus de classificação** previsto nos contratos é pago quando o time se classifica.
 - **Viagem e fuso: não entram** (decisão do dono, 18/12: muitos detalhes para o jogador lembrar).
 - **Patch especial do Mundial: não entra** (decisão do dono, 18/12: inutilizaria o patch que o time está treinando).
-- **Bootcamp:** valores em decisão (ver as propostas de 18/12).
+- **Bootcamp (decidido e implementado em 18/12):** 7 dias de treino concentrado, R$ 3.000 por pessoa (elenco + técnico). Treinos +50% na semana, e o elenco termina com energia cheia. Um na pausa de junho e outro antes do Mundial (só para quem se classificou).
 
 ## 8.11 Contratos e transferências
 

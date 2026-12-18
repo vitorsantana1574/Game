@@ -128,6 +128,8 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 	var jogo_hoje: bool = not GestaoLiga.compromisso_pendente(carreira).is_empty()
 	SistemaTecnicos.conferir_ferias(carreira, avisos)
 	var f_tecnico: float = fator_tecnico_do_time(time, dia)
+	if bootcamp_ativo(time, dia):
+		f_tecnico *= 1.0 + float(regras()["bootcamp"]["bonus_treino"])
 	var turnos_treinados: int = 0
 	var disponiveis: int = 0
 	for jogador: Jogador in time.elenco:
@@ -159,6 +161,7 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 		_duelos_da_interna(carreira, time, dia, avisos)
 	_conferir_tecnico_treinando(carreira, time, dia, avisos)
 	SistemaTecnicos.cansar(carreira, SistemaTecnicos.cansaco_do_treino(turnos_treinados, time.elenco.size()), avisos)
+	_conferir_fim_do_bootcamp(time, dia, avisos)
 	if dia_da_semana(dia) == 6:
 		_fechar_semana(carreira, time, dia, avisos)
 	if (dia - 1) % Dados.dias_por_mes() == 0 and dia > 1:
@@ -645,3 +648,66 @@ static func previsao_semana(carreira: Carreira, dias_de_jogo: Array) -> Array[Di
 			"turnos_de_treino": treinos, "acima_da_carga": maxi(0, treinos - int(regras()["carga"]["turnos_livres"])),
 			"risco_indisposicao": snappedf(risco, 0.001), "custo": custo})
 	return lista
+
+
+# --- Bootcamp (decisão do dono, 18/12) --------------------------------------------------------
+
+static func bootcamp_ativo(time: Organizacao, dia: int) -> bool:
+	var b: Dictionary = time.convivencia.get("bootcamp", {})
+	return not b.is_empty() and int(b["inicio"]) <= dia and dia <= int(b["ate"])
+
+
+## Janela aberta hoje (ou {}), e se o bootcamp ainda pode ser feito nela.
+## {"id", "nome", "ultimo_inicio" (dia absoluto), "custo", "dias", "feito", "motivo"} — motivo "" quando pode.
+static func bootcamp_disponivel(carreira: Carreira) -> Dictionary:
+	var r: Dictionary = regras()["bootcamp"]
+	var time: Organizacao = carreira.organizacao
+	var dia_do_ano: int = Calendario.dia_do_ano(carreira.dia)
+	var ano: int = Calendario.ano(carreira.dia)
+	var pessoas: int = time.elenco.size() + (1 if time.tecnico else 0)
+	for janela: Dictionary in r["janelas"]:
+		if dia_do_ano < int(janela["inicio"]) or dia_do_ano > int(janela["ultimo_inicio"]):
+			continue
+		var chave: String = "%d:%s" % [ano, janela["id"]]
+		var saida: Dictionary = {"id": janela["id"], "nome": janela["nome"], "dias": int(r["dias"]),
+			"custo": pessoas * int(r["custo_por_pessoa"]), "pessoas": pessoas,
+			"ultimo_inicio": SistemaLiga.dia_absoluto(ano, int(janela["ultimo_inicio"])),
+			"feito": (time.convivencia.get("bootcamps_feitos", []) as Array).has(chave), "motivo": ""}
+		if saida["feito"]:
+			saida["motivo"] = "ja_feito"
+		elif bootcamp_ativo(time, carreira.dia):
+			saida["motivo"] = "em_andamento"
+		elif bool(janela.get("so_classificado", false)) and not (SistemaMundial.em_andamento(carreira)
+				and carreira.mundial.times.has(Organizacao.ID_JOGADOR)):
+			saida["motivo"] = "nao_classificado"
+		elif time.elenco.size() < Jogador.POSICOES.size():
+			saida["motivo"] = "sem_elenco"
+		elif int(saida["custo"]) > time.dinheiro:
+			saida["motivo"] = "sem_dinheiro"
+		return saida
+	return {}
+
+
+## Começa o bootcamp hoje (quem chamou já conferiu bootcamp_disponivel e cobrou).
+static func iniciar_bootcamp(carreira: Carreira, janela: String) -> Dictionary:
+	var r: Dictionary = regras()["bootcamp"]
+	var time: Organizacao = carreira.organizacao
+	var b: Dictionary = {"inicio": carreira.dia, "ate": carreira.dia + int(r["dias"]) - 1, "janela": janela}
+	time.convivencia["bootcamp"] = b
+	var feitos: Array = time.convivencia.get("bootcamps_feitos", [])
+	feitos.append("%d:%s" % [Calendario.ano(carreira.dia), janela])
+	time.convivencia["bootcamps_feitos"] = feitos.slice(maxi(0, feitos.size() - 6))
+	return b
+
+
+## No fim do último dia, o elenco fica com energia cheia; o registro sai no dia seguinte.
+static func _conferir_fim_do_bootcamp(time: Organizacao, dia: int, avisos: Array[Dictionary]) -> void:
+	var b: Dictionary = time.convivencia.get("bootcamp", {})
+	if b.is_empty():
+		return
+	if dia > int(b["ate"]):
+		time.convivencia.erase("bootcamp")
+	elif dia == int(b["ate"]):
+		for jogador: Jogador in time.elenco:
+			jogador.energia = 100.0
+		avisos.append({"sinal": "bootcamp_encerrado", "args": [str(b["janela"])]})

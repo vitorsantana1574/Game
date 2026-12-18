@@ -16,6 +16,8 @@ var _propostas: Array[String] = []
 var _torcida_mes: Array = []
 var _cansaco_mes: Array = []
 var _fas_mes: Array = []
+var _eventos: Dictionary = {}
+var _meta_mes: Array = []
 var _reputacao_mes: Array = []
 var _coletivas: int = 0
 var _respostas: Dictionary = {}
@@ -67,6 +69,15 @@ func _initialize() -> void:
 	for dia: int in range(total_dias):
 		jogo.avancar_dia(1)
 		_reforcar_meu_time(jogo, c)
+		# Negócios do clube: assina a melhor proposta de patrocínio e responde aos convites ao acaso.
+		var propostas: Array = jogo.patrocinio()["propostas"]
+		if not propostas.is_empty() and jogo.patrocinio()["atual"].is_empty():
+			propostas.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["mensal"]) > int(y["mensal"]))
+			jogo.aceitar_patrocinio(propostas[0]["id"])
+		for evento: Dictionary in jogo.eventos_pendentes():
+			var opcao: Dictionary = evento["opcoes"][acaso.randi_range(0, evento["opcoes"].size() - 1)]
+			if jogo.responder_evento(evento["id"], opcao["id"]).get("ok", false):
+				_eventos[evento["tipo"]] = int(_eventos.get(evento["tipo"], 0)) + 1
 		for time: Organizacao in c.rivais.values():
 			dinheiro_minimo[time.id] = mini(int(dinheiro_minimo.get(time.id, time.dinheiro)), time.dinheiro)
 		if Calendario.dia_do_ano(c.dia) % 30 == 0:
@@ -74,6 +85,7 @@ func _initialize() -> void:
 			if c.organizacao.tecnico:
 				_cansaco_mes.append(roundi(c.organizacao.tecnico.cansaco) if not SistemaTecnicos.de_ferias(c.organizacao, c.dia) else -1)
 			_fas_mes.append(roundi(float(SistemaClube.estado(c)["fas"])))
+			_meta_mes.append(int(jogo.meta_conhecido()["conhecidos"]))
 			_reputacao_mes.append(int(round(c.organizacao.reputacao)))
 		if Calendario.dia_do_ano(c.dia) == 360:
 			evolucao.append(_forca_media_por_liga(c))
@@ -221,6 +233,13 @@ func _relatorio_clube(jogo: Node, c: Carreira) -> void:
 	print("  torcida por mês: %s" % str(_torcida_mes))
 	print("  cansaço do técnico por mês (-1 = de férias): %s" % str(_cansaco_mes))
 	print("  fãs por mês: %s" % str(_fas_mes))
+	print("  convites respondidos: %s" % str(_eventos))
+	print("  meta conhecido por mês: %s" % str(_meta_mes))
+	var por_categoria: Dictionary = {}
+	for l: Dictionary in c.lancamentos:
+		por_categoria[l["categoria"]] = int(por_categoria.get(l["categoria"], 0)) + int(l["valor"])
+	print("  livro-caixa por categoria (últimos lançamentos guardados): %s" % str(por_categoria))
+	print("  (o 'fim' cai no 1º dia de um patch, quando tudo zera)")
 	print("  reputação por mês: %s" % str(_reputacao_mes))
 	print("  coletivas abertas: %d · respostas: %s" % [_coletivas, str(_respostas)])
 	var satisfacao: Array = c.organizacao.elenco.map(func(j: Jogador) -> int: return int(round(j.satisfacao)))

@@ -1,0 +1,69 @@
+{
+	"_comentario": "Convites e acontecimentos (decisão do dono, 18/12). Chegam na caixa de entrada, em média 'por_mes' por mês (a reputação multiplica entre 'fator_reputacao_minimo' com 0 e 'fator_reputacao_maximo' com 80). Cada um tem escolhas com efeitos claros e vale 'validade_dias'; sem resposta, aplica 'ao_expirar' (vazio = nada). No máximo 'maximo_pendentes' esperando. Efeitos: dinheiro (fixo) e dinheiro_por_reputacao, fas (fração dos fãs), torcida, reputacao, energia_elenco, e no jogador citado energia_alvo, satisfacao_alvo, ego_alvo. alvo: 'titular' ou 'qualquer' (do seu elenco). Textos aceitam {apelido}, {o}, {ele}, {dele}, {fim}, {cidade}, {streamer}, {valor} e {custo}.",
+	"por_mes": 2.0,
+	"fator_reputacao_minimo": 0.5,
+	"fator_reputacao_maximo": 1.5,
+	"validade_dias": 5,
+	"maximo_pendentes": 3,
+	"tipos": [
+		{
+			"id": "exibicao", "reputacao_minima": 15, "peso": 3,
+			"titulo": "Convite para uma exibição",
+			"texto": "Um festival de games em {cidade} quer o elenco numa partida de exibição. Paga {valor}, mas cansa o time.",
+			"opcoes": [
+				{"id": "aceitar", "texto": "Aceitar", "efeitos": {"dinheiro": 1500, "dinheiro_por_reputacao": 150, "fas": 0.03, "energia_elenco": -15}},
+				{"id": "recusar", "texto": "Recusar", "efeitos": {}}
+			]
+		},
+		{
+			"id": "podcast", "reputacao_minima": 0, "peso": 3, "alvo": "titular",
+			"titulo": "Podcast quer {o} {apelido}",
+			"texto": "Um podcast de esports quer entrevistar {o} {apelido}. {Ele} adoraria ir.",
+			"opcoes": [
+				{"id": "aceitar", "texto": "Liberar", "efeitos": {"fas": 0.02, "ego_alvo": 5, "satisfacao_alvo": 3}},
+				{"id": "recusar", "texto": "Não liberar", "efeitos": {"satisfacao_alvo": -2}}
+			],
+			"ao_expirar": {"satisfacao_alvo": -2}
+		},
+		{
+			"id": "streamer", "reputacao_minima": 25, "peso": 2, "alvo": "titular",
+			"titulo": "{streamer} quer jogar com {o} {apelido}",
+			"texto": "A live pode render muitos fãs, mas {o} {apelido} chega cansad{fim} ao próximo treino.",
+			"opcoes": [
+				{"id": "aceitar", "texto": "Liberar", "efeitos": {"fas": 0.04, "energia_alvo": -20, "satisfacao_alvo": 5}},
+				{"id": "recusar", "texto": "Não liberar", "efeitos": {}}
+			]
+		},
+		{
+			"id": "encontro_fas", "reputacao_minima": 0, "peso": 2,
+			"titulo": "Encontro com a torcida",
+			"texto": "Os fãs pedem um encontro com o elenco. Custa {custo} entre local e brindes.",
+			"opcoes": [
+				{"id": "aceitar", "texto": "Fazer o encontro", "efeitos": {"dinheiro": -2000, "torcida": 3, "fas": 0.03}},
+				{"id": "recusar", "texto": "Agora não", "efeitos": {"torcida": -1}}
+			],
+			"ao_expirar": {"torcida": -1}
+		},
+		{
+			"id": "beneficente", "reputacao_minima": 20, "peso": 1,
+			"titulo": "Torneio beneficente",
+			"texto": "Uma ONG convida o clube para um torneio beneficente. A doação é de {custo}, mas a imagem do clube melhora.",
+			"opcoes": [
+				{"id": "aceitar", "texto": "Participar", "efeitos": {"dinheiro": -3000, "reputacao": 1, "fas": 0.02}},
+				{"id": "recusar", "texto": "Recusar", "efeitos": {}}
+			]
+		},
+		{
+			"id": "polemica", "reputacao_minima": 0, "peso": 2, "alvo": "qualquer",
+			"titulo": "Polêmica nas redes com {o} {apelido}",
+			"texto": "Um comentário {dele} viralizou do jeito errado. A torcida quer uma posição do clube.",
+			"opcoes": [
+				{"id": "defender", "texto": "Defender {o} {apelido}", "efeitos": {"satisfacao_alvo": 6, "torcida": -3}},
+				{"id": "cobrar", "texto": "Cobrar publicamente", "efeitos": {"satisfacao_alvo": -8, "ego_alvo": -5, "torcida": 2}}
+			],
+			"ao_expirar": {"torcida": -2}
+		}
+	],
+	"cidades": ["Recife", "Curitiba", "Belo Horizonte", "Porto Alegre", "Salvador", "Fortaleza", "Goiânia", "Manaus", "Florianópolis", "Belém"],
+	"streamers": ["Kaçula", "TioZeroDano", "Miaulix", "ProfessoraPing", "BaguncaLive", "Nandex", "Luazinha", "GordoTático"]
+}

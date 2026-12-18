@@ -392,6 +392,9 @@ static func _pagar(carreira: Carreira, time: Organizacao, valor: int, descricao:
 static func _pagar_bonus_titulo(carreira: Carreira, time: Organizacao, colocacao: int, avisos: Array[Dictionary]) -> void:
 	if colocacao != 1:
 		return
+	# Bônus de título do patrocinador (só o seu clube tem patrocinador principal).
+	if time.eh_jogador() and SistemaPatrocinio.bonus_titulo(carreira) > 0:
+		_pagar(carreira, time, SistemaPatrocinio.bonus_titulo(carreira), "Bônus de título do patrocinador", avisos)
 	var total: int = 0
 	for jogador: Jogador in time.elenco:
 		if jogador.contrato:

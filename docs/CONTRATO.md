@@ -945,6 +945,59 @@ Decisões do dono em 18/12. Valores em `data/config/tecnicos.json` (`cansaco`) e
 - Os fãs mudam no fim de cada mês, puxados pela reputação, pela torcida e pela liga, e dão saltos com título, acesso e Mundial.
 - **Pode mostrar o número** (é o "tamanho" do clube; a reputação continua sendo o número de 0 a 100).
 
+## 2.14 Bootcamp, meta, patrocínio e convites — **[PRONTO]** (18/12)
+
+Decisões do dono em 18/12 (as quatro recomendações). Valores em `data/config/treino.json` (`bootcamp`), `data/config/draft.json` (`meta`), `data/config/patrocinio.json` e `data/config/eventos.json`.
+
+### Bootcamp
+
+| Função | Retorno |
+|---|---|
+| `Jogo.bootcamp()` | `{}` fora das janelas e sem bootcamp ativo. Senão `{"id"` (`"junho"` \| `"mundial"`), `"nome"`, `"dias"` (7), `"custo"`, `"pessoas"`, `"ultimo_inicio"` (dia absoluto), `"feito"`, `"motivo"`, `"ativo": {} ou {"inicio", "ate", "janela"}}`. `motivo` `""` = pode fazer; senão `"ja_feito"`, `"em_andamento"`, `"nao_classificado"`, `"sem_elenco"`, `"sem_dinheiro"`. |
+| `Jogo.iniciar_bootcamp()` | `{"ok", "ate", "custo"}`. Erros em `bootcamp`: `fora_da_janela`, os motivos acima e `dia_de_jogo`. |
+
+**Janelas:** pausa de junho (começo entre os dias 151 e 178) e antes do Mundial (começo entre 294 e 301; só para quem se classificou). Uma por janela por ano. **Custo:** R$ 3.000 por pessoa (elenco + técnico). **Efeito:** treinos rendem +50% nos 7 dias, e no fim do último dia o elenco fica com energia cheia. **Sinais:** `bootcamp_iniciado(ate)` e `bootcamp_encerrado(janela)`; na caixa chega `"bootcamp_encerrado"`.
+
+### Meta (setas do técnico)
+
+| Função | Retorno |
+|---|---|
+| `Jogo.meta_conhecido()` | `{"patch", "conhecidos", "total", "campeoes": {id: {"leitura", "fonte"}}, "anterior": {id: leitura do patch passado}, "estudando" (tem técnico trabalhando hoje), "por_semana" (quantos campeões ele descobre por semana)}`. |
+| `Jogo.estado_draft()` | Cada campeão ganhou `"meta"` (`"alta"` \| `"estavel"` \| `"baixa"` \| `""` desconhecido) e `"meta_fonte"` (`"tecnico"` \| `"uso"` \| `""`). |
+
+**Como funciona:**
+- O técnico estuda todo dia: cerca de 1,2 campeão por dia com Conhecimento 100, proporcionalmente menos abaixo disso. Não estuda de férias, e com cansaço estuda menos.
+- A leitura do técnico **pode errar** (com Conhecimento 100 acerta cerca de 95%; com 50, cerca de 75%).
+- Um campeão que o elenco jogou em 3 dias diferentes do patch, em treino ou em jogo oficial, vem com `"fonte": "uso"` e **sempre certo**.
+- A cada patch novo tudo volta a ser desconhecido, e o que se sabia vai para `"anterior"`.
+- **Nunca mostre número de força.** Sugestão de tela: seta verde para cima, traço cinza, seta vermelha para baixo; com `"fonte": "tecnico"`, um pequeno "palpite do técnico"; vazio, um "?" discreto.
+
+### Patrocínio
+
+| Função | Retorno |
+|---|---|
+| `Jogo.patrocinio()` | `{"atual": {} ou {"id", "marca", "setor", "mensal", "duracao_meses", "bonus_titulo", "multa", "inicio", "fim", "meses_restantes", "multa_para_romper"}, "propostas": [{"id", "marca", "setor", "mensal", "duracao_meses", "bonus_titulo", "multa", "expira"}], "referencia_mensal"}` |
+| `Jogo.aceitar_patrocinio(id)` | `{"ok", "contrato", "multa_paga"}`. Trocar de patrocinador fora da janela de renovação paga a multa do atual. Erros: `proposta`/`proposta_inexistente`, `dinheiro`/`sem_dinheiro`. |
+| `Jogo.romper_patrocinio()` | `{"ok", "multa_paga"}`. Erros: `patrocinio`/`sem_patrocinio`, `dinheiro`/`sem_dinheiro`. |
+
+**Propostas:** chegam no dia 1 da carreira, no dia 151 e no dia 331 de cada ano, quando o clube não tem patrocinador ou o contrato acaba em até 60 dias. São 2 propostas (3 com reputação 30 ou mais) e valem 21 dias. **Valor mensal** pela reputação: cerca de R$ 2 mil com reputação 10, R$ 8,5 mil com 40 e R$ 30 mil com 80 (±20% por proposta; contratos de 12 meses pagam 90%). A mensalidade entra no dia de pagamento, no livro-caixa como `"Patrocínio (marca)"`, categoria `"patrocinio"`. O **bônus de título** é pago em cada título (etapa ou Mundial). A **multa** para romper é de 2 mensalidades, e zera nos últimos 60 dias do contrato. **Sinais:** `patrocinio_propostas(lista)`, `patrocinio_assinado(contrato)`, `patrocinio_encerrado(contrato, motivo)` (`"fim_do_contrato"` \| `"rompido"`). Na caixa: `"patrocinio_propostas"` (pede resposta, `ref` `"patrocinio:<lote>"`) e `"patrocinio_encerrado"`.
+
+### Convites e acontecimentos
+
+| Função | Retorno |
+|---|---|
+| `Jogo.eventos_pendentes()` | `[{"id", "tipo", "dia", "expira", "titulo", "texto", "alvo"` (jogador_id ou `""`), `"valores": {"valor", "custo"}, "opcoes": [{"id", "texto", "resumo"}], "ao_expirar"` (resumo do que acontece sem resposta)`}]`. O `resumo` de cada opção já vem pronto para o botão: "+R$ 7.500 · +3% de fãs · −15 de energia no elenco". |
+| `Jogo.responder_evento(id, opcao)` | `{"ok", "resumo"}`. Erros em `evento`: `evento_inexistente`, `opcao_invalida`, `sem_dinheiro`. |
+
+**Como funcionam:**
+- Chegam em média 2 por mês; com reputação 0 vem a metade, e com 80, uma vez e meia.
+- No máximo 3 ficam esperando ao mesmo tempo, e cada um vale 5 dias.
+- Tipos (`"tipo"`): `"exibicao"` (reputação 15+), `"podcast"`, `"streamer"` (reputação 25+), `"encontro_fas"`, `"beneficente"` (reputação 20+) e `"polemica"`.
+- Cada um chega na caixa como `"evento"`, com `ref` `"evento:<id>"` e `dados.evento_id`, e é marcado como respondido sozinho.
+- **Sinal:** `evento_novo(evento)`.
+
+O livro-caixa ganhou as categorias `"patrocinio"` e `"eventos"`.
+
 ## 3. Dados que a interface pode ler **[PLANEJADO]**
 
 Resumo dos modelos. Os campos exatos serão listados aqui quando cada modelo for implementado.

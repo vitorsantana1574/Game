@@ -107,6 +107,18 @@ signal tecnico_esgotado(dias: int, volta_no_dia: int)
 signal tecnico_saiu_de_ferias(dias: int, volta_no_dia: int)
 ## O técnico voltou das férias, descansado (cansaço zerado).
 signal tecnico_voltou_das_ferias(forcadas: bool)
+## Chegaram propostas de patrocínio (lista igual a Jogo.patrocinio()["propostas"]).
+signal patrocinio_propostas(propostas: Array)
+## Você assinou com um patrocinador (contrato igual a Jogo.patrocinio()["atual"]).
+signal patrocinio_assinado(contrato: Dictionary)
+## O patrocínio acabou. motivo: "fim_do_contrato" | "rompido".
+signal patrocinio_encerrado(contrato: Dictionary, motivo: String)
+## Novo convite ou acontecimento esperando sua escolha (igual a um item de Jogo.eventos_pendentes()).
+signal evento_novo(evento: Dictionary)
+## O elenco foi ao bootcamp (volta no dia seguinte a "ate").
+signal bootcamp_iniciado(ate: int)
+## O bootcamp acabou: elenco com energia cheia.
+signal bootcamp_encerrado(janela: String)
 ## O Mundial do ano foi montado (fim da etapa 2). estado = Jogo.estado_mundial().
 signal mundial_definido(estado: Dictionary)
 ## O Mundial passou de fase: "suica" | "mata_mata".

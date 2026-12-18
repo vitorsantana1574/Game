@@ -341,6 +341,9 @@ func estado_draft() -> Dictionary:
 			dominio[posicao] = {"jogador_id": jogador.id, "apelido": jogador.apelido, "nivel": nivel["id"],
 				"nivel_nome": nivel["nome"], "conhecimento": maestria}
 		var item_campeao: Dictionary = {"id": id, "estado": estado_campeao, "por": uso.get("por", ""), "dominio": dominio}
+		var leitura_meta: Dictionary = SistemaMeta.leitura(carreira, id)
+		item_campeao["meta"] = leitura_meta["leitura"]
+		item_campeao["meta_fonte"] = leitura_meta["fonte"]
 		if revela:
 			var favoritos: Array[String] = []
 			for posicao: String in Draft.POSICOES:
@@ -632,6 +635,89 @@ func responder_coletiva(pergunta_id: String, resposta_id: String) -> Dictionary:
 
 ## Opções de cada parte da aparência (corpo, pele, cabelo, cor do cabelo, barba, óculos), para a arte.
 ## {parte: [{"id", "nome", ...}]}. Ver data/config/aparencia.json.
+# --- Patrocínio (CONTRATO 2.14) -------------------------------------------------------------
+
+## {"atual": {} ou {"id", "marca", "setor", "mensal", "duracao_meses", "bonus_titulo", "multa", "inicio", "fim",
+## "meses_restantes", "multa_para_romper"}, "propostas": [{"id", "marca", "setor", "mensal", "duracao_meses",
+## "bonus_titulo", "multa", "expira"}], "referencia_mensal"}.
+func patrocinio() -> Dictionary:
+	if carreira == null:
+		return {}
+	return SistemaPatrocinio.publico(carreira)
+
+
+## Assina uma proposta. Trocar de patrocinador antes da janela de renovação paga a multa do atual.
+func aceitar_patrocinio(proposta_id: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var p: Dictionary = SistemaPatrocinio.estado(carreira)
+	if not (p["propostas"] as Array).any(func(x: Dictionary) -> bool: return x["id"] == proposta_id):
+		return _erro("proposta", "proposta_inexistente", "Esta proposta não existe mais.")
+	var multa: int = SistemaPatrocinio.multa_para_romper(carreira)
+	if multa > carreira.organizacao.dinheiro:
+		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para a multa do patrocinador atual (R$ %s)." % Negociacao._formatar(multa))
+	if multa > 0:
+		_mudar_dinheiro(-multa, "Multa do patrocinador %s" % p["atual"]["marca"], "patrocinio")
+	var contrato: Dictionary = SistemaPatrocinio.aceitar(carreira, proposta_id)
+	Eventos.patrocinio_assinado.emit(SistemaPatrocinio.publico(carreira)["atual"])
+	Eventos.caixa_mudou.emit()
+	return {"ok": true, "contrato": SistemaPatrocinio.publico(carreira)["atual"], "multa_paga": multa}
+
+
+## Rompe o patrocínio atual (paga a multa, se ainda não está na janela de renovação).
+func romper_patrocinio() -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var p: Dictionary = SistemaPatrocinio.estado(carreira)
+	if (p["atual"] as Dictionary).is_empty():
+		return _erro("patrocinio", "sem_patrocinio", "O clube não tem patrocinador.")
+	var multa: int = SistemaPatrocinio.multa_para_romper(carreira)
+	if multa > carreira.organizacao.dinheiro:
+		return _erro("dinheiro", "sem_dinheiro", "Não há dinheiro para a multa (R$ %s)." % Negociacao._formatar(multa))
+	var antigo: Dictionary = (p["atual"] as Dictionary).duplicate()
+	if multa > 0:
+		_mudar_dinheiro(-multa, "Multa do patrocinador %s" % antigo["marca"], "patrocinio")
+	p["atual"] = {}
+	Eventos.patrocinio_encerrado.emit(antigo, "rompido")
+	return {"ok": true, "multa_paga": multa}
+
+
+# --- Convites e acontecimentos (CONTRATO 2.14) ------------------------------------------------
+
+## Eventos esperando sua escolha: [{"id", "tipo", "dia", "expira", "titulo", "texto", "alvo" (jogador_id ou ""),
+## "valores": {"valor", "custo"}, "opcoes": [{"id", "texto", "resumo"}], "ao_expirar" (resumo do que acontece sem resposta)}].
+func eventos_pendentes() -> Array[Dictionary]:
+	if carreira == null:
+		return []
+	return SistemaEventosClube.pendentes_publicos(carreira)
+
+
+## Escolhe uma opção de um evento. Retorno: {"ok", "resumo"}. Erros em "evento": evento_inexistente, opcao_invalida, sem_dinheiro.
+func responder_evento(evento_id: String, opcao_id: String) -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var avisos: Array[Dictionary] = []
+	var r: Dictionary = SistemaEventosClube.responder(carreira, evento_id, opcao_id, avisos)
+	if r.has("erro"):
+		var textos: Dictionary = {"evento_inexistente": "Este evento não existe mais.", "opcao_invalida": "Opção desconhecida.",
+			"sem_dinheiro": "Não há dinheiro em caixa para isso."}
+		return _erro("evento", str(r["erro"]), str(textos.get(r["erro"], "")))
+	_emitir_avisos(avisos)
+	Eventos.caixa_mudou.emit()
+	return r
+
+
+## O que o time sabe do meta do patch: {"patch", "conhecidos", "total", "campeoes": {id: {"leitura", "fonte"}},
+## "anterior": {id: leitura do patch passado}, "estudando", "por_semana"}. leitura: "alta" | "estavel" | "baixa".
+func meta_conhecido() -> Dictionary:
+	if carreira == null:
+		return {}
+	return SistemaMeta.estado_publico(carreira)
+
+
 func catalogo_aparencia() -> Dictionary:
 	return Aparencia.catalogo()
 
@@ -749,6 +835,15 @@ func _ligar_caixa() -> void:
 			"dias": SistemaTecnicos.dias_de_ferias(carreira.organizacao.tecnico) if carreira else 0}))
 	Eventos.tecnico_esgotado.connect(func(dias: int, _volta: int) -> void:
 		_caixa("tecnico_esgotado", {"tecnico": _nome_tecnico(), "sexo": _sexo_tecnico(), "dias": dias}, "", "", {"dias": dias}))
+	Eventos.patrocinio_propostas.connect(func(lista: Array) -> void:
+		_caixa("patrocinio_propostas", {"quantas": lista.size(), "melhor": _reais(lista.map(func(x: Dictionary) -> int: return int(x["mensal"])).max())},
+			"patrocinio:%d" % int(SistemaPatrocinio.estado(carreira)["lote"]), "", {"propostas": lista.size()}))
+	Eventos.patrocinio_encerrado.connect(func(antigo: Dictionary, motivo: String) -> void:
+		if motivo == "fim_do_contrato":
+			_caixa("patrocinio_encerrado", {"marca": antigo.get("marca", "")}))
+	Eventos.evento_novo.connect(func(_evento: Dictionary) -> void: Eventos.caixa_mudou.emit())
+	Eventos.bootcamp_encerrado.connect(func(_janela: String) -> void:
+		_caixa("bootcamp_encerrado", {}))
 	Eventos.tecnico_voltou_das_ferias.connect(func(_forcadas: bool) -> void:
 		_caixa("tecnico_voltou_das_ferias", {"tecnico": _nome_tecnico(), "sexo": _sexo_tecnico()}))
 	Eventos.liga_mudou.connect(func(nivel: String, motivo: String) -> void:
@@ -1373,7 +1468,8 @@ func resumo_financeiro() -> Dictionary:
 
 
 ## Livro de lançamentos, do mais novo para o mais antigo: [{dia, data_texto, descricao, valor, categoria}].
-## valor > 0 é entrada; < 0 é saída. categoria: "capital", "verba", "salarios", "luvas", "rescisao", "tecnico", "emprestimo", "treino"
+## valor > 0 é entrada; < 0 é saída. categoria: "capital", "verba", "salarios", "luvas", "rescisao", "tecnico", "emprestimo", "treino",
+## "patrocinio", "eventos"
 ## (relaxar, psicólogo, prêmios, confraternização e treino do técnico).
 func listar_lancamentos(limite: int = 50) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
@@ -1851,7 +1947,51 @@ func _dias_de_jogo(inicio: int, fim: int) -> Array:
 		var d2: int = int(serie["dia"])
 		if d2 >= inicio and d2 <= fim and (serie["a"] == Organizacao.ID_JOGADOR or serie["b"] == Organizacao.ID_JOGADOR):
 			dias.append(d2)
+	# Mundial: os dias em que você pode jogar (rodadas ainda não sorteadas contam).
+	if SistemaMundial.em_andamento(carreira) and carreira.mundial.times.has(Organizacao.ID_JOGADOR) \
+			and not carreira.mundial.extra["eliminados"].has(Organizacao.ID_JOGADOR):
+		var primeiro: int = int(Calendario.dados()["mundial"]["fase_suica"][0])   # você entra direto na suíça
+		for dia_do_ano: int in Calendario.dias_de_jogo_do_mundial():
+			var d3: int = SistemaLiga.dia_absoluto(carreira.mundial.ano, dia_do_ano)
+			if dia_do_ano >= primeiro and d3 >= inicio and d3 <= fim:
+				dias.append(d3)
 	return dias
+
+
+## Bootcamp: janela aberta hoje e se dá para fazer. {} fora das janelas (pausa de junho; antes do Mundial, se
+## classificado). {"id", "nome", "dias", "custo", "pessoas", "ultimo_inicio", "feito", "motivo", "ativo": {} ou
+## {"inicio", "ate", "janela"}}. motivo: "" (pode) | "ja_feito" | "em_andamento" | "nao_classificado" | "sem_elenco" | "sem_dinheiro".
+func bootcamp() -> Dictionary:
+	if carreira == null:
+		return {}
+	var saida: Dictionary = SistemaTreino.bootcamp_disponivel(carreira)
+	var ativo: Dictionary = carreira.organizacao.convivencia.get("bootcamp", {})
+	if saida.is_empty() and ativo.is_empty():
+		return {}
+	saida["ativo"] = ativo.duplicate()
+	return saida
+
+
+## Leva o elenco ao bootcamp hoje: 7 dias, treinos +50%, energia cheia no fim. Retorno: {"ok", "ate", "custo"}.
+func iniciar_bootcamp() -> Dictionary:
+	var bloqueio: Dictionary = _verificar_ativa()
+	if not bloqueio.is_empty():
+		return bloqueio
+	var janela: Dictionary = SistemaTreino.bootcamp_disponivel(carreira)
+	if janela.is_empty():
+		return _erro("bootcamp", "fora_da_janela", "Bootcamp só na pausa de junho ou antes do Mundial.")
+	var textos: Dictionary = {"ja_feito": "O bootcamp desta janela já foi feito.", "em_andamento": "O elenco já está no bootcamp.",
+		"nao_classificado": "O bootcamp antes do Mundial é só para quem se classificou.",
+		"sem_elenco": "É preciso ter pelo menos 5 jogadores.", "sem_dinheiro": "Não há dinheiro em caixa para o bootcamp."}
+	if not str(janela["motivo"]).is_empty():
+		return _erro("bootcamp", str(janela["motivo"]), str(textos.get(janela["motivo"], "")))
+	var dias: int = int(janela["dias"])
+	if not _dias_de_jogo(carreira.dia, carreira.dia + dias - 1).is_empty():
+		return _erro("bootcamp", "dia_de_jogo", "O bootcamp não pode pegar dia de jogo oficial.")
+	_mudar_dinheiro(-int(janela["custo"]), "Bootcamp (%s)" % janela["nome"], "treino")
+	var b: Dictionary = SistemaTreino.iniciar_bootcamp(carreira, str(janela["id"]))
+	Eventos.bootcamp_iniciado.emit(int(b["ate"]))
+	return {"ok": true, "ate": int(b["ate"]), "custo": int(janela["custo"])}
 
 
 ## Conversa individual: "elogiar", "cobrar" ou "prometer" (tempo de jogo). Uma por jogador a cada 14 dias.
@@ -2194,6 +2334,11 @@ func _processar_dia() -> void:
 	if int(treino["custo"]) > 0:
 		_mudar_dinheiro(-int(treino["custo"]), "Bem-estar do elenco (relaxar e psicólogo)", "treino")
 	_emitir_avisos(treino["avisos"])
+	SistemaMeta.processar_dia(carreira)
+	var avisos_clube: Array[Dictionary] = []
+	SistemaPatrocinio.processar_dia(carreira, avisos_clube)
+	SistemaEventosClube.processar_dia(carreira, avisos_clube)
+	_emitir_avisos(avisos_clube)
 	if (carreira.dia - 1) % Dados.dias_por_mes() == 0:
 		_dia_de_pagamento()
 		SistemaMercado.renovar(carreira)
@@ -2380,6 +2525,9 @@ func _dia_de_pagamento() -> void:
 	if verba > 0:
 		_mudar_dinheiro(verba, "Verba da liga", "verba")
 		Eventos.verba_recebida.emit(verba)
+	var patrocinio: int = SistemaPatrocinio.mensalidade(carreira)
+	if patrocinio > 0:
+		_mudar_dinheiro(patrocinio, "Patrocínio (%s)" % SistemaPatrocinio.estado(carreira)["atual"]["marca"], "patrocinio")
 	_cobrar_parcela()
 	_pagar_salarios()
 	_verificar_falencia()
