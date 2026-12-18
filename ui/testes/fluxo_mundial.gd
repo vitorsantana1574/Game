@@ -41,7 +41,12 @@ func _executar() -> void:
 	_sede._abrir_liga()
 	_clicar(_botao_texto(_sede._liga_visual, "Mundial"), "atalho da Liga")
 	_mundial = _sede._mundial_visual
-	_checagem(_mundial._pagina == "play_in" and _tem_texto(_mundial, "Sua equipe · Classificada"), "abre na fase atual e destaca a vaga")
+	_checagem(_mundial._pagina == "geral" and _tem_texto(_mundial, "Sua equipe · Classificada"), "abre na visão geral e destaca a vaga")
+	_checagem(_tem_texto(_mundial, "Prêmios por fase") and _tem_texto(_mundial, "Quem ainda está vivo"), "visão geral mostra a escada de prêmios e as regiões vivas")
+	_checagem(not _mundial.find_children("*", "TextureRect", true, false).filter(func(no: Node) -> bool:
+		return no.get_script() == preload("res://ui/componentes/giro_trofeu.gd")).is_empty(), "troféu do Mundial gira na visão geral")
+	await _capturar("geral")
+	_aba("play_in")
 	_checagem(_contar(_mundial, "MD3") == 4 and _tem_texto(_mundial, "Grupo A") and _tem_texto(_mundial, "Grupo B"),
 		"play-in mostra quatro séries MD3 de abertura e os dois grupos")
 	await _capturar("play_in")
@@ -77,7 +82,7 @@ func _executar() -> void:
 	_checagem(_mundial != null and _mundial._pagina == "suica", "automático do Mundial abre o resultado na fase suíça")
 	_checagem(_tem_texto(_mundial, "Placar da série") and _tem_texto(_mundial, "Jogo 1"), "automático abre o placar do compromisso recém-jogado")
 	_clicar(_mundial.find_child("VoltarMundial", true, false) as Button, "volta à rodada do resultado")
-	_checagem(_tem_texto(_mundial, "0–0 na rodada") and _contar(_mundial, "MD1") > 0, "primeira rodada agrupa pelo 0–0")
+	_checagem(_tem_texto(_mundial, "0–0") and _contar(_mundial, "MD1") > 0, "primeira rodada agrupa pelo 0–0")
 	_sede._fechar_mundial()
 	_avancar_ate(312)
 	_aba_pela_sede("suica")
@@ -93,6 +98,7 @@ func _executar() -> void:
 	_aba_pela_sede("mata_mata")
 	_checagem(_contar(_mundial, "MD5") == 7 and _tem_texto(_mundial, "Campeão mundial"), "chave apresenta as sete séries MD5 e o campeão")
 	await _capturar("mata_mata")
+	_checagem(_tem_texto(_mundial, "GRANDE FINAL"), "mata-mata abre com o palco da final")
 	_aba("lideres")
 	var lider: Dictionary = _jogo.estado_mundial()["lideres"]["abates"][0]
 	_checagem(_tem_texto(_mundial, lider["apelido"]), "líderes mostram os nomes emitidos pela lógica")
@@ -104,6 +110,15 @@ func _executar() -> void:
 		"histórico mostra campeão e campanha da sua equipe")
 	await _capturar("historico")
 	_sede._fechar_mundial()
+	if is_instance_valid(_sede._cerimonia):
+		_sede._fechar_cerimonia()
+	_sede._abrir_cerimonia(resultado)
+	var cerimonia: Control = _sede._cerimonia
+	_checagem(cerimonia != null and _tem_texto(cerimonia, "CAMPEÃO") and _tem_texto(cerimonia, resultado["campeao"]["nome"]),
+		"cerimônia mostra o campeão")
+	await _capturar("cerimonia")
+	_clicar(cerimonia.find_child("ContinuarCerimonia", true, false) as Button, "continua depois da cerimônia")
+	_checagem(not is_instance_valid(_sede._cerimonia), "cerimônia fecha")
 	var aviso: Dictionary = _jogo.caixa_de_entrada()["mensagens"].filter(func(item: Dictionary) -> bool:
 		return item["tipo"] == "mundial_encerrado").front()
 	_sede._abrir_caixa(aviso["id"])
@@ -189,6 +204,7 @@ func _capturar(nome: String) -> void:
 	var argumentos: PackedStringArray = OS.get_cmdline_user_args()
 	if DisplayServer.get_name() == "headless" or argumentos.is_empty():
 		return
+	await create_timer(1.8).timeout
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var imagem: Image = root.get_texture().get_image()

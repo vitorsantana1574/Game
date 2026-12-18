@@ -10,6 +10,7 @@ const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
 const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
 const LigaVisual = preload("res://ui/telas/tela_liga.gd")
 const MundialVisual = preload("res://ui/telas/tela_mundial.gd")
+const CerimoniaMundial = preload("res://ui/telas/cerimonia_mundial.gd")
 const AgendaVisual = preload("res://ui/telas/tela_agenda.gd")
 const CaixaVisual = preload("res://ui/telas/tela_caixa_entrada.gd")
 const VidaVisual = preload("res://ui/telas/tela_vida_clube.gd")
@@ -87,6 +88,7 @@ var _saindo: bool
 var _confirmacao: ConfirmationDialog
 var _liga_visual: LigaVisual
 var _mundial_visual: MundialVisual
+var _cerimonia: CerimoniaMundial
 var _agenda_visual: AgendaVisual
 var _caixa_visual: CaixaVisual
 var _vida_visual: VidaVisual
@@ -461,7 +463,7 @@ func _mostrar_aviso(mensagem: String) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if is_instance_valid(_liga_visual) or is_instance_valid(_mundial_visual) or is_instance_valid(_agenda_visual) or is_instance_valid(_caixa_visual) or is_instance_valid(_vida_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
+	if is_instance_valid(_liga_visual) or is_instance_valid(_mundial_visual) or is_instance_valid(_cerimonia) or is_instance_valid(_agenda_visual) or is_instance_valid(_caixa_visual) or is_instance_valid(_vida_visual) or not is_instance_valid(_ficha) or not _ficha.visible or _fim or is_instance_valid(_confirmacao):
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_voltar()
@@ -921,6 +923,30 @@ func _mudanca_mundial(fase: String) -> void:
 
 func _mundial_encerrado(resumo: Dictionary) -> void:
 	_avisos_dia.append("%s venceu o Mundial." % resumo["campeao"]["nome"])
+	if str(resumo.get("seu_resultado", "")) == "campeao":
+		_abrir_cerimonia.call_deferred(resumo)
+
+
+func _abrir_cerimonia(resumo: Dictionary) -> void:
+	if is_instance_valid(_cerimonia) or _saindo:
+		return
+	_cerimonia = CerimoniaMundial.new()
+	_cerimonia.name = "CerimoniaMundial"
+	_cerimonia.resumo = resumo
+	_cerimonia.fechada.connect(_fechar_cerimonia)
+	_cerimonia.abrir_mundial.connect(func() -> void:
+		_fechar_cerimonia()
+		_abrir_mundial("historico"))
+	add_child(_cerimonia)
+	_cerimonia.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+func _fechar_cerimonia() -> void:
+	if not is_instance_valid(_cerimonia):
+		return
+	_cerimonia.hide()
+	_cerimonia.queue_free()
+	_cerimonia = null
 
 
 func _confirmar_compromisso(titulo: String, texto: String, acao: String, executar: Callable) -> void:
