@@ -10,9 +10,8 @@ const Tema = preload("res://ui/temas/estilo.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const GiroTrofeu = preload("res://ui/componentes/giro_trofeu.gd")
-const EmblemaRegiao = preload("res://ui/componentes/emblema_regiao.gd")
 const OURO_SHADER: Shader = preload("res://ui/componentes/ouro_brilhante.gdshader")
-const ARENA: Texture2D = preload("res://assets/sprites/mundial/arena_mundial.webp")
+const ArenaPrisma = preload("res://ui/componentes/arena_prisma.gd")
 const PADRAO: Texture2D = preload("res://assets/sprites/liga/clubes/bandeira_padrao.webp")
 
 const FUNDO: Color = Color("#07050F")
@@ -41,10 +40,11 @@ func _ready() -> void:
 	fundo.color = FUNDO
 	add_child(fundo)
 	fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var arena: TextureRect = V.imagem(self, ARENA, Vector2.ZERO)
-	arena.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var arena: ArenaPrisma = ArenaPrisma.new()
+	add_child(arena)
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_cobertura([Color(FUNDO, 0.94), Color(FUNDO, 0.3), Color(FUNDO, 0.3), Color(FUNDO, 0.94)], [0.0, 0.32, 0.68, 1.0])
+	_cobertura([Color(FUNDO, 0.89), Color(FUNDO, 0.56), Color(FUNDO, 0.14),
+		Color(FUNDO, 0.55), Color(FUNDO, 0.92)], [0.0, 0.28, 0.51, 0.74, 1.0])
 	_confete()
 	var margem: MarginContainer = MarginContainer.new()
 	for lado: String in ["left", "right"]:
@@ -66,11 +66,11 @@ func _ready() -> void:
 
 func _lado_campeao(pai: Node) -> void:
 	var coluna: BoxContainer = V.linha(pai, 16, true)
-	coluna.custom_minimum_size.x = 600
+	coluna.custom_minimum_size.x = 545
 	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
 	var ano: int = int(resumo.get("ano", 0))
-	V.rotulo(coluna, "MUNDIAL PRISMA  ·  ANO %d" % ano, 15, OURO_CLARO)
-	var titulo: Label = V.rotulo(coluna, "CAMPEÃO\nMUNDIAL", 124, Color.WHITE)
+	V.rotulo(coluna, "MUNDIAL PRISMA  ·  ANO %d" % ano, 16, OURO_CLARO)
+	var titulo: Label = V.rotulo(coluna, "CAMPEÃO\nMUNDIAL", 110, Color.WHITE)
 	titulo.add_theme_constant_override("line_spacing", -26)
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = OURO_SHADER
@@ -79,27 +79,21 @@ func _lado_campeao(pai: Node) -> void:
 	titulo.material = material
 	titulo.resized.connect(func() -> void: material.set_shader_parameter("tamanho", titulo.size))
 	var campeao: Dictionary = resumo.get("campeao", {})
-	var time: BoxContainer = V.linha(coluna, 20)
-	V.imagem(time, _brasao(), Vector2(104, 104))
+	var time: BoxContainer = V.linha(coluna, 16)
+	V.imagem(time, _brasao(), Vector2(88, 88))
 	var nomes: BoxContainer = V.linha(time, 4, true)
 	nomes.alignment = BoxContainer.ALIGNMENT_CENTER
-	V.rotulo(nomes, str(campeao.get("nome", "")), 56, TEXTO)
-	var regiao: BoxContainer = V.linha(nomes, 8)
-	var emblema: EmblemaRegiao = EmblemaRegiao.new()
-	emblema.configurar("brasil", 20)
-	emblema.size_flags_vertical = SIZE_SHRINK_CENTER
-	regiao.add_child(emblema)
-	V.rotulo(regiao, _frase_titulo(), 17, Color("#DAD4F7"))
+	nomes.size_flags_horizontal = SIZE_EXPAND_FILL
+	V.texto_longo(nomes, str(campeao.get("nome", "")), 43, TEXTO)
+	var sua_equipe: bool = bool(campeao.get("eh_jogador", false))
+	var subtitulo: String = _frase_titulo() if sua_equipe else str(resumo.get("campeao_regiao", ""))
+	V.texto_longo(nomes, subtitulo, 17, PRISMA)
 	var placar: String = _placar_final()
 	if not placar.is_empty():
 		var caixa: PanelContainer = _painel(coluna, Color(PAINEL, 0.85), BORDA, 14)
-		caixa.size_flags_horizontal = SIZE_SHRINK_BEGIN
-		V.rotulo(caixa, placar, 19, TEXTO)
+		V.texto_longo(caixa, placar, 19, TEXTO)
 	if not _leve:
-		_entrar(coluna, 0.35)
-		titulo.pivot_offset = Vector2(0, 120)
-		titulo.scale = Vector2.ONE * 1.12
-		Movimento.criar(titulo).tween_property(titulo, "scale", Vector2.ONE, 1.1).set_delay(0.35)
+		_entrar(coluna, 0.12)
 
 
 func _trofeu(palco: Control) -> void:
@@ -137,10 +131,11 @@ func _trofeu(palco: Control) -> void:
 	respiro.tween_property(halo, "scale", Vector2.ONE * 0.94, 2.25)
 	respiro.parallel().tween_property(halo, "modulate:a", 0.65, 2.25)
 	giro.modulate.a = 0.0
+	var duracao: float = 0.72 / Movimento.velocidade()
 	var entrada: Tween = Movimento.criar(giro).set_parallel(true)
-	entrada.tween_property(giro, "modulate:a", 1.0, 1.1)
-	entrada.tween_property(giro, "offset_top", 10.0, 1.1).from(90.0)
-	entrada.tween_property(giro, "offset_bottom", -10.0, 1.1).from(70.0)
+	entrada.tween_property(giro, "modulate:a", 1.0, duracao)
+	entrada.tween_property(giro, "offset_top", 10.0, duracao).from(34.0)
+	entrada.tween_property(giro, "offset_bottom", -10.0, duracao).from(14.0)
 
 
 func _lado_clube(pai: Node) -> void:
@@ -171,14 +166,14 @@ func _lado_clube(pai: Node) -> void:
 			valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var legenda: Label = V.rotulo(pilha, item[1], 12, SUAVE)
 			legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var clube: PanelContainer = _painel(coluna, Color(PAINEL, 0.9), BORDA, 22)
-	var corpo: BoxContainer = V.linha(clube, 10, true)
-	V.rotulo(corpo, "O QUE MUDA NO CLUBE", 13, SUAVE)
-	var premio: int = int(Jogo.estado_mundial().get("premios", {}).get("campeao", 0))
-	_linha(corpo, "Prêmio do Mundial", "+ " + V.moeda(premio), 30)
-	_linha(corpo, "Fãs", "sobem muito no mês", 16)
-	_linha(corpo, "Reputação", "sobe muito", 16)
-	V.texto_longo(corpo, "Patrocinadores e convites melhores chegam nas próximas semanas.", 14, SUAVE)
+	if str(resumo.get("seu_resultado", "")) == "campeao":
+		var clube: PanelContainer = _painel(coluna, Color(PAINEL, 0.9), BORDA, 22)
+		var corpo: BoxContainer = V.linha(clube, 10, true)
+		V.rotulo(corpo, "CONQUISTA DO CLUBE", 13, PRISMA)
+		var premio: int = int(Jogo.estado_mundial().get("premios", {}).get("campeao", 0))
+		_linha(corpo, "Prêmio do Mundial", "+ " + V.moeda(premio), 30)
+		var fas: int = int(Jogo.resumo_carreira().get("fas", 0))
+		_linha(corpo, "Fãs do clube", V.inteiro(fas), 19)
 	var botoes: BoxContainer = V.linha(coluna, 10)
 	var ver: Button = _botao(botoes, "Ver o Mundial", func() -> void: abrir_mundial.emit(), false)
 	ver.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -186,7 +181,7 @@ func _lado_clube(pai: Node) -> void:
 	_continuar.name = "ContinuarCerimonia"
 	_continuar.custom_minimum_size.y = 54
 	if not _leve:
-		_entrar(coluna, 0.6)
+		_entrar(coluna, 0.30)
 
 
 func _linha(pai: Node, titulo: String, valor: String, tamanho: int) -> void:
@@ -198,7 +193,7 @@ func _linha(pai: Node, titulo: String, valor: String, tamanho: int) -> void:
 func _confete() -> void:
 	if _leve:
 		return
-	var imagem: Image = Image.create(6, 14, false, Image.FORMAT_RGBA8)
+	var imagem: Image = Image.create(5, 10, false, Image.FORMAT_RGBA8)
 	imagem.fill(Color.WHITE)
 	var cores: Gradient = Gradient.new()
 	cores.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
@@ -206,9 +201,13 @@ func _confete() -> void:
 	cores.colors = PackedColorArray(CONFETE)
 	var particulas: CPUParticles2D = CPUParticles2D.new()
 	particulas.texture = ImageTexture.create_from_image(imagem)
-	particulas.amount = 150
-	particulas.lifetime = 9.0
-	particulas.preprocess = 9.0
+	particulas.amount = 112
+	particulas.lifetime = 5.8
+	particulas.one_shot = true
+	particulas.explosiveness = 0.38
+	particulas.lifetime_randomness = 0.25
+	particulas.modulate.a = 0.7
+	particulas.emitting = false
 	particulas.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	particulas.direction = Vector2(0, 1)
 	particulas.spread = 25.0
@@ -228,6 +227,8 @@ func _confete() -> void:
 		particulas.emission_rect_extents = Vector2(size.x * 0.5, 10)
 	resized.connect(ajustar)
 	ajustar.call_deferred()
+	var entrada: Tween = create_tween()
+	entrada.tween_callback(func() -> void: particulas.emitting = true).set_delay(0.08)
 
 
 func _brasao() -> Texture2D:
@@ -252,7 +253,8 @@ func _placar_final() -> String:
 	if finais.is_empty():
 		return ""
 	var serie: Dictionary = finais[0]
-	var nosso: String = "a" if serie["a"].get("eh_jogador", false) else "b"
+	var campeao_id: String = str(resumo.get("campeao", {}).get("id", ""))
+	var nosso: String = "b" if str(serie["b"].get("id", "")) == campeao_id else "a"
 	var deles: String = "b" if nosso == "a" else "a"
 	return "Final  ·  %s %d–%d %s" % [serie[nosso]["nome"], int(serie["vitorias"][nosso]), int(serie["vitorias"][deles]), serie[deles]["nome"]]
 
@@ -260,10 +262,11 @@ func _placar_final() -> String:
 func _entrar(alvo: Control, atraso: float) -> void:
 	alvo.modulate.a = 0.0
 	var animacao: Tween = Movimento.criar(alvo).set_parallel(true)
-	animacao.tween_property(alvo, "modulate:a", 1.0, 0.8).set_delay(atraso)
+	var duracao: float = 0.54 / Movimento.velocidade()
+	animacao.tween_property(alvo, "modulate:a", 1.0, duracao).set_delay(atraso)
 	alvo.resized.connect(func() -> void: alvo.pivot_offset = alvo.size * 0.5, CONNECT_ONE_SHOT)
-	alvo.scale = Vector2.ONE * 0.97
-	animacao.tween_property(alvo, "scale", Vector2.ONE, 0.8).set_delay(atraso)
+	alvo.scale = Vector2.ONE * 0.985
+	animacao.tween_property(alvo, "scale", Vector2.ONE, duracao).set_delay(atraso)
 
 
 func _cobertura(cores: Array[Color], posicoes: Array[float]) -> void:

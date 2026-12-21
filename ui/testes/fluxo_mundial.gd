@@ -43,10 +43,18 @@ func _executar() -> void:
 	_mundial = _sede._mundial_visual
 	_checagem(_mundial._pagina == "geral" and _tem_texto(_mundial, "Sua equipe · Classificada"), "abre na visão geral e destaca a vaga")
 	_checagem(_tem_texto(_mundial, "Prêmios por fase") and _tem_texto(_mundial, "Quem ainda está vivo"), "visão geral mostra a escada de prêmios e as regiões vivas")
-	_checagem(not _mundial.find_children("*", "TextureRect", true, false).filter(func(no: Node) -> bool:
-		return no.get_script() == preload("res://ui/componentes/giro_trofeu.gd")).is_empty(), "troféu do Mundial gira na visão geral")
+	var giros: Array[Node] = _mundial.find_children("*", "TextureRect", true, false).filter(func(no: Node) -> bool:
+		return no.get_script() == preload("res://ui/componentes/giro_trofeu.gd"))
+	if _checagem(not giros.is_empty(), "troféu do Mundial na visão geral"):
+		_conferir_giro(giros[0])
+	var arenas: Array[Node] = _mundial.find_children("*", "Control", true, false).filter(func(no: Node) -> bool:
+		return no.get_script() == preload("res://ui/componentes/arena_prisma.gd"))
+	if _checagem(arenas.size() == 1, "palco recebe uma camada animada do holograma"):
+		_checagem(arenas[0]._holograma.is_processing() == not preload("res://ui/temas/movimento.gd").reduzido(),
+			"holograma respeita a configuração de movimento")
 	await _capturar("geral")
-	_aba("play_in")
+	_clicar(_botao_texto(_mundial, "Abrir play-in"), "atalho do palco abre a fase atual")
+	_checagem(_mundial._pagina == "play_in", "atalho exibe o play-in")
 	_checagem(_contar(_mundial, "MD3") == 4 and _tem_texto(_mundial, "Grupo A") and _tem_texto(_mundial, "Grupo B"),
 		"play-in mostra quatro séries MD3 de abertura e os dois grupos")
 	await _capturar("play_in")
@@ -99,6 +107,10 @@ func _executar() -> void:
 	_checagem(_contar(_mundial, "MD5") == 7 and _tem_texto(_mundial, "Campeão mundial"), "chave apresenta as sete séries MD5 e o campeão")
 	await _capturar("mata_mata")
 	_checagem(_tem_texto(_mundial, "GRANDE FINAL"), "mata-mata abre com o palco da final")
+	var placar: Dictionary = _jogo.estado_mundial()["mata_mata"]["final"][0]["vitorias"]
+	for lado: String in ["a", "b"]:
+		var placar_lado: Label = _mundial.find_child("VitoriasFinal" + lado.to_upper(), true, false) as Label
+		_checagem(placar_lado != null and placar_lado.text == str(placar[lado]), "palco da final mostra as vitórias de " + lado)
 	_aba("lideres")
 	var lider: Dictionary = _jogo.estado_mundial()["lideres"]["abates"][0]
 	_checagem(_tem_texto(_mundial, lider["apelido"]), "líderes mostram os nomes emitidos pela lógica")
@@ -116,6 +128,10 @@ func _executar() -> void:
 	var cerimonia: Control = _sede._cerimonia
 	_checagem(cerimonia != null and _tem_texto(cerimonia, "CAMPEÃO") and _tem_texto(cerimonia, resultado["campeao"]["nome"]),
 		"cerimônia mostra o campeão")
+	_checagem(_tem_texto(cerimonia, "CONQUISTA DO CLUBE") == (resultado["seu_resultado"] == "campeao"),
+		"conquista do clube só aparece quando a carreira vence")
+	_checagem(_tem_texto(cerimonia, "Final  ·  " + resultado["campeao"]["nome"]),
+		"placar da cerimônia começa pelo vencedor")
 	await _capturar("cerimonia")
 	_clicar(cerimonia.find_child("ContinuarCerimonia", true, false) as Button, "continua depois da cerimônia")
 	_checagem(not is_instance_valid(_sede._cerimonia), "cerimônia fecha")
@@ -131,6 +147,18 @@ func _executar() -> void:
 	print("Mundial visual: %d verificações, %d falhas." % [_checagens, _falhas])
 	quit(1 if _falhas else 0)
 
+
+
+func _conferir_giro(giro: TextureRect) -> void:
+	var reduzido: bool = preload("res://ui/temas/movimento.gd").reduzido()
+	_checagem(giro.is_processing() == not reduzido, "troféu respeita a configuração de movimento")
+	var material: ShaderMaterial = giro.material
+	giro._mostrar(23)
+	var primeiro_atlas: Texture2D = giro.texture.atlas
+	_checagem(material.get_shader_parameter("proximo_atlas") != primeiro_atlas, "interpolação cruza a borda do atlas")
+	giro._mostrar(71)
+	_checagem(material.get_shader_parameter("proximo_atlas") == primeiro_atlas, "último quadro volta ao primeiro sem pausa")
+	giro._mostrar(0)
 
 func _preparar_elenco() -> void:
 	var carreira: Carreira = _jogo.carreira

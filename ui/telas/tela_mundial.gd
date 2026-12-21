@@ -12,6 +12,7 @@ const Movimento = preload("res://ui/temas/movimento.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const Retratos = preload("res://ui/componentes/retrato_pessoa.gd")
 const GiroTrofeu = preload("res://ui/componentes/giro_trofeu.gd")
+const ArenaPrisma = preload("res://ui/componentes/arena_prisma.gd")
 const EmblemaRegiao = preload("res://ui/componentes/emblema_regiao.gd")
 const OURO_SHADER: Shader = preload("res://ui/componentes/ouro_brilhante.gdshader")
 const ARENA: Texture2D = preload("res://assets/sprites/mundial/arena_mundial.webp")
@@ -176,7 +177,7 @@ func _cabecalho() -> void:
 	var painel: PanelContainer = _painel(_topo, PAINEL, BORDA_OURO, 0, 16)
 	painel.clip_contents = true
 	var palco: Control = Control.new()
-	palco.custom_minimum_size.y = 152
+	palco.custom_minimum_size.y = 146
 	painel.add_child(palco)
 	var arena: TextureRect = V.imagem(palco, ARENA, Vector2.ZERO)
 	arena.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -184,16 +185,16 @@ func _cabecalho() -> void:
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_cobertura(palco, [Color(FUNDO, 0.96), Color(FUNDO, 0.7), Color(FUNDO, 0.88)], [0.0, 0.55, 1.0])
 	var linha: BoxContainer = V.linha(palco, 18)
-	linha.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 22)
+	linha.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 16)
 	_voltar = _botao(linha, "Voltar", _retornar, false, 14)
 	_voltar.name = "VoltarMundial"
 	_voltar.size_flags_vertical = SIZE_SHRINK_CENTER
-	var icone: TextureRect = V.imagem(linha, TROFEU, Vector2(66, 108))
+	var icone: TextureRect = V.imagem(linha, TROFEU, Vector2(62, 94))
 	icone.size_flags_vertical = SIZE_SHRINK_CENTER
 	var textos: BoxContainer = V.linha(linha, 2, true)
 	textos.size_flags_horizontal = SIZE_EXPAND_FILL
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ano: String = "ANO %d  ·  DEGRAU 3  ·  %s" % [_mundial["ano"], FASES.get(_mundial["fase"], "").to_upper()] if not _mundial.is_empty() else "CRYSTAL LEGENDS"
+	var ano: String = "ANO %d  ·  %s" % [_mundial["ano"], FASES.get(_mundial["fase"], "").to_upper()] if not _mundial.is_empty() else "CRYSTAL LEGENDS"
 	V.rotulo(textos, ano, 14, PRISMA, true)
 	_titulo_ouro(textos, "MUNDIAL PRISMA", 50)
 	if not _mundial.is_empty():
@@ -266,41 +267,43 @@ func _heroi(pai: Node) -> void:
 	var painel: PanelContainer = _painel(pai, Color("#05030C"), BORDA_OURO, 0, 16)
 	painel.clip_contents = true
 	var palco: Control = Control.new()
-	palco.custom_minimum_size.y = 560
+	palco.custom_minimum_size.y = 520
 	painel.add_child(palco)
-	var arena: TextureRect = V.imagem(palco, ARENA, Vector2.ZERO)
-	arena.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var arena: ArenaPrisma = ArenaPrisma.new()
+	palco.add_child(arena)
 	arena.anchor_left = 1.0
 	arena.anchor_right = 1.0
 	arena.anchor_bottom = 1.0
 	arena.offset_left = -1180.0
 	arena.offset_right = 120.0
-	_cobertura(palco, [Color(FUNDO, 0.97), Color(FUNDO, 0.72), Color(FUNDO, 0.0)], [0.0, 0.42, 0.78])
-	var trofeu: Control = _trofeu_girando(palco, Vector2(390, 520))
+	_cobertura(palco, [Color(FUNDO, 0.98), Color(FUNDO, 0.82), Color(FUNDO, 0.18), Color(FUNDO, 0.50)], [0.0, 0.39, 0.72, 1.0])
+	var trofeu: Control = _trofeu_girando(palco, Vector2(366, 488))
 	trofeu.anchor_left = 1.0
 	trofeu.anchor_right = 1.0
 	trofeu.anchor_top = 0.5
 	trofeu.anchor_bottom = 0.5
-	trofeu.offset_left = -725.0
-	trofeu.offset_right = -335.0
-	trofeu.offset_top = -260.0
-	trofeu.offset_bottom = 260.0
+	trofeu.offset_left = -713.0
+	trofeu.offset_right = -347.0
+	trofeu.offset_top = -244.0
+	trofeu.offset_bottom = 244.0
 	var frase: Array[String] = _frase()
 	var textos: BoxContainer = V.linha(palco, 12, true)
-	textos.position = Vector2(42, 40)
-	textos.custom_minimum_size.x = 520
-	textos.size.x = 520
-	V.rotulo(textos, "VOCÊ ESTÁ NO MUNDIAL" if _mundial["seu_time"]["classificado"] else "MUNDIAL PRISMA", 13, OURO_CLARO)
-	var titulo: Label = V.texto_longo(textos, frase[0], 62, TEXTO)
-	titulo.add_theme_constant_override("line_spacing", -14)
-	titulo.custom_minimum_size.x = 520
-	var texto: Label = V.texto_longo(textos, frase[1], 18, Color("#D8D2F5"))
-	texto.custom_minimum_size.x = 500
+	textos.position = Vector2(42, 74)
+	textos.size.x = 505
+	var fase: String = _mundial["fase"]
+	_chip(textos, FASES.get(fase, "Mundial"), OURO_CLARO, Color("#272035"), BORDA_OURO).size_flags_horizontal = SIZE_SHRINK_BEGIN
+	var titulo: Label = V.texto_longo(textos, frase[0], 61, TEXTO)
+	titulo.add_theme_constant_override("line_spacing", -13)
+	V.texto_longo(textos, frase[1], 19, Color("#D8D2F5"))
+	var destino: String = fase if ABAS.has(fase) else "historico"
+	var caminho: Button = _botao(textos, "Abrir " + str(ABAS[destino]).to_lower(), _trocar_aba.bind(destino), true)
+	caminho.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	if not _leve:
+		var duracao: float = 0.48 / Movimento.velocidade()
 		textos.modulate.a = 0.0
 		var animacao: Tween = Movimento.criar(textos).set_parallel(true)
-		animacao.tween_property(textos, "modulate:a", 1.0, 0.8).set_delay(0.15)
-		animacao.tween_property(textos, "position:x", 42.0, 0.8).from(2.0).set_delay(0.15)
+		animacao.tween_property(textos, "modulate:a", 1.0, duracao)
+		animacao.tween_property(textos, "position:x", 42.0, duracao).from(26.0)
 
 
 func _frase() -> Array[String]:
@@ -698,11 +701,11 @@ func _palco_final(chave: Dictionary) -> void:
 	var palco: Control = Control.new()
 	palco.custom_minimum_size.y = 360
 	painel.add_child(palco)
-	var arena: TextureRect = V.imagem(palco, ARENA, Vector2.ZERO)
-	arena.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	arena.modulate.a = 0.75
+	var arena: ArenaPrisma = ArenaPrisma.new()
+	palco.add_child(arena)
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_cobertura(palco, [Color(FUNDO, 0.92), Color(FUNDO, 0.25), Color(FUNDO, 0.92)], [0.0, 0.5, 1.0])
+	_cobertura(palco, [Color(FUNDO, 0.92), Color(FUNDO, 0.67), Color(FUNDO, 0.19),
+		Color(FUNDO, 0.67), Color(FUNDO, 0.92)], [0.0, 0.29, 0.5, 0.71, 1.0])
 	var trofeu: Control = _trofeu_girando(palco, Vector2(255, 340))
 	trofeu.anchor_left = 0.5
 	trofeu.anchor_right = 0.5
@@ -711,9 +714,11 @@ func _palco_final(chave: Dictionary) -> void:
 	trofeu.offset_top = 10.0
 	trofeu.offset_bottom = 350.0
 	var finais: Array = chave.get("final", [])
+	var final: Dictionary = finais[0] if not finais.is_empty() else {}
+	var tem_placar: bool = not final.get("jogos", []).is_empty()
 	var lados: Array[Dictionary] = [{}, {}]
-	if not finais.is_empty():
-		lados = [finais[0]["a"], finais[0]["b"]]
+	if not final.is_empty():
+		lados = [final["a"], final["b"]]
 	else:
 		var origem: Dictionary = _origens_chave(chave.get("semifinal", []), 0, "semifinal")
 		lados = [origem.get("a", {}), origem.get("b", {})]
@@ -724,8 +729,8 @@ func _palco_final(chave: Dictionary) -> void:
 		caixa.anchor_bottom = 0.5
 		caixa.anchor_left = 0.5
 		caixa.anchor_right = 0.5
-		caixa.offset_top = -80.0
-		caixa.offset_bottom = 80.0
+		caixa.offset_top = -116.0
+		caixa.offset_bottom = 104.0
 		caixa.offset_left = -560.0 if k == 0 else 190.0
 		caixa.offset_right = -190.0 if k == 0 else 560.0
 		var time: Dictionary = lados[k]
@@ -733,20 +738,28 @@ func _palco_final(chave: Dictionary) -> void:
 			var centro: CenterContainer = CenterContainer.new()
 			caixa.add_child(centro)
 			_identidade(centro, _times.get(time["id"], time), 82)
-		var nome: Label = V.rotulo(caixa, str(time.get("nome", "A definir")), 34, TEXTO)
+		var vencedor: bool = tem_placar and str(final.get("vencedor", "")) == str(time.get("id", ""))
+		var nome: Label = V.texto_longo(caixa, str(time.get("nome", "A definir")), 32, OURO_CLARO if vencedor else TEXTO)
 		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var regiao: String = str(_times.get(time.get("id", ""), {}).get("regiao_nome", ""))
 		if not regiao.is_empty():
 			V.rotulo(caixa, regiao, 14, SUAVE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var rotulo: Label = V.rotulo(palco, "GRANDE FINAL · MELHOR DE CINCO COM FEARLESS", 13, OURO_CLARO)
-	rotulo.anchor_left = 0.5
-	rotulo.anchor_right = 0.5
-	rotulo.anchor_top = 1.0
-	rotulo.anchor_bottom = 1.0
-	rotulo.offset_left = -300.0
-	rotulo.offset_right = 300.0
-	rotulo.offset_top = -34.0
-	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if tem_placar:
+			var lado: String = "a" if k == 0 else "b"
+			var placar: Label = _rotulo_central(caixa, str(final["vitorias"][lado]), 46, OURO_CLARO if vencedor else SUAVE)
+			placar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			placar.name = "VitoriasFinal" + lado.to_upper()
+	var formato: String = V.formato_serie(final)
+	var legenda: String = "GRANDE FINAL" if formato.is_empty() else "GRANDE FINAL · %s · FEARLESS" % formato
+	var rodape: CenterContainer = CenterContainer.new()
+	rodape.mouse_filter = MOUSE_FILTER_IGNORE
+	palco.add_child(rodape)
+	rodape.anchor_right = 1.0
+	rodape.anchor_top = 1.0
+	rodape.anchor_bottom = 1.0
+	rodape.offset_top = -37.0
+	rodape.offset_bottom = -10.0
+	_chip(rodape, legenda, OURO_CLARO, Color(FUNDO, 0.96), BORDA_OURO)
 
 
 func _conectar_chave(grade: GridContainer, trilhas: Array[Array]) -> void:

@@ -90,13 +90,17 @@ static func textura(nome: String) -> Texture2D:
 
 
 static func moeda(valor: int) -> String:
+	return "R$ " + inteiro(valor)
+
+
+static func inteiro(valor: int) -> String:
 	var digitos: String = str(valor)
 	var escrito: String = ""
 	for indice: int in range(digitos.length()):
 		if indice > 0 and (digitos.length() - indice) % 3 == 0:
 			escrito += "."
 		escrito += digitos[indice]
-	return "R$ " + escrito
+	return escrito
 
 
 static func duracao(segundos: int) -> String:
