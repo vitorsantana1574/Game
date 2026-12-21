@@ -1,5 +1,6 @@
 extends Button
 
+const SinalMeta = preload("res://ui/componentes/sinal_meta.gd")
 const Tema = preload("res://ui/temas/tema_draft.gd")
 const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
 const ONDA = preload("res://ui/componentes/onda_escolha_draft.gdshader")
@@ -18,6 +19,7 @@ var _sigla: Label
 var _esquerda: Label
 var _direita: Label
 var _nota: Label
+var _meta: SinalMeta
 var _arte: ColorRect
 var _material: ShaderMaterial
 var _tem_retrato: bool
@@ -68,6 +70,14 @@ func _ready() -> void:
 	_risco.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_risco.draw.connect(_desenhar_risco)
 	_risco.hide()
+	_meta = SinalMeta.new()
+	_meta.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_meta)
+	_meta.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	_meta.offset_left = 5
+	_meta.offset_right = 27
+	_meta.offset_top = -26
+	_meta.offset_bottom = -4
 
 
 func _rotulo(texto: String, tamanho: int) -> Label:
@@ -128,6 +138,10 @@ func configurar(campeao: Dictionary, dados: Dictionary, em_foco: bool, rota: Str
 		" · %s" % situacao.capitalize() if not livre else ""]
 	if _nota.visible:
 		accessibility_name += " · %s · %s" % [_nota.text, conhecimento.get("nivel_nome", "")]
+	_meta.leitura = str(dados.get("meta", ""))
+	_meta.fonte = str(dados.get("meta_fonte", ""))
+	_meta.queue_redraw()
+	accessibility_name += " · " + _meta.texto()
 	tooltip_text = accessibility_name
 	if _direita.visible:
 		tooltip_text += "\nCampeão principal da sua equipe"

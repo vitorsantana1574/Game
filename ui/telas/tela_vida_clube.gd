@@ -5,6 +5,8 @@ signal voltar
 signal abrir_agenda
 signal abrir_coletiva
 
+const Negocio = preload("res://ui/componentes/negocio_clube.gd")
+const PainelPatrocinio = preload("res://ui/componentes/painel_patrocinio.gd")
 const Tema = preload("res://ui/temas/estilo.gd")
 const V = preload("res://ui/componentes/estilo_liga.gd")
 const Retratos = preload("res://ui/componentes/retratos_campeoes.gd")
@@ -47,6 +49,9 @@ func _montar() -> void:
 		"coletiva": _coletiva()
 		"olheiro": _olheiro()
 		"memoria": _memoria()
+		"patrocinio":
+			_cabecalho("FINANÇAS", "Patrocínio", "Compare as propostas e acompanhe o contrato principal.")
+			_conteudo.add_child(PainelPatrocinio.new())
 		"notas": _notas()
 
 
@@ -223,6 +228,16 @@ func _memoria() -> void:
 	barra.custom_minimum_size.y = 9
 	termometro.add_child(barra)
 	V.rotulo(termometro, "%+d no mês" % int(torcida["variacao_mes"]), Tema.LEGENDA, Tema.APAGADO)
+	var fas: Dictionary = dados.get("fas", {})
+	var comunidade: BoxContainer = _cartao(topo, "FÃS", Tema.AZUL_FORTE)
+	comunidade.get_parent().size_flags_horizontal = SIZE_SHRINK_END
+	comunidade.custom_minimum_size.x = 156
+	var total: Label = V.rotulo(comunidade, Negocio.fans(int(fas.get("valor", 0))), 24, Tema.TEXTO)
+	total.mouse_filter = MOUSE_FILTER_PASS
+	total.tooltip_text = Negocio.DICA_FAS
+	var variacao: int = int(fas.get("variacao_mes", 0))
+	V.rotulo(comunidade, Negocio.variacao_fas(variacao), Tema.LEGENDA,
+		Tema.VERDE if variacao > 0 else Tema.PERIGO if variacao < 0 else Tema.SUAVE)
 	var grade: GridContainer = _grade(_conteudo, 2, 360)
 	var historia: BoxContainer = V.linha(grade, 12, true)
 	historia.size_flags_horizontal = SIZE_EXPAND_FILL

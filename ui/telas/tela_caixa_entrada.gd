@@ -4,6 +4,9 @@ extends Control
 signal voltar
 signal abrir_destino(acao: String, id: String)
 
+const Negocio = preload("res://ui/componentes/negocio_clube.gd")
+const IconeConvite = preload("res://ui/componentes/icone_convite.gd")
+const RetratoPessoa = preload("res://ui/componentes/retrato_pessoa.gd")
 const Tema = preload("res://ui/temas/estilo.gd")
 const V = preload("res://ui/componentes/estilo_liga.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
@@ -20,6 +23,7 @@ var _contador: Label
 var _caixa: Label
 var _itens: Array[Dictionary]
 var _resposta: String
+var _resposta_evento: bool
 var _erro_resposta: String
 var _confirmacao: ConfirmationDialog
 
@@ -63,6 +67,7 @@ func _ready() -> void:
 	_detalhe = V.painel(colunas, Tema.SUPERFICIE, Tema.BORDA, 18)
 	_detalhe.size_flags_horizontal = SIZE_EXPAND_FILL
 	Eventos.caixa_mudou.connect(_atualizar.call_deferred)
+	Eventos.evento_novo.connect(func(_evento: Dictionary) -> void: _atualizar.call_deferred())
 	_atualizar()
 	Movimento.entrada(margem, Movimento.TELA)
 
@@ -125,7 +130,7 @@ func _montar_detalhe() -> void:
 	var parte: BoxContainer = V.linha(_detalhe, 14, true)
 	var item: Dictionary = _item_selecionado()
 	if not _resposta.is_empty():
-		V.rotulo(parte, "Proposta respondida", Tema.PAINEL, Tema.VERDE)
+		V.rotulo(parte, "Convite respondido" if _resposta_evento else "Proposta respondida", Tema.PAINEL, Tema.VERDE)
 		V.texto_longo(parte, _resposta, Tema.CORPO)
 		return
 	if not _erro_resposta.is_empty():
@@ -140,6 +145,9 @@ func _montar_detalhe() -> void:
 	parte.add_child(rolagem)
 	var corpo: BoxContainer = V.linha(rolagem, 13, true)
 	corpo.size_flags_horizontal = SIZE_EXPAND_FILL
+	if item["tipo"] == "evento":
+		_convite(corpo, item)
+		return
 	var proposta: Dictionary = _proposta_aberta(item)
 	if not proposta.is_empty():
 		_proposta(corpo, parte, item, proposta)
@@ -175,7 +183,9 @@ func _acoes_da_mensagem(parte: BoxContainer, item: Dictionary) -> void:
 		var coletiva: Dictionary = Jogo.coletiva()
 		if not coletiva.is_empty() and ref == "coletiva:%d" % int(coletiva["dia"]):
 			V.botao(acoes, "Coletiva de imprensa", abrir_destino.emit.bind("coletiva", ""), true)
-	elif item["tipo"] == "tecnico_voltou_do_treino":
+	elif item["tipo"] == "patrocinio_propostas" and not item["respondida"] and not Jogo.patrocinio().get("propostas", []).is_empty():
+		V.botao(acoes, "Ver propostas de patrocínio", abrir_destino.emit.bind("patrocinio", ""), true)
+	elif item["tipo"] in ["tecnico_voltou_do_treino", "tecnico_cansado", "tecnico_esgotado", "tecnico_voltou_das_ferias"]:
 		V.botao(acoes, "Abrir comissão técnica", abrir_destino.emit.bind("tecnico", ""))
 	elif item["tipo"] in ["mundial_definido", "mundial_encerrado"] and not Jogo.estado_mundial().is_empty():
 		var pagina: String = "historico" if item["tipo"] == "mundial_encerrado" else ""
@@ -189,6 +199,79 @@ func _acoes_da_mensagem(parte: BoxContainer, item: Dictionary) -> void:
 	elif item["tipo"] == "maestria_mudou_de_faixa":
 		V.botao(acoes, "Ver campeões", abrir_destino.emit.bind("campeoes", id))
 	V.botao(acoes, "Ver ficha", abrir_destino.emit.bind("perfil", id))
+
+
+func _convite(corpo: BoxContainer, mensagem: Dictionary) -> void:
+	var id: String = str(mensagem.get("dados", {}).get("evento_id", ""))
+	var evento: Dictionary = {}
+	for candidato: Dictionary in Jogo.eventos_pendentes():
+		if candidato["id"] == id:
+			evento = candidato
+			break
+	var linha: BoxContainer = V.linha(corpo, 10)
+	var icone: IconeConvite = IconeConvite.new()
+	icone.tipo = str(evento.get("tipo", ""))
+	linha.add_child(icone)
+	V.rotulo(linha, "CONVITE", 15, Tema.AZUL)
+	V.texto_longo(corpo, str(evento.get("titulo", mensagem["titulo"])), 38, Tema.TEXTO)
+	V.texto_longo(corpo, str(evento.get("texto", mensagem["texto"])), Tema.CORPO)
+	if evento.is_empty():
+		V.rotulo(corpo, "Convite encerrado", Tema.LEGENDA, Tema.SUAVE)
+		return
+	var alvo: Dictionary = Jogo.detalhe_jogador(str(evento.get("alvo", "")))
+	if not alvo.is_empty():
+		var pessoa: BoxContainer = V.linha(corpo, 10)
+		if alvo.get("aparencia") is Dictionary:
+			var retrato: RetratoPessoa = RetratoPessoa.new()
+			pessoa.add_child(retrato)
+			retrato.configurar(alvo["aparencia"], 56)
+		V.rotulo(pessoa, str(alvo["apelido"]), 22)
+	V.texto_longo(corpo, "Responda até " + V.dia(int(evento["expira"])), Tema.LEGENDA, Tema.OURO)
+	for opcao: Dictionary in evento["opcoes"]:
+		var botao: Button = V.botao(corpo, "", _responder_convite.bind(id, str(opcao["id"])), true)
+		botao.name = "OpcaoConvite_" + str(opcao["id"])
+		botao.accessibility_name = "%s · %s" % [opcao["texto"], opcao["resumo"]]
+		var moldura: MarginContainer = MarginContainer.new()
+		moldura.mouse_filter = MOUSE_FILTER_IGNORE
+		botao.add_child(moldura)
+		moldura.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 10)
+		var coluna: BoxContainer = V.linha(moldura, 4, true)
+		coluna.mouse_filter = MOUSE_FILTER_IGNORE
+		V.texto_longo(coluna, str(opcao["texto"]), Tema.CORPO, Tema.TEXTO)
+		var resumo_opcao: RichTextLabel = RichTextLabel.new()
+		resumo_opcao.fit_content = true
+		resumo_opcao.scroll_active = false
+		resumo_opcao.mouse_filter = MOUSE_FILTER_IGNORE
+		resumo_opcao.add_theme_font_size_override("normal_font_size", Tema.LEGENDA)
+		coluna.add_child(resumo_opcao)
+		var efeitos: PackedStringArray = str(opcao["resumo"]).split(" · ")
+		for index: int in efeitos.size():
+			var efeito: String = efeitos[index]
+			if index > 0:
+				resumo_opcao.add_text("  ·  ")
+			var cor: Color = Tema.VERDE if efeito.begins_with("+") else Negocio.AMBAR if efeito.left(1) in ["−", "-"] else Tema.SUAVE
+			resumo_opcao.push_color(cor)
+			resumo_opcao.add_text(efeito)
+			resumo_opcao.pop()
+		botao.custom_minimum_size.y = 80
+		var ajustar: Callable = func() -> void: botao.custom_minimum_size.y = maxf(80, coluna.get_combined_minimum_size().y + 20)
+		coluna.minimum_size_changed.connect(ajustar)
+	V.texto_longo(corpo, "Se não responder: " + str(evento["ao_expirar"]), Tema.LEGENDA, Tema.SUAVE)
+
+
+func _responder_convite(id: String, opcao: String) -> void:
+	var resultado: Dictionary = Jogo.responder_evento(id, opcao)
+	if resultado.get("ok", false):
+		_resposta_evento = true
+		_resposta = str(resultado.get("resumo", "Resposta registrada."))
+		if _resposta.is_empty():
+			_resposta = "Resposta registrada."
+		_erro_resposta = ""
+		AudioUI.tocar(get_tree(), "confirmar")
+	else:
+		_erro_resposta = Negocio.erro(resultado)
+		AudioUI.tocar(get_tree(), "erro")
+	_atualizar()
 
 
 func _proposta_aberta(item: Dictionary) -> Dictionary:
@@ -288,6 +371,7 @@ func _trocar_filtro(filtro: String) -> void:
 	_filtro = filtro
 	selecionado = ""
 	_resposta = ""
+	_resposta_evento = false
 	_erro_resposta = ""
 	_atualizar()
 
@@ -295,6 +379,7 @@ func _trocar_filtro(filtro: String) -> void:
 func _selecionar(id: String) -> void:
 	selecionado = id
 	_resposta = ""
+	_resposta_evento = false
 	_erro_resposta = ""
 	_atualizar()
 

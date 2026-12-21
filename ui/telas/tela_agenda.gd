@@ -3,6 +3,8 @@ extends Control
 
 signal voltar
 
+const Negocio = preload("res://ui/componentes/negocio_clube.gd")
+const V = preload("res://ui/componentes/estilo_liga.gd")
 const Estilo = preload("res://ui/temas/estilo.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const AudioUI = preload("res://ui/componentes/audio_interface.gd")
@@ -27,6 +29,8 @@ var _copiar: Button
 var _salvar_x1: Button
 var _previsao: VBoxContainer
 var _turnos: Array[OptionButton]
+var _bootcamp: BoxContainer
+var _dias_da_grade: Dictionary
 
 
 func _ready() -> void:
@@ -52,6 +56,9 @@ func _ready() -> void:
 	rolagem.resized.connect(dimensionar)
 	dimensionar.call()
 	_atualizar()
+	Eventos.bootcamp_iniciado.connect(func(_ate: int) -> void: _atualizar_bootcamp.call_deferred())
+	Eventos.bootcamp_encerrado.connect(func(_janela: String) -> void: _atualizar_bootcamp.call_deferred())
+	Eventos.dia_avancou.connect(func(_dia: Dictionary) -> void: _atualizar_bootcamp.call_deferred())
 	Movimento.entrada(margem, Movimento.TELA)
 
 
@@ -68,6 +75,7 @@ func _atualizar(aviso: String = "") -> void:
 	_id = _jogador.get("id", "")
 	_rascunho = _jogador.get("turnos", []).duplicate()
 	_turnos.clear()
+	_dias_da_grade.clear()
 	for antigo: Node in _corpo.get_children():
 		_corpo.remove_child(antigo)
 		antigo.queue_free()
@@ -84,6 +92,8 @@ func _atualizar(aviso: String = "") -> void:
 	_mensagem = _rotulo(_corpo, aviso, "Legenda")
 	_mensagem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_mensagem.visible = not aviso.is_empty()
+	_bootcamp = V.linha(_corpo, 0, true)
+	_atualizar_bootcamp()
 	if jogadores.is_empty():
 		var vazio: VBoxContainer = _painel(_corpo)
 		_rotulo(vazio, "Elenco vazio", "TituloPainel")
@@ -119,6 +129,7 @@ func _atualizar(aviso: String = "") -> void:
 	_rotulo(controles, "", "Legenda").size_flags_horizontal = SIZE_EXPAND_FILL
 	_copiar = _botao(controles, "Copiar para…", _abrir_copia)
 	_montar_grade(semana, hoje, inicio)
+	_destacar_bootcamp(Jogo.bootcamp().get("ativo", {}))
 	var acoes: HBoxContainer = _linha(semana, 10)
 	var modo: Label = _rotulo(acoes, "Agenda individual" if _jogador["proprios"] else "Usa o modelo da equipe", "Legenda")
 	modo.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -158,6 +169,7 @@ func _montar_grade(semana: VBoxContainer, hoje: int, inicio: int) -> void:
 		elif data == hoje:
 			marcador += " · Hoje"
 		var indicador: Label = _rotulo(coluna, marcador, "Legenda")
+		_dias_da_grade[data] = {"painel": cartao, "rotulo": indicador, "texto": marcador, "borda": borda, "visual": visual}
 		indicador.add_theme_color_override("font_color", Estilo.APAGADO if borda == Estilo.BORDA else borda)
 		for periodo: int in range(2):
 			var turno: int = dia * 2 + periodo
@@ -172,6 +184,40 @@ func _montar_grade(semana: VBoxContainer, hoje: int, inicio: int) -> void:
 			escolha.tooltip_text = escolha.text
 			_turnos.append(escolha)
 			escolha.item_selected.connect(_editar.bind(escolha, turno))
+
+
+func _atualizar_bootcamp() -> void:
+	if not is_instance_valid(_bootcamp):
+		return
+	for filho: Node in _bootcamp.get_children():
+		_bootcamp.remove_child(filho)
+		filho.queue_free()
+	var resumo: Dictionary = Jogo.resumo_carreira()
+	var janela: Dictionary = Jogo.bootcamp()
+	Negocio.bootcamp(_bootcamp, janela, int(resumo.get("dia", 1)), int(resumo.get("dinheiro", 0)), _iniciar_bootcamp, true)
+	_bootcamp.visible = not janela.is_empty()
+	_destacar_bootcamp(janela.get("ativo", {}))
+
+
+func _destacar_bootcamp(ativo: Dictionary) -> void:
+	for dia: int in _dias_da_grade:
+		var celula: Dictionary = _dias_da_grade[dia]
+		var intensivo: bool = not ativo.is_empty() and dia >= int(ativo["inicio"]) and dia <= int(ativo["ate"])
+		var visual: StyleBoxFlat = celula["visual"]
+		visual.border_color = Estilo.AZUL if intensivo else celula["borda"]
+		var rotulo: Label = celula["rotulo"]
+		rotulo.text = str(celula["texto"]) + (" · Bootcamp" if intensivo else "")
+		rotulo.add_theme_color_override("font_color", Estilo.AZUL if intensivo else (
+			Estilo.APAGADO if celula["borda"] == Estilo.BORDA else celula["borda"]))
+
+
+func _iniciar_bootcamp() -> void:
+	var resultado: Dictionary = Jogo.iniciar_bootcamp()
+	var ok: bool = bool(resultado["ok"])
+	_mensagem.text = "Bootcamp iniciado. Vai até " + V.dia(int(resultado["ate"])) if ok else Negocio.erro(resultado)
+	_mensagem.add_theme_color_override("font_color", Estilo.VERDE if ok else Estilo.PERIGO)
+	_mensagem.show()
+	_atualizar_bootcamp()
 
 
 func _dias_de_jogo() -> Dictionary:

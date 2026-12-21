@@ -1,5 +1,6 @@
 extends Control
 
+const Negocio = preload("res://ui/componentes/negocio_clube.gd")
 const Tema = preload("res://ui/temas/tema_draft.gd")
 const Cartao = preload("res://ui/componentes/cartao_campeao_draft.gd")
 const Lado = preload("res://ui/componentes/lado_draft.gd")
@@ -26,6 +27,8 @@ var _busca: LineEdit
 var _grade: GridContainer
 var _painel_catalogo: PanelContainer
 var _contexto_rota: Label
+var _meta_leitura: Label
+var _aviso_patch: bool
 var _botoes_filtro: Dictionary = {}
 var _cartoes: Dictionary = {}
 var _lados: Dictionary = {}
@@ -76,9 +79,14 @@ func _ready() -> void:
 	var imagem: Image = Bandeiras.decodificar(str(Jogo.resumo_carreira().get("bandeira_png", "")))
 	if imagem != null:
 		_bandeira = ImageTexture.create_from_image(imagem)
+	_marcar_patch()
 	_montar()
 	resized.connect(_dimensionar)
 	Eventos.draft_mudou.connect(_receber_estado)
+	Eventos.patch_novo.connect(func(_numero: int) -> void: _atualizar_patch.call_deferred())
+	Eventos.tecnico_saiu_de_ferias.connect(func(_dias: int, _volta_dia: int) -> void: _atualizar_meta())
+	Eventos.tecnico_esgotado.connect(func(_dias: int, _volta_dia: int) -> void: _atualizar_meta())
+	Eventos.tecnico_voltou_das_ferias.connect(func(_forcadas: bool) -> void: _atualizar_meta())
 	_dimensionar()
 
 
@@ -250,6 +258,11 @@ func _montar_catalogo() -> void:
 		_botoes_filtro[posicao] = botao
 	_contexto_rota = Tema.texto("", 14, Tema.CIANO)
 	corpo.add_child(_contexto_rota)
+	_meta_leitura = Tema.texto("", 13, Tema.SUAVE)
+	_meta_leitura.name = "LeituraDoMeta"
+	_meta_leitura.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.add_child(_meta_leitura)
+	_atualizar_meta()
 	_grade = GridContainer.new()
 	_grade.columns = 4 if _compacto else 6
 	_grade.add_theme_constant_override("h_separation", 6)
@@ -349,6 +362,7 @@ func _atualizar_tela(animar_cartoes: bool = false, manter_grade: bool = false) -
 	if _formacao.visible:
 		_montar_formacao()
 		return
+	_atualizar_meta()
 	_atualizar_proxima_acao(vez)
 	for lado: String in LADOS:
 		var contagem: Dictionary = {"pick": 0, "ban": 0}
@@ -357,6 +371,46 @@ func _atualizar_tela(animar_cartoes: bool = false, manter_grade: bool = false) -
 				contagem[passo["acao"]] += 1
 		_lados[lado].atualizar(_estado["times"][lado], vez, contagem["pick"], contagem["ban"], _filtro)
 	_atualizar_cartoes(animar_cartoes)
+
+
+func _atualizar_patch() -> void:
+	_marcar_patch()
+	var estado: Dictionary = Jogo.estado_draft()
+	if not estado.is_empty():
+		_receber_estado(estado)
+
+
+func _marcar_patch() -> void:
+	var meta: Dictionary = Jogo.meta_conhecido()
+	var patch: int = int(meta.get("patch", 1))
+	if patch <= 1:
+		return
+	var carreira: Dictionary = Jogo.resumo_carreira()
+	var chave: String = "%d/%s" % [int(carreira["slot"]), str(carreira["nome"]).sha256_text()]
+	var vistas: ConfigFile = ConfigFile.new()
+	var caminho: String = "user://avisos_do_draft.cfg"
+	vistas.load(caminho)
+	if int(vistas.get_value("patch", chave, 0)) != patch:
+		_aviso_patch = true
+		vistas.set_value("patch", chave, patch)
+		vistas.save(caminho)
+
+
+func _atualizar_meta() -> void:
+	if not is_instance_valid(_meta_leitura):
+		return
+	var tecnico: Dictionary = Jogo.tecnico_atual()
+	var ferias: String = Negocio.ferias(tecnico)
+	var meta: Dictionary = Jogo.meta_conhecido()
+	if not ferias.is_empty():
+		_meta_leitura.text = ferias
+	else:
+		_meta_leitura.text = "Meta conhecido: %d de %d" % [int(meta.get("conhecidos", 0)), int(meta.get("total", 0))]
+		if meta.get("estudando", false):
+			var taxa: float = float(meta["por_semana"])
+			_meta_leitura.text += " · ~%s por semana" % ("%.1f" % taxa).trim_suffix(".0").replace(".", ",")
+	if _aviso_patch:
+		_meta_leitura.text += "\nPatch novo: a comissão está estudando o meta de novo." if meta.get("estudando", false) else "\nPatch novo: as leituras serão refeitas."
 
 
 func _atualizar_cartoes(animar_cartoes: bool = false) -> void:

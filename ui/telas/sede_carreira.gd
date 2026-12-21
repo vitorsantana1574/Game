@@ -1,6 +1,8 @@
 extends Control
 
 const Tema = preload("res://ui/temas/estilo.gd")
+const Negocio = preload("res://ui/componentes/negocio_clube.gd")
+const V = preload("res://ui/componentes/estilo_liga.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const Ficha = preload("res://ui/componentes/ficha_ancorada.gd")
@@ -58,6 +60,10 @@ var _data_compacta: Label
 var _janela: Label
 var _dinheiro: Button
 var _botao_caixa: Button
+var _comunidade: Label
+var _propostas_patrocinio: Button
+var _bootcamp_sede: BoxContainer
+var _atualizacao_negocios: bool
 var _proximo_jogo: Button
 var _botao_salvar: Button
 var _botao_menu: Button
@@ -197,6 +203,9 @@ func _montar_cena() -> void:
 	_nome = _texto(identidade, "", 26)
 	_nome.theme_type_variation = "TituloPainel"
 	_nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_comunidade = _texto(identidade, "", 13, Tema.SUAVE)
+	_comunidade.mouse_filter = MOUSE_FILTER_PASS
+	_comunidade.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_data_compacta = _texto(identidade, "", 15, Tema.SUAVE)
 	_data_compacta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_data = _texto(cabecalho, "", 17, Tema.SUAVE)
@@ -212,6 +221,11 @@ func _montar_cena() -> void:
 	_proximo_jogo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_proximo_jogo.add_theme_font_size_override("font_size", 15)
 	_proximo_jogo.hide()
+	_propostas_patrocinio = _botao(topo, "Propostas de patrocínio", _abrir_vida.bind("patrocinio"))
+	_propostas_patrocinio.name = "PropostasPatrocinioSede"
+	_propostas_patrocinio.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_propostas_patrocinio.add_theme_font_size_override("font_size", 14)
+	_propostas_patrocinio.hide()
 
 	_rodape = _barra()
 	var rodape: HBoxContainer = HBoxContainer.new()
@@ -325,6 +339,7 @@ func _atualizar_sede() -> void:
 	_titulares = Jogo.titulares()
 	var dia: Dictionary = _resumo.get("data", {})
 	_nome.text = str(_resumo.get("nome", ""))
+	_atualizar_etiquetas_clube()
 	_data_compacta.text = str(dia.get("texto", ""))
 	_data.text = "%s  ·  %s" % [_data_compacta.text, dia.get("fase_nome", "")]
 	_data.tooltip_text = _data.text
@@ -431,6 +446,65 @@ func _ligar_sinais() -> void:
 		_avisos_dia.append("Parcelas em atraso · %s" % _reais(valor)))
 	Eventos.emprestimo_quitado.connect(func() -> void: _avisos_dia.append("Empréstimo quitado."))
 	Eventos.falencia.connect(_encerrar)
+	Eventos.tecnico_cansado.connect(func(_valor: int) -> void: _agendar_negocios())
+	Eventos.tecnico_esgotado.connect(func(_dias: int, _volta: int) -> void: _agendar_negocios())
+	Eventos.tecnico_saiu_de_ferias.connect(func(_dias: int, _volta: int) -> void: _agendar_negocios())
+	Eventos.tecnico_voltou_das_ferias.connect(func(_forcadas: bool) -> void: _agendar_negocios())
+	Eventos.tecnico_voltou_do_treino.connect(func(_atributo: String, _valor: int) -> void: _agendar_negocios())
+	Eventos.bootcamp_iniciado.connect(func(_ate: int) -> void: _agendar_negocios())
+	Eventos.bootcamp_encerrado.connect(func(_janela_id: String) -> void: _agendar_negocios())
+	Eventos.patrocinio_propostas.connect(func(_propostas: Array) -> void: _agendar_negocios())
+	Eventos.patrocinio_assinado.connect(func(_contrato: Dictionary) -> void: _agendar_negocios())
+	Eventos.patrocinio_encerrado.connect(func(_contrato: Dictionary, _motivo: String) -> void: _agendar_negocios())
+	Eventos.evento_novo.connect(func(_convite: Dictionary) -> void: _agendar_negocios())
+	Eventos.caixa_mudou.connect(_agendar_negocios)
+
+
+func _atualizar_etiquetas_clube() -> void:
+	var atual: Dictionary = Jogo.resumo_carreira()
+	_comunidade.text = "Reputação %d/100  ·  %s" % [int(atual.get("reputacao", 0)), Negocio.fans(int(atual.get("fas", 0)))]
+	_comunidade.tooltip_text = _comunidade.text + "\n" + Negocio.DICA_FAS
+	var ferias: String = Negocio.ferias(Jogo.tecnico_atual())
+	var legenda: Label = _legendas["tecnico"]
+	legenda.text = LOCAIS["tecnico"] if ferias.is_empty() else ferias
+	legenda.add_theme_color_override("font_color", Tema.TEXTO if ferias.is_empty() else Negocio.AMBAR)
+	legenda.size = legenda.get_combined_minimum_size()
+	_botoes["tecnico"].tooltip_text = legenda.text
+	var propostas: int = Jogo.patrocinio().get("propostas", []).size()
+	_propostas_patrocinio.visible = propostas > 0
+	_propostas_patrocinio.text = "%d propostas de patrocínio" % propostas
+
+
+func _agendar_negocios() -> void:
+	if not _atualizacao_negocios:
+		_atualizacao_negocios = true
+		_atualizar_negocios.call_deferred()
+
+
+func _atualizar_negocios() -> void:
+	_atualizacao_negocios = false
+	_atualizar_etiquetas_clube()
+	_atualizar_contador_caixa()
+	if _ficha.visible and _alvo == "tecnico":
+		_montar_ficha()
+	elif _ficha.visible and _alvo == "calendario" and _detalhe.is_empty() and is_instance_valid(_bootcamp_sede):
+		_montar_bootcamp_sede()
+	_posicionar_area()
+
+
+func _montar_bootcamp_sede() -> void:
+	for filho: Node in _bootcamp_sede.get_children():
+		_bootcamp_sede.remove_child(filho)
+		filho.queue_free()
+	Negocio.bootcamp(_bootcamp_sede, Jogo.bootcamp(), int(_resumo["dia"]), int(Jogo.resumo_carreira().get("dinheiro", 0)), _iniciar_bootcamp)
+	_bootcamp_sede.visible = _bootcamp_sede.get_child_count() > 0
+	_ficha.ajustar_altura.call_deferred()
+
+
+func _iniciar_bootcamp() -> void:
+	var resultado: Dictionary = Jogo.iniciar_bootcamp()
+	_mostrar_aviso("Bootcamp iniciado. Vai até " + V.dia(int(resultado["ate"])) if resultado["ok"] else Negocio.erro(resultado))
+	_montar_bootcamp_sede()
 
 
 func _contrato_vencendo(pessoa: Dictionary, tipo: String, restantes: int) -> void:
@@ -558,6 +632,11 @@ func _calendario() -> void:
 	var agenda: VBoxContainer = _cartao_sede(corpo, "Agenda de hoje")
 	_mostrar_agenda_do_dia(agenda, _dia_com_jogo(compromisso))
 	_botao(agenda, "Agenda semanal", _abrir_agenda)
+	_bootcamp_sede = V.linha(corpo, 0, true)
+	_montar_bootcamp_sede()
+	var convites: int = Jogo.eventos_pendentes().size()
+	if convites > 0:
+		_botao(corpo, "%d convite esperando" % convites if convites == 1 else "%d convites esperando" % convites, _abrir_caixa)
 	var prioridades: Array = Jogo.caixa_de_entrada("pedem_resposta", 3)["mensagens"]
 	if not prioridades.is_empty():
 		var atencao: VBoxContainer = _cartao_sede(corpo, "Pedem sua atenção")
@@ -639,6 +718,9 @@ func _atualizar_contador_caixa() -> void:
 	var novos: int = Jogo.caixa_de_entrada("", 1)["nao_lidas"]
 	_botao_caixa.text = "Caixa de entrada" if novos == 0 else "Caixa de entrada · %d" % novos
 	_botao_caixa.tooltip_text = "Nenhuma mensagem nova" if novos == 0 else "%d sem ler" % novos
+	var convites: int = Jogo.eventos_pendentes().size()
+	if convites > 0:
+		_botao_caixa.tooltip_text += "\n%d convite esperando" % convites if convites == 1 else "\n%d convites esperando" % convites
 
 
 func _abrir_caixa(id: String = "") -> void:
@@ -674,6 +756,7 @@ func _ir_do_aviso(acao: String, id: String) -> void:
 		"agenda": _abrir_agenda()
 		"mundial": _abrir_mundial(id)
 		"tecnico": _abrir("tecnico")
+		"patrocinio": _abrir_vida("patrocinio")
 		"coletiva": _abrir_vida("coletiva")
 		"conversa", "campeoes", "contrato", "perfil":
 			if Jogo.detalhe_jogador(id).get("no_elenco", false):
@@ -1536,7 +1619,10 @@ func _revisar_renovacao(id: String, salario: int, meses: int, titular: bool) -> 
 func _tecnico() -> void:
 	var atual: Dictionary = Jogo.tecnico_atual()
 	if not atual.is_empty():
-		_ficha_tecnico(_mesa_corpo(atual["nome"]), atual, _cor_uniforme)
+		if _detalhe == "treino_tecnico" and not atual["treinando"] and atual["ferias"].is_empty():
+			_curso_tecnico(_ficha.atualizar("Mesa de reunião", "Curso da comissão", true))
+		else:
+			_ficha_tecnico(_mesa_corpo(atual["nome"]), atual, _cor_uniforme)
 		return
 	var candidatos: Array[Dictionary] = Jogo.listar_candidatos_tecnico()
 	if _detalhe == "candidato":
@@ -1607,8 +1693,72 @@ func _ficha_tecnico(corpo: VBoxContainer, pessoa: Dictionary, uniforme: Color = 
 	var contrato: Dictionary = pessoa.get("contrato", {})
 	_texto(dados, "%d anos" % pessoa["idade"], Tema.CORPO, Tema.SUAVE)
 	_texto(dados, "%s por mês" % _reais(int(contrato.get("salario", pessoa["salario_pedido"]))), Tema.LEGENDA, Tema.SUAVE)
-	_barras(corpo, {"Nível": pessoa["nivel_geral"], "Macro": atributos["macro"],
-		"Conhecimento": atributos["conhecimento"], "Olheiro": atributos["olheiro"], "Cansaço": pessoa["cansaco"]}, 1)
+	var indicadores: Dictionary = {"Nível": pessoa["nivel_geral"], "Macro": atributos["macro"],
+		"Conhecimento": atributos["conhecimento"], "Olheiro": atributos["olheiro"]}
+	if not pessoa.has("rendimento"):
+		indicadores["Cansaço"] = pessoa["cansaco"]
+		_barras(corpo, indicadores, 1)
+		return
+	var quadro: BoxContainer = Negocio.cartao(corpo, "Disponibilidade", Tema.AZUL_FORTE)
+	var cansaco: float = float(pessoa["cansaco"])
+	_linha(quadro, "Cansaço", "%d/100" % roundi(cansaco))
+	var barra: Negocio.BarraCansaco = Negocio.BarraCansaco.new()
+	barra.cansaco = cansaco
+	barra.tooltip_text = "Acima de 60, o rendimento começa a cair."
+	quadro.add_child(barra)
+	V.texto_longo(quadro, "Acima de 60, o rendimento começa a cair.", Tema.LEGENDA)
+	var ferias: String = Negocio.ferias(pessoa)
+	var rendimento: int = int(pessoa["rendimento"])
+	var cursando: bool = bool(pessoa["treinando"])
+	V.rotulo(quadro, "Rendimento %d%%" % rendimento, 21, Negocio.AMBAR if rendimento < 100 else Tema.VERDE)
+	if not ferias.is_empty():
+		V.texto_longo(quadro, ferias, Tema.CORPO, Negocio.AMBAR)
+		V.texto_longo(quadro, "O salário segue normal. O clube fica sem apoio no draft, no olheiro e no treino.", Tema.LEGENDA)
+	elif rendimento < 100:
+		V.texto_longo(quadro, "Com cansaço, a comissão ajuda menos no draft, no olheiro e no treino.", Tema.LEGENDA)
+	if cursando:
+		V.rotulo(quadro, "Em curso", Tema.LEGENDA, Negocio.AMBAR)
+	var dias: int = int(pessoa["dias_de_ferias"])
+	var descanso: Button = _botao(quadro, "Mandar de férias (%d dias)" % dias, _pedir_ferias.bind(pessoa), true)
+	descanso.disabled = not ferias.is_empty() or cursando or cansaco < 1.0
+	if cansaco < 1.0:
+		descanso.tooltip_text = "Ainda não precisa de descanso."
+	var treino: Button = _botao(quadro, "Treinar técnico", _navegar.bind("treino_tecnico"))
+	treino.disabled = not ferias.is_empty() or cursando
+	_barras(corpo, indicadores, 1)
+
+
+func _pedir_ferias(pessoa: Dictionary) -> void:
+	var volta: int = int(Jogo.resumo_carreira()["dia"]) + int(pessoa["dias_de_ferias"])
+	_confirmar_compromisso("Férias da comissão técnica",
+		"Retorno em %s. O salário continua sendo pago. Até lá o clube fica sem apoio no draft, no olheiro e no treino." % V.dia(volta),
+		"Confirmar férias", func() -> void:
+			var resultado: Dictionary = Jogo.tirar_ferias_tecnico()
+			_mostrar_aviso("Férias registradas." if resultado["ok"] else Negocio.erro(resultado))
+			_atualizar_negocios())
+
+
+func _curso_tecnico(corpo: VBoxContainer) -> void:
+	var atributos: OptionButton = OptionButton.new()
+	var nomes: Dictionary = {"macro": "Macro", "conhecimento": "Conhecimento", "olheiro": "Olheiro"}
+	for id: String in nomes:
+		atributos.add_item(nomes[id])
+		atributos.set_item_metadata(atributos.item_count - 1, id)
+	atributos.accessibility_name = "Atributo do curso"
+	corpo.add_child(atributos)
+	V.texto_longo(corpo, "Durante o curso, o clube treina sem o apoio da comissão.", Tema.LEGENDA)
+	var cursos: Dictionary = SistemaTreino.regras().get("tecnico_treino", {}).get("opcoes", {})
+	for prazo: String in cursos:
+		var dias: int = int(prazo)
+		var preco: String = V.moeda(int(cursos[prazo]["custo"]))
+		_botao(corpo, "%d dias · %s" % [dias, preco], func() -> void:
+			var atributo: String = str(atributos.get_item_metadata(atributos.selected))
+			_confirmar_compromisso("Treinar %s" % nomes[atributo], "%d dias de curso por %s." % [dias, preco],
+				"Confirmar curso", func() -> void:
+					var resultado: Dictionary = Jogo.treinar_tecnico(atributo, dias)
+					if resultado["ok"]:
+						_navegar("")
+					_mostrar_aviso("Curso iniciado." if resultado["ok"] else Negocio.erro(resultado))))
 
 
 func _apresentacao_pessoa(corpo: VBoxContainer, pessoa: Dictionary, uniforme: Color = Color.TRANSPARENT) -> VBoxContainer:
@@ -1661,7 +1811,9 @@ func _formulario_anuncio(corpo: VBoxContainer) -> void:
 
 func _financas() -> void:
 	var resumo: Dictionary = Jogo.resumo_financeiro()
-	var renda: int = int(resumo["verba_mensal"])
+	var patrocinador: Dictionary = Jogo.patrocinio().get("atual", {})
+	var verba: int = int(resumo["verba_mensal"])
+	var renda: int = verba + int(patrocinador.get("mensal", 0))
 	var gastos: int = int(resumo["gastos_previstos"])
 	var rotulos: Dictionary = {"dinheiro": "Dinheiro", "renda": "Renda mensal", "gastos": "Gastos"}
 	var valores: Dictionary = {"dinheiro": resumo["dinheiro"], "renda": renda, "gastos": gastos}
@@ -1673,11 +1825,14 @@ func _financas() -> void:
 			if id == "gastos":
 				botao.add_theme_color_override("font_color", VERMELHO)
 		_linha(inicio, "Dia de pagamento", _pagamento(resumo))
+		_botao(inicio, "Patrocínio", _abrir_vida.bind("patrocinio"), true)
 		return
 	var corpo: VBoxContainer = _ficha.atualizar("Livro de contas", rotulos[_detalhe], true)
 	_texto(corpo, _reais(int(valores[_detalhe])), 31, VERMELHO if _detalhe == "gastos" else Tema.VERDE)
 	if _detalhe == "renda":
-		_linha(corpo, "Liga", _reais(renda))
+		_linha(corpo, "Liga", _reais(verba))
+		if not patrocinador.is_empty():
+			_linha(corpo, "Patrocínio", _reais(int(patrocinador["mensal"])))
 	elif _detalhe == "gastos":
 		for jogador: Dictionary in Jogo.listar_elenco():
 			var contrato: Dictionary = jogador["contrato"]
@@ -1692,14 +1847,20 @@ func _financas() -> void:
 				_linha(corpo, {"parcela_emprestimo": "Parcela do empréstimo", "salarios_atrasados": "Salários em atraso", "divida_atrasada": "Parcelas em atraso"}[extra], _reais(valor))
 	if _detalhe != "dinheiro":
 		_linha(corpo, "Dia de pagamento", _pagamento(resumo))
-	var titulos: Dictionary = {"dinheiro": "Lançamentos recentes", "renda": "Recebimentos da liga", "gastos": "Pagamentos recentes"}
+	var titulos: Dictionary = {"dinheiro": "Lançamentos recentes", "renda": "Recebimentos recentes", "gastos": "Pagamentos recentes"}
 	_texto(corpo, str(titulos[_detalhe]), 19)
 	var tem_registro: bool = false
 	for registro: Dictionary in Jogo.listar_lancamentos():
 		var valor: int = registro["valor"]
-		if (_detalhe == "renda" and registro["categoria"] != "verba") or (_detalhe == "gastos" and valor >= 0):
+		if (_detalhe == "renda" and (registro["categoria"] not in ["verba", "patrocinio", "eventos"] or valor < 0)) or (_detalhe == "gastos" and valor >= 0):
 			continue
 		tem_registro = true
+		var categoria: String = str(registro["categoria"])
+		if categoria in ["patrocinio", "eventos"]:
+			var grupo: BoxContainer = V.linha(corpo, 6)
+			V.imagem(grupo, ICONES["financas" if categoria == "patrocinio" else "calendario"], Vector2(18, 18))
+			var etiqueta: Label = V.rotulo(grupo, "Patrocínio" if categoria == "patrocinio" else "Eventos", Tema.LEGENDA, Tema.AZUL)
+			etiqueta.tooltip_text = str(registro["descricao"])
 		_linha(corpo, "%s · %s" % [registro["descricao"], registro["data_texto"]], _reais(valor))
 	if not tem_registro:
 		_texto(corpo, "Nenhum lançamento.", 17, Tema.SUAVE)
