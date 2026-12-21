@@ -185,14 +185,38 @@ func teste_montagem_com_campeao_da_nacional() -> void:
 	executor.verificar(Jogo.caixa_de_entrada()["mensagens"].any(func(m: Dictionary) -> bool: return m["tipo"] == "mundial_definido"), "mensagem na caixa")
 
 
+func _jogos_no_mundial(liga: Liga, id: String) -> int:
+	var jogos: int = 0
+	for serie: Dictionary in liga.series:
+		if serie["a"] == id or serie["b"] == id:
+			jogos += (serie["jogos"] as Array).size()
+	return jogos
+
+
 func teste_torneio_inteiro_sem_o_jogador() -> void:
 	var c: Carreira = Jogo.carreira
 	var rival: String = _rival_da_nacional()
 	var liga: Liga = c.mundial
 	Jogo.avancar_dia(SistemaLiga.dia_absoluto(1, 302) - c.dia)   # depois dos salários do dia 301
 	var dinheiro_rival: int = c.organizacao_por_id(rival).dinheiro
+	var experiencia_antes: Dictionary = {}
+	var jogos_antes: Dictionary = {}
+	for id: String in liga.times:
+		jogos_antes[id] = _jogos_no_mundial(liga, id)
+		var soma: int = 0
+		for j: Jogador in c.organizacao_por_id(id).elenco:
+			soma += j.experiencia
+		experiencia_antes[id] = soma
 	_ate_o_fim()
 	executor.igual(liga.fase, "encerrada", "o Mundial acabou até o dia 330")
+	# Experiência: +2 por jogo do Mundial para cada um dos cinco em campo (decidido em 21/12).
+	executor.igual(PartidaOficial.ganho_de_experiencia(true, true), 2, "Mundial dá +2 por jogo")
+	for id: String in liga.times:
+		var jogos: int = _jogos_no_mundial(liga, id) - int(jogos_antes[id])
+		var soma: int = 0
+		for j: Jogador in c.organizacao_por_id(id).elenco:
+			soma += j.experiencia
+		executor.igual(soma - int(experiencia_antes[id]), jogos * 5 * 2, "%s ganhou 2 de experiência por jogador em campo em cada jogo" % id)
 	executor.verificar(liga.series.all(func(s: Dictionary) -> bool: return not String(s["vencedor"]).is_empty()), "toda série terminou")
 	var contagem: Dictionary = {}
 	for id: String in liga.times:

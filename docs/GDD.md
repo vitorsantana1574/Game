@@ -956,7 +956,7 @@ Definidas pelo Claude para a lógica funcionar; podem ser mudadas pelo dono do p
   - Na prática, numa final, um jogador sem experiência rende cerca de 1% a menos em média e oscila bem mais. Com experiência cheia, rende o que vale e quase nunca tem um dia muito ruim.
   - O jovem continua com o reflexo no auge e o teto mais alto: ganha no duelo direto, o veterano é a aposta segura. A queda do reflexo com a idade fica na evolução (ver 8.13).
   - Ficou de fora, por ora: a pressão de estar perdendo durante a partida (a forma é sorteada no começo).
-- **Ganho de experiência:** +1 por partida oficial da liga, +2 nos playoffs (mundial a definir).
+- **Ganho de experiência:** +1 por partida oficial da liga, +2 nos playoffs e **+2 no Mundial** (decidido em 21/12: igual aos playoffs, para não quebrar a progressão).
 
 ### 8.14.1 Aniversário, aposentadoria e contrato por idade (decidido em 02/12)
 
@@ -1042,7 +1042,7 @@ Detalhes: **[A DEFINIR]**
 - [x] Gestão dos rivais, evolução dos jogadores e mercado entre times (lógica; telas com o GPT)
 - [x] Mundial (lógica, telas, troféu girando e cerimônia de campeão)
 - [x] Salvar e carregar (lógica; menus com o GPT)
-- [ ] Versão de navegador publicada no itch.io
+- [ ] Versão de navegador publicada no itch.io (exportação pronta e testada em 21/12; falta o dono subir: `docs/PUBLICACAO.md`)
 
 ### Fase 2 — Negócio
 - [ ] Itens da seção 9
@@ -1051,7 +1051,6 @@ Detalhes: **[A DEFINIR]**
 
 - Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
 - Valores de dinheiro inicial e de cada nível de dificuldade (provisórios em `data/config/dificuldades.json`, calibrar com a economia)
-- Experiência ganha no Mundial (liga dá +1 por partida e playoffs +2)
 - Fase 2: gaming house, loja de produtos, criadores de conteúdo e o resto da comissão (analista, psicólogo)
 
 Já decididas e tiradas desta lista: penalidade fora da posição, acampamentos da selva, técnico (cansaço e férias), reputação, meta e Mundial.

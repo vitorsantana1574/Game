@@ -115,7 +115,7 @@ static func _jogar_series_pendentes(carreira: Carreira, liga: Liga, avisos: Arra
 		if do_jogador and int(serie["dia"]) == carreira.dia:
 			continue
 		while String(serie["vencedor"]).is_empty():
-			var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie)
+			var resultado_serie: Dictionary = _jogar_jogo_de_serie(carreira, serie, liga == carreira.mundial)
 			if do_jogador:
 				SistemaTreino.resultado_oficial(carreira, resultado_serie["vencedor"] == Organizacao.ID_JOGADOR)
 			_registrar_resultado(carreira, liga, resultado_serie, do_jogador, true, avisos)
@@ -145,7 +145,7 @@ static func _jogar_md1(carreira: Carreira, liga: Liga, jogo: Dictionary) -> Dict
 	return PartidaOficial.jogar(carreira, a, b, escolhe, {}, semente, false)
 
 
-static func _jogar_jogo_de_serie(carreira: Carreira, serie: Dictionary) -> Dictionary:
+static func _jogar_jogo_de_serie(carreira: Carreira, serie: Dictionary, mundial: bool = false) -> Dictionary:
 	var a: Organizacao = carreira.organizacao_por_id(serie["a"])
 	var b: Organizacao = carreira.organizacao_por_id(serie["b"])
 	_preparar_time_do_jogador(carreira, a)
@@ -153,7 +153,7 @@ static func _jogar_jogo_de_serie(carreira: Carreira, serie: Dictionary) -> Dicti
 	var escolhe: String = SistemaLiga.escolhe_lado_na_serie(serie)
 	var bloqueios: Dictionary = {a.id: SistemaLiga.usados_na_serie(serie, a.id), b.id: SistemaLiga.usados_na_serie(serie, b.id)}
 	var semente: int = hash([carreira.semente, serie["fase"], serie["dia"], serie["a"], serie["b"], (serie["jogos"] as Array).size()])
-	return PartidaOficial.jogar(carreira, a, b, escolhe, bloqueios, semente, true)
+	return PartidaOficial.jogar(carreira, a, b, escolhe, bloqueios, semente, true, mundial)
 
 
 ## No automático, o time do jogador entra com os titulares dele; posição vazia é preenchida pelo melhor do elenco.

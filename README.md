@@ -30,4 +30,4 @@ O foco é a **pura administração de pessoas e números**: elenco, contratos, e
 
 ## Status
 
-Fase 1 em andamento: tela inicial (GPT) e estado do jogo, saves e gerador de jogadores (Claude) prontos.
+Fase 1 quase completa: carreira, mercado, treino, draft, partida, ligas, Mundial e saves prontos. A versão de navegador exporta e roda (ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md)); falta publicar no itch.io.

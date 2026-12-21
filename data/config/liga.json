@@ -76,9 +76,10 @@
 	},
 
 	"experiencia": {
-		"_comentario": "Experiência ganha por partida oficial (GDD 8.14).",
+		"_comentario": "Experiência ganha por partida oficial (GDD 8.14). Mundial igual aos playoffs para não quebrar a progressão (decidido em 21/12).",
 		"partida_liga": 1,
-		"partida_playoff": 2
+		"partida_playoff": 2,
+		"partida_mundial": 2
 	},
 
 	"mercado": {

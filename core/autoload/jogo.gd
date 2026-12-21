@@ -467,8 +467,9 @@ func simular_partida_do_draft(opcoes: Dictionary = {}) -> Dictionary:
 		if _draft_oficial:
 			var compromisso: Dictionary = GestaoLiga.compromisso_pendente(carreira)
 			var playoff: bool = compromisso.has("serie")
+			var mundial: bool = compromisso.get("liga") == carreira.mundial and carreira.mundial != null
 			for lado: String in Draft.LADOS:
-				PartidaOficial.aplicar_ao_elenco(draft_atual.times[lado]["jogadores"], draft_atual.posicoes[lado], playoff, carreira.dia)
+				PartidaOficial.aplicar_ao_elenco(draft_atual.times[lado]["jogadores"], draft_atual.posicoes[lado], playoff, carreira.dia, mundial)
 			avisos = GestaoLiga.registrar_jogo_do_jogador(carreira, PartidaOficial.resultado_de(partida, draft_atual))
 			Eventos.elenco_mudou.emit()
 		else:

@@ -32,7 +32,7 @@ static func pode_jogar(time: Organizacao) -> bool:
 ## azul: id do time que fica do lado azul (escolhe primeiro). indisponiveis: {id do time: [campeões]} (fearless).
 ## Devolve o resultado no formato da Liga: {"vencedor", "azul", "abates", "duracao", "campeoes"}.
 static func jogar(carreira: Carreira, time_a: Organizacao, time_b: Organizacao, azul: String, indisponiveis: Dictionary,
-		semente: int, playoff: bool) -> Dictionary:
+		semente: int, playoff: bool, mundial: bool = false) -> Dictionary:
 	var lado_azul: Organizacao = time_a if time_a.id == azul else time_b
 	var lado_vermelho: Organizacao = time_b if lado_azul == time_a else time_a
 	if not lado_azul.eh_jogador():
@@ -52,8 +52,8 @@ static func jogar(carreira: Carreira, time_a: Organizacao, time_b: Organizacao, 
 	var partida: Dictionary = SimuladorPartida.simular({"times": times_para_simulacao(draft), "forcas_patch": carreira.forcas_patch,
 		"semente": semente, "resumida": true, "decisiva": playoff})
 	var resultado: Dictionary = resultado_de(partida, draft)
-	aplicar_ao_elenco(draft.times["azul"]["jogadores"], draft.posicoes["azul"], playoff, carreira.dia)
-	aplicar_ao_elenco(draft.times["vermelho"]["jogadores"], draft.posicoes["vermelho"], playoff, carreira.dia)
+	aplicar_ao_elenco(draft.times["azul"]["jogadores"], draft.posicoes["azul"], playoff, carreira.dia, mundial)
+	aplicar_ao_elenco(draft.times["vermelho"]["jogadores"], draft.posicoes["vermelho"], playoff, carreira.dia, mundial)
 	return resultado
 
 
@@ -90,10 +90,17 @@ static func wo(azul: String, vermelho: String, vencedor: String) -> Dictionary:
 	return {"vencedor": vencedor, "azul": azul, "abates": {azul: 0, vermelho: 0}, "duracao": 1800, "campeoes": {azul: [], vermelho: []}, "wo": true}
 
 
+## Experiência por jogo oficial (GDD 8.14): liga +1, playoffs +2, Mundial +2 (decidido em 21/12).
+static func ganho_de_experiencia(playoff: bool, mundial: bool = false) -> int:
+	var regra: Dictionary = Dados.liga()["experiencia"]
+	if mundial:
+		return int(regra["partida_mundial"])
+	return int(regra["partida_playoff"] if playoff else regra["partida_liga"])
+
+
 ## Depois de um jogo oficial: energia (o dobro de um treino), histórico de campeões e experiência.
-static func aplicar_ao_elenco(jogadores: Dictionary, campeoes: Dictionary, playoff: bool, dia: int = -1) -> void:
-	var exp_regra: Dictionary = Dados.liga()["experiencia"]
-	var ganho: int = int(exp_regra["partida_playoff"] if playoff else exp_regra["partida_liga"])
+static func aplicar_ao_elenco(jogadores: Dictionary, campeoes: Dictionary, playoff: bool, dia: int = -1, mundial: bool = false) -> void:
+	var ganho: int = ganho_de_experiencia(playoff, mundial)
 	for posicao: String in jogadores:
 		var jogador: Jogador = jogadores[posicao]
 		if jogador == null:
