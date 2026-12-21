@@ -148,17 +148,21 @@ func _executar() -> void:
 	quit(1 if _falhas else 0)
 
 
-
 func _conferir_giro(giro: TextureRect) -> void:
 	var reduzido: bool = preload("res://ui/temas/movimento.gd").reduzido()
 	_checagem(giro.is_processing() == not reduzido, "troféu respeita a configuração de movimento")
-	var material: ShaderMaterial = giro.material
-	giro._mostrar(23)
+	_checagem(giro.material == null and giro.texture.get_size() == Vector2(336, 448),
+		"giro usa quadros nítidos e conserva a área de desenho")
+	giro._atualizar_quadro(23.5 / 30.0)
 	var primeiro_atlas: Texture2D = giro.texture.atlas
-	_checagem(material.get_shader_parameter("proximo_atlas") != primeiro_atlas, "interpolação cruza a borda do atlas")
-	giro._mostrar(71)
-	_checagem(material.get_shader_parameter("proximo_atlas") == primeiro_atlas, "último quadro volta ao primeiro sem pausa")
-	giro._mostrar(0)
+	_checagem(giro._quadro == 23, "giro chega ao último quadro do atlas")
+	giro._atualizar_quadro(24.5 / 30.0)
+	_checagem(giro._quadro == 24 and giro.texture.atlas != primeiro_atlas, "giro avança ao atlas seguinte")
+	giro._atualizar_quadro(167.5 / 30.0)
+	_checagem(giro._quadro == 167, "giro chega ao último ângulo renderizado")
+	giro._atualizar_quadro(5.6)
+	_checagem(giro._quadro == 0 and giro.texture.atlas == primeiro_atlas, "volta termina sem repetir a pose da emenda")
+
 
 func _preparar_elenco() -> void:
 	var carreira: Carreira = _jogo.carreira
