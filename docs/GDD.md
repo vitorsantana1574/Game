@@ -1040,7 +1040,7 @@ Detalhes: **[A DEFINIR]**
 - [x] Simulação de partida (lógica e narração; tela com o GPT)
 - [x] Liga: times rivais, rodadas, tabela, playoffs, acesso e rebaixamento (lógica; telas com o GPT)
 - [x] Gestão dos rivais, evolução dos jogadores e mercado entre times (lógica; telas com o GPT)
-- [ ] Mundial
+- [x] Mundial (lógica, telas, troféu girando e cerimônia de campeão)
 - [x] Salvar e carregar (lógica; menus com o GPT)
 - [ ] Versão de navegador publicada no itch.io
 
@@ -1050,11 +1050,8 @@ Detalhes: **[A DEFINIR]**
 ## 11. Decisões em aberto
 
 - Tutorial do começo do jogo: o que ensina e em que ordem (inclui "os rivais observam com o que você joga" e o olheiro)
-- Valores de dinheiro inicial e de cada nível de dificuldade
-- Penalidade por jogar fora da posição principal
-- Detalhes dos acampamentos da selva (posição, reaparição, bônus)
-- Técnico: custos e tempos dos anúncios, efeitos do cansaço e duração das férias
-- Reputação: outros efeitos e exibição
-- Como o conhecimento do meta é exibido e evolui
-- Mundial: vagas por região, séries do play-in e da fase suíça, premiação
-- Contratos: ganho de experiência, regras de rescisão
+- Valores de dinheiro inicial e de cada nível de dificuldade (provisórios em `data/config/dificuldades.json`, calibrar com a economia)
+- Experiência ganha no Mundial (liga dá +1 por partida e playoffs +2)
+- Fase 2: gaming house, loja de produtos, criadores de conteúdo e o resto da comissão (analista, psicólogo)
+
+Já decididas e tiradas desta lista: penalidade fora da posição, acampamentos da selva, técnico (cansaço e férias), reputação, meta e Mundial.
