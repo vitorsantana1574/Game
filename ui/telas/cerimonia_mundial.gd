@@ -9,7 +9,7 @@ const V = preload("res://ui/componentes/estilo_liga.gd")
 const Tema = preload("res://ui/temas/estilo.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
-const GiroTrofeu = preload("res://ui/componentes/giro_trofeu.gd")
+const Escudo = preload("res://ui/componentes/escudo_mundial.gd")
 const OURO_SHADER: Shader = preload("res://ui/componentes/ouro_brilhante.gdshader")
 const ArenaPrisma = preload("res://ui/componentes/arena_prisma.gd")
 const PADRAO: Texture2D = preload("res://assets/sprites/liga/clubes/bandeira_padrao.webp")
@@ -80,7 +80,17 @@ func _lado_campeao(pai: Node) -> void:
 	titulo.resized.connect(func() -> void: material.set_shader_parameter("tamanho", titulo.size))
 	var campeao: Dictionary = resumo.get("campeao", {})
 	var time: BoxContainer = V.linha(coluna, 16)
-	V.imagem(time, _brasao(), Vector2(88, 88))
+	var brasao: Texture2D = _brasao()
+	if brasao:
+		V.imagem(time, brasao, Vector2(88, 88))
+	else:
+		var escudo: Escudo = Escudo.new()
+		escudo.name = "EscudoCampeao"
+		escudo.cor = Color.from_string(str(campeao.get("cor", "")), PRISMA)
+		escudo.sigla = str(campeao.get("sigla", "?"))
+		escudo.custom_minimum_size = Vector2(88, 88)
+		escudo.mouse_filter = MOUSE_FILTER_IGNORE
+		time.add_child(escudo)
 	var nomes: BoxContainer = V.linha(time, 4, true)
 	nomes.alignment = BoxContainer.ALIGNMENT_CENTER
 	nomes.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -118,8 +128,9 @@ func _trofeu(palco: Control) -> void:
 	halo.offset_top = -340.0
 	halo.offset_bottom = 340.0
 	halo.pivot_offset = Vector2(340, 340)
-	var giro: GiroTrofeu = GiroTrofeu.new()
-	palco.add_child(giro)
+	var textura: Texture2D = load("res://assets/sprites/mundial/trofeu_mundial_cerimonia.webp")
+	var giro: TextureRect = V.imagem(palco, textura, Vector2.ZERO)
+	giro.name = "TrofeuEmAltaResolucao"
 	giro.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	giro.offset_top = 10.0
 	giro.offset_bottom = -10.0
@@ -130,6 +141,10 @@ func _trofeu(palco: Control) -> void:
 	respiro.parallel().tween_property(halo, "modulate:a", 1.0, 2.25).from(0.65)
 	respiro.tween_property(halo, "scale", Vector2.ONE * 0.94, 2.25)
 	respiro.parallel().tween_property(halo, "modulate:a", 0.65, 2.25)
+	giro.resized.connect(func() -> void: giro.pivot_offset = giro.size * 0.5)
+	var balanco: Tween = giro.create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	balanco.tween_property(giro, "rotation_degrees", 1.6, 2.4).from(-1.6)
+	balanco.tween_property(giro, "rotation_degrees", -1.6, 2.4)
 	giro.modulate.a = 0.0
 	var duracao: float = 0.72 / Movimento.velocidade()
 	var entrada: Tween = Movimento.criar(giro).set_parallel(true)
@@ -235,7 +250,7 @@ func _brasao() -> Texture2D:
 	var campeao: Dictionary = resumo.get("campeao", {})
 	if not campeao.get("eh_jogador", false):
 		var textura: Texture2D = V.textura("clubes/%s.webp" % str(campeao.get("id", "")))
-		return textura if textura else PADRAO
+		return textura
 	var imagem: Image = Bandeiras.decodificar(str(Jogo.resumo_carreira().get("bandeira_png", "")))
 	return ImageTexture.create_from_image(imagem) if imagem else PADRAO
 

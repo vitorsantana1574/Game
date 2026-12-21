@@ -27,6 +27,7 @@
 | `sprites/liga/*trofeu*.webp` e `sprites/liga/cristal_rodadas.webp` | Taça da Regional, troféu da Nacional e cristal do seletor. Modelados e renderizados no Blender, com atlas de 16 quadros e ícones derivados das taças. | Uso autorizado no MOBA Manager. |
 | `sprites/liga/*.png` | Ícones de navegação originais da Liga. | Uso autorizado no MOBA Manager. |
 | Troféu e `sprites/mundial/arena_mundial.webp` | Troféu do Mundial e arena com globo holográfico. Modelagem e render original no Blender por Claude; scripts em `tools/arte/blender/`. Giro de 168 quadros renderizado por Codex a partir do modelo original. | Uso autorizado no MOBA Manager. |
+| `sprites/mundial/trofeu_mundial_cerimonia.webp` | Render em alta resolução para a cerimônia. Modelagem original de Claude e renderização no Blender por Codex. | Uso no MOBA Manager. |
 | `sprites/mundial/arena_mundial_holograma.webp` e `arena_mundial_palco.webp` | Camada animada do globo e render separado do palco. Derivados da arena original do Claude, com animação e renderização no Blender por Codex. | Uso autorizado no MOBA Manager. |
 
 | `fontes/inter/` | Inter, de The Inter Project Authors. Instância regular com o repertório latino e os sinais da interface. | [SIL OFL 1.1](fontes/inter/OFL.txt), fonte do [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter). |

@@ -11,12 +11,13 @@ const Tema = preload("res://ui/temas/estilo.gd")
 const Movimento = preload("res://ui/temas/movimento.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
 const Retratos = preload("res://ui/componentes/retrato_pessoa.gd")
+const Escudo = preload("res://ui/componentes/escudo_mundial.gd")
 const GiroTrofeu = preload("res://ui/componentes/giro_trofeu.gd")
 const ArenaPrisma = preload("res://ui/componentes/arena_prisma.gd")
 const EmblemaRegiao = preload("res://ui/componentes/emblema_regiao.gd")
 const OURO_SHADER: Shader = preload("res://ui/componentes/ouro_brilhante.gdshader")
-const ARENA: Texture2D = preload("res://assets/sprites/mundial/arena_mundial.webp")
-const TROFEU: Texture2D = preload("res://assets/sprites/mundial/trofeu_mundial.webp")
+var _arte_arena: Texture2D
+var _trofeu_fixo: Texture2D
 const PADRAO: Texture2D = preload("res://assets/sprites/liga/clubes/bandeira_padrao.webp")
 
 const FUNDO: Color = Color("#07050F")
@@ -66,6 +67,8 @@ var _leve: bool
 
 func _ready() -> void:
 	theme = Tema.criar(true)
+	_arte_arena = load("res://assets/sprites/mundial/arena_mundial.webp")
+	_trofeu_fixo = load("res://assets/sprites/mundial/trofeu_mundial.webp")
 	_leve = Movimento.reduzido()
 	var fundo: TextureRect = TextureRect.new()
 	var brilho: GradientTexture2D = GradientTexture2D.new()
@@ -179,7 +182,7 @@ func _cabecalho() -> void:
 	var palco: Control = Control.new()
 	palco.custom_minimum_size.y = 146
 	painel.add_child(palco)
-	var arena: TextureRect = V.imagem(palco, ARENA, Vector2.ZERO)
+	var arena: TextureRect = V.imagem(palco, _arte_arena, Vector2.ZERO)
 	arena.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	arena.modulate.a = 0.6
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -189,7 +192,7 @@ func _cabecalho() -> void:
 	_voltar = _botao(linha, "Voltar", _retornar, false, 14)
 	_voltar.name = "VoltarMundial"
 	_voltar.size_flags_vertical = SIZE_SHRINK_CENTER
-	var icone: TextureRect = V.imagem(linha, TROFEU, Vector2(62, 94))
+	var icone: TextureRect = V.imagem(linha, _trofeu_fixo, Vector2(62, 94))
 	icone.size_flags_vertical = SIZE_SHRINK_CENTER
 	var textos: BoxContainer = V.linha(linha, 2, true)
 	textos.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -998,7 +1001,7 @@ func _cartao_edicao(pai: Node, edicao: Dictionary, escolhida: bool) -> void:
 	_titulo_ouro(topo, "Ano %d" % ano, 38).size_flags_horizontal = SIZE_EXPAND_FILL
 	var resultado: String = COLOCACOES.get(str(edicao["seu_resultado"]), "Não foi")
 	_chip(topo, "Você: " + resultado, OURO_CLARO if sua else SUAVE, Color("#3A2A0E") if sua else Color("#1B1638"), BORDA_OURO if sua else BORDA).size_flags_vertical = SIZE_SHRINK_CENTER
-	var trofeu: TextureRect = V.imagem(coluna, TROFEU, Vector2(0, 190))
+	var trofeu: TextureRect = V.imagem(coluna, _trofeu_fixo, Vector2(0, 190))
 	trofeu.size_flags_horizontal = SIZE_EXPAND_FILL
 	var campeao: Dictionary = edicao["campeao"]
 	var centro: CenterContainer = CenterContainer.new()
@@ -1456,39 +1459,3 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 	if is_visible_in_tree() and evento.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_retornar()
-
-
-## Escudo curvo na cor do time, com a sigla, para quem não tem brasão desenhado.
-class Escudo:
-	extends Control
-
-	const FONTE: Font = preload("res://assets/fontes/barlow_condensed/BarlowCondensed-Bold.ttf")
-	var cor: Color = Color.WHITE
-	var sigla: String = ""
-
-	func _draw() -> void:
-		var escala: float = minf(size.x, size.y) / 40.0
-		var deslocamento: Vector2 = (size - Vector2.ONE * 40.0 * escala) * 0.5
-		var contorno: PackedVector2Array = PackedVector2Array([Vector2(20, 2), Vector2(35.6, 9), Vector2(35.6, 21.5)])
-		for i: int in range(1, 13):
-			var t: float = i / 12.0
-			contorno.append(Vector2(35.6, 21.5).lerp(Vector2(20, 38), t) + Vector2(sin(t * PI) * 2.5, 0))
-		for i: int in range(1, 13):
-			var t: float = i / 12.0
-			contorno.append(Vector2(20, 38).lerp(Vector2(4.4, 21.5), t) + Vector2(-sin(t * PI) * 2.5, 0))
-		contorno.append(Vector2(4.4, 9))
-		for i: int in range(contorno.size()):
-			contorno[i] = deslocamento + contorno[i] * escala
-		var cores: PackedColorArray = PackedColorArray()
-		for ponto: Vector2 in contorno:
-			var t: float = clampf((ponto.y - deslocamento.y) / (40.0 * escala), 0.0, 1.0)
-			cores.append(cor.lerp(cor.darkened(0.45), t))
-		draw_polygon(contorno, cores)
-		var fechado: PackedVector2Array = contorno.duplicate()
-		fechado.append(contorno[0])
-		draw_polyline(fechado, Color(1, 1, 1, 0.35), maxf(1.0, escala), true)
-		var claro: bool = cor.get_luminance() > 0.55
-		var tamanho: int = maxi(8, roundi(12.5 * escala))
-		var largura: float = FONTE.get_string_size(sigla, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
-		draw_string(FONTE, deslocamento + Vector2(20 * escala - largura * 0.5, 24.5 * escala), sigla,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, Color("#0B0816") if claro else Color.WHITE)
