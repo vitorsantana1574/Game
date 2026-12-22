@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sede viva: teste com personagens realistas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060B0A}
+a{color:#CFF7E2;text-decoration:none}a:hover{color:#FFFFFF}
+.bc{font-family:'Barlow Condensed',sans-serif}
+.rot{font-size:14px;font-weight:500;color:#A9BDB4}
+.bt{border:0;cursor:pointer;font:600 16px Inter,sans-serif;border-radius:12px;min-height:46px;padding:0 20px;transition:transform .18s cubic-bezier(.2,1.4,.4,1),filter .18s,background .18s}
+.bt:hover{transform:translateY(-2px);filter:brightness(1.14)}.bt:active{transform:scale(.96)}
+.dk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:88px;height:82px;border-radius:16px;font:600 15px Inter,sans-serif;color:#DDEBE4;background:rgba(9,20,17,.72);transition:transform .22s cubic-bezier(.2,1.5,.4,1),background .2s,color .2s}
+.dk:hover{transform:translateY(-7px) scale(1.05);background:var(--clube);color:#04110B}
+.dg{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.dg>span{display:block;transition:transform .9s cubic-bezier(.2,.9,.25,1)}
+.dg i{display:block;height:1em;line-height:1em;font-style:normal;text-align:center}
+.tag{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none;will-change:transform}
+.balao{animation:flutua 2.6s ease-in-out infinite}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.respira img{animation:respira 3.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
+.surge{animation:surge .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes surge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.chega{animation:chega .6s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes chega{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+.desce{animation:desce .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes desce{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+.bate{animation:bate .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bate{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+.anel{animation:anel 2.2s ease-out infinite}
+@keyframes anel{from{transform:scale(.5);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.barra{transition:width .7s cubic-bezier(.2,.9,.3,1),background .5s}
+.md{border:0;background:none;color:#F2F8F5;font-family:Inter,sans-serif;text-align:left;cursor:pointer;white-space:nowrap;padding:9px 8px;margin:0 -4px;border-radius:12px;transition:background .2s}.md:hover,.md[aria-expanded=true]{background:rgba(255,255,255,.10)}
+.et{border:0;cursor:pointer;min-height:46px;padding:0 17px;border-radius:12px;font:600 16px Inter,sans-serif;display:flex;align-items:center;gap:9px;transition:background .25s,color .25s,transform .18s}.et:hover{transform:translateY(-2px)}
+.ponto{position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;width:48px;height:48px;margin:-24px 0 0 -24px}
+.ponto .nome{position:absolute;left:50%;bottom:46px;transform:translateX(-50%) translateY(8px) scale(.9);opacity:0;white-space:nowrap;background:rgba(6,14,12,.94);color:#FFFFFF;font:600 16px Inter,sans-serif;padding:9px 14px;border-radius:10px;transition:all .2s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.ponto:hover .nome,.ponto:focus-visible .nome{opacity:1;transform:translateX(-50%)}
+:focus-visible{outline:3px solid #FFE08A;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div ref="{{ raiz }}" style="--clube:{{ corClube }};width:1920px;height:1080px;position:relative;overflow:hidden;background:#060B0A;font-family:Inter,sans-serif;color:#F2F8F5;user-select:none">
+
+<img src="@@poster@@" alt="Sede do clube com cinco titulares realistas jogando e o técnico observando" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+<canvas data-c="cena" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;cursor:{{ cursor }}" onClick="{{ clicarCena }}" onMouseMove="{{ mover }}"></canvas>
+
+<div data-c="camada" style="position:absolute;inset:0;pointer-events:none;transition:opacity .35s;opacity:{{ opTags }}">
+<sc-for list="{{ jogadores }}" as="j" hint-placeholder-count="5">
+<div class="tag" data-tag="{{ j.i }}" style="width:150px;margin-left:-75px;display:flex;flex-direction:column;align-items:center;gap:5px">
+<sc-if value="{{ j.temBalao }}" hint-placeholder-val="{{ false }}">
+<div class="balao" style="position:absolute;bottom:46px;left:92px"><div class="surge" style="width:44px;height:40px;border-radius:20px 20px 20px 6px;background:#F4FBF7;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ j.icone }}" fill="{{ j.corIcone }}" stroke="{{ j.corIcone }}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg></div></div>
+</sc-if>
+<div style="font-weight:700;font-size:16px;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.9)">{{ j.nome }}</div>
+<div style="width:64px;height:6px;border-radius:3px;background:rgba(0,0,0,.65);overflow:hidden"><div class="barra" style="height:6px;border-radius:3px;width:{{ j.pctEnergia }};background:{{ j.corEnergia }}"></div></div>
+</div>
+</sc-for>
+<div class="tag" data-tag="5" style="width:150px;margin-left:-75px;display:flex;flex-direction:column;align-items:center;gap:5px"><div style="font-weight:700;font-size:16px;color:#CFE0FF;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.9)">Técnico</div><div style="width:64px;height:6px;border-radius:3px;background:rgba(0,0,0,.65);overflow:hidden"><div class="barra" style="height:6px;border-radius:3px;width:{{ pctTec }};background:#8FB6FF"></div></div></div>
+</div>
+
+<div style="position:absolute;inset:0;pointer-events:none">
+<sc-for list="{{ locais }}" as="p" hint-placeholder-count="4">
+<button class="ponto" data-ponto="{{ p.id }}" aria-label="{{ p.nome }}" onClick="{{ p.ir }}" style="pointer-events:auto"><span class="anel" style="position:absolute;inset:12px;border-radius:50%;border:2px solid #FFFFFF;display:block"></span><span style="position:absolute;inset:18px;border-radius:50%;background:#FFFFFF;display:block;box-shadow:0 0 12px rgba(255,255,255,.8)"></span><span class="nome">{{ p.nome }}</span></button>
+</sc-for>
+</div>
+
+<header class="desce" style="position:absolute;left:0;right:0;top:0;height:128px;pointer-events:none;background:linear-gradient(180deg,rgba(3,9,7,.94) 0%,rgba(3,9,7,.80) 55%,rgba(3,9,7,0) 100%)">
+<div style="pointer-events:auto;height:92px;display:flex;align-items:center;gap:18px;padding:0 32px">
+<div style="display:flex;align-items:center;gap:14px">
+<svg width="54" height="60" viewBox="0 0 54 60" aria-hidden="true"><path d="M27 2 50 10v22c0 13-10 21-23 26C14 53 4 45 4 32V10z" fill="#06140E" stroke="var(--clube)" stroke-width="3" stroke-linejoin="round"></path><path d="M27 13 38 29 27 46 16 29z" fill="none" stroke="var(--clube)" stroke-width="4" stroke-linejoin="round"></path></svg>
+<div><div class="bc" style="font-size:34px;font-weight:700;line-height:1">Aurora</div><div class="rot" style="margin-top:3px">Liga Nacional · 2º lugar</div></div>
+</div>
+<div data-c="dinheiro" style="display:flex;align-items:center;gap:11px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#F2B93B"></circle><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8F5F0A" stroke-width="2.4"></circle><path d="M20 12v16M24 15.5c-1-1.400-6.800-2.400-7.600.8-.8 3.800 7.800 2.800 7.200 6.800-.6 3.200-6.800 2.600-7.800.6" fill="none" stroke="#7A4F05" stroke-width="2.400" stroke-linecap="round"></path></svg>
+<div><div class="rot">Dinheiro</div><div class="bc" style="font-size:33px;font-weight:700;line-height:1;display:flex;font-variant-numeric:tabular-nums"><span style="margin-right:7px">R$</span><sc-for list="{{ digDinheiro }}" as="d" hint-placeholder-count="7"><sc-if value="{{ d.fixo }}" hint-placeholder-val="{{ false }}"><span>{{ d.c }}</span></sc-if><sc-if value="{{ d.gira }}" hint-placeholder-val="{{ true }}"><span class="dg"><span style="transform:{{ d.t }}"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span></sc-if></sc-for></div></div></div>
+<div data-c="fas" style="display:flex;align-items:center;gap:11px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FF6F8E"></circle><path d="M20 29.500c-7-5-9.500-8-9.500-11.800 0-5 6.700-6.700 9.500-2.200 2.800-4.500 9.500-2.800 9.500 2.200 0 3.800-2.500 6.800-9.500 11.800z" fill="#FFF3F5"></path></svg>
+<div><div class="rot">Fãs</div><div class="bc" style="font-size:33px;font-weight:700;line-height:1;display:flex;font-variant-numeric:tabular-nums"><sc-for list="{{ digFas }}" as="d" hint-placeholder-count="6"><sc-if value="{{ d.fixo }}" hint-placeholder-val="{{ false }}"><span>{{ d.c }}</span></sc-if><sc-if value="{{ d.gira }}" hint-placeholder-val="{{ true }}"><span class="dg"><span style="transform:{{ d.t }}"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span></sc-if></sc-for></div></div></div>
+<sc-for list="{{ medidores }}" as="m" hint-placeholder-count="4">
+<button class="md" data-c="{{ m.id }}" onClick="{{ m.abre }}" aria-expanded="{{ m.on }}" style="width:{{ m.larg }}"><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="rot">{{ m.nome }}</span><span class="bc" style="font-size:23px;font-weight:700;line-height:1">{{ m.valor }}</span></span><span style="display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden"><span class="barra" style="display:block;height:9px;border-radius:5px;width:{{ m.pct }};background:{{ m.cor }}"></span></span></button>
+</sc-for>
+<div style="flex:1"></div>
+<div style="display:flex;align-items:center;gap:16px">
+<div style="text-align:right"><div class="bc" style="font-size:26px;font-weight:700;line-height:1">{{ dataTxt }}</div><div class="rot" style="margin-top:4px">{{ turno }}</div></div>
+<svg width="74" height="74" viewBox="0 0 74 74" role="img" aria-label="{{ horaTxt }}"><circle cx="37" cy="37" r="31" fill="rgba(4,12,9,.8)" stroke="rgba(255,255,255,.16)" stroke-width="5"></circle><circle data-c="arco" cx="37" cy="37" r="31" fill="none" stroke="{{ corHora }}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 195" transform="rotate(-90 37 37)"></circle><circle data-c="astro" cx="37" cy="6" r="6.500" fill="{{ corHora }}"></circle><text x="37" y="43.500" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21">{{ horaTxt }}</text></svg>
+<div role="group" aria-label="Velocidade do tempo" style="display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.09)">
+<sc-for list="{{ velocidades }}" as="v" hint-placeholder-count="4"><button aria-label="{{ v.rotulo }}" aria-pressed="{{ v.on }}" onClick="{{ v.usar }}" style="border:0;cursor:pointer;width:46px;height:46px;border-radius:11px;background:{{ v.fundo }};color:{{ v.cor }};display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="{{ v.d }}" fill="currentColor"></path></svg></button></sc-for>
+</div>
+</div>
+</div>
+</header>
+
+<sc-if value="{{ temMed }}" hint-placeholder-val="{{ false }}">
+<section class="surge" style="position:absolute;left:{{ det.x }};top:104px;width:330px;transform-origin:50% 0;padding:20px 22px;border-radius:18px;background:rgba(8,19,16,.97);box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:5">
+<div class="bc" style="font-size:27px;font-weight:700;line-height:1">{{ det.t }}</div><div style="font-size:15px;line-height:1.45;color:#C5D6CE;margin-top:7px">{{ det.s }}</div>
+<div style="display:flex;flex-direction:column;gap:11px;margin-top:14px"><sc-for list="{{ det.L }}" as="q" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600"><span style="width:64px">{{ q.n }}</span><span style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden"><span class="barra" style="display:block;height:8px;border-radius:4px;width:{{ q.p }};background:{{ q.c }}"></span></span><span class="bc" style="font-size:22px;font-weight:700;width:28px;text-align:right;line-height:1">{{ q.v }}</span></div></sc-for></div>
+</section></sc-if>
+
+<section data-c="treino" style="position:absolute;left:32px;top:146px;width:206px;pointer-events:none;transition:opacity .4s,transform .4s;opacity:{{ opTreino }};transform:{{ sumTreino }}">
+<div class="bc" style="font-size:28px;font-weight:700;line-height:1.05;text-shadow:0 2px 10px #000">{{ tituloTreino }}</div>
+<div class="rot" style="margin-top:4px;color:#C5D6CE;text-shadow:0 1px 6px #000">{{ subTreino }}</div>
+<div style="display:flex;flex-direction:column;gap:11px;margin-top:16px">
+<sc-for list="{{ atributos }}" as="a" hint-placeholder-count="5">
+<div data-atr="{{ a.id }}" style="display:flex;align-items:center;gap:12px"><span data-orb="{{ a.id }}" style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:{{ a.grad }};box-shadow:0 0 16px {{ a.brilho }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.d }}" fill="none" stroke="#06120D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600;text-shadow:0 1px 4px #000"><span>{{ a.nome }}</span><span class="bc" style="font-size:20px;font-weight:700;line-height:1">{{ a.n }}</span></div><div style="height:7px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden"><div class="barra" style="height:7px;border-radius:4px;width:{{ a.pct }};background:{{ a.cor }}"></div></div></div></div>
+</sc-for>
+</div>
+</section>
+
+<div style="position:absolute;right:32px;top:146px;width:392px;display:flex;flex-direction:column;gap:12px;align-items:stretch;transition:opacity .4s,transform .4s;opacity:{{ opTags }};transform:{{ sumD }};pointer-events:{{ peD }}">
+<sc-for list="{{ avisos }}" as="v" hint-placeholder-count="2">
+<div class="chega" style="border-radius:16px;background:rgba(8,19,16,.93);box-shadow:0 14px 36px rgba(0,0,0,.45);padding:15px 18px;display:flex;gap:14px">
+<span style="width:42px;height:42px;border-radius:13px;flex-shrink:0;background:{{ v.cor }};display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ v.d }}" fill="none" stroke="#06120D" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;line-height:1.3">{{ v.t }}</div><div style="font-size:15px;color:#BCCFC6;line-height:1.4;margin-top:2px">{{ v.s }}</div>
+<sc-if value="{{ v.pergunta }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:16px;margin-top:10px;font:600 16px Inter,sans-serif;white-space:nowrap"><span style="color:#FFD36B">+R$ 7.650</span><span style="color:#FF9DB1">+3% fãs</span><span style="color:#FFB07A">−15 energia</span></div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="bt" onClick="{{ v.sim }}" style="background:var(--clube);color:#04110B">Aceitar</button><button class="bt" onClick="{{ v.nao }}" style="background:rgba(255,255,255,.12);color:#F2F8F5">Recusar</button></div>
+</sc-if></div></div>
+</sc-for>
+</div>
+
+<nav aria-label="Áreas do clube" style="position:absolute;left:32px;bottom:28px;display:flex;gap:8px">
+<a class="dk" href="Sede_Agenda.dc.html"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M8 14h3M8 17h6"></path></svg>Agenda</a>
+<a class="dk" href="Tecnico.dc.html"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c.3-4 2.800-6 6-6s5.700 2 6 6M16 4.500a3.200 3.200 0 0 1 0 6M17.500 14.300c2 .8 3.300 2.600 3.500 5.700"></path></svg>Elenco</a>
+<a class="dk" href="Mercado_Rivais.dc.html"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"></path></svg>Mercado</a>
+<a class="dk" href="Main.dc.html"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.300 4.500 3.300 4.800M17 6h3c0 3-1.300 4.500-3.300 4.800M12 14v3M8.500 20h7M10 17h4v3h-4z"></path></svg>Liga</a>
+<a class="dk" href="Emprestimo.dc.html"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M3 20h18M20 20V7"></path></svg>Finanças</a>
+</nav>
+
+<div role="group" aria-label="Cenas do teste" style="position:absolute;left:530px;bottom:28px;width:900px;display:flex;justify-content:center;transition:opacity .35s;opacity:{{ opTags }};pointer-events:{{ peD }}"><div style="display:flex;gap:4px;padding:6px;border-radius:18px;background:rgba(8,19,16,.90);box-shadow:0 12px 34px rgba(0,0,0,.4)">
+<sc-for list="{{ etapas }}" as="q" hint-placeholder-count="5"><button class="et" onClick="{{ q.ir }}" aria-pressed="{{ q.on }}" style="background:{{ q.fundo }};color:{{ q.cor }}">{{ q.nome }}</button></sc-for>
+<button class="et" onClick="{{ acompanhar }}" aria-pressed="{{ segueTxt }}" style="background:{{ segueFundo }};color:{{ segueCor }};margin-left:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M12 9v6M9 12h6"></path></svg>Acompanhar Caju</button>
+</div></div>
+
+<a href="Olheiro.dc.html" style="position:absolute;right:32px;bottom:28px;display:flex;align-items:center;gap:18px;padding:16px 22px 16px 18px;border-radius:20px;background:rgba(8,19,16,.88);color:#F2F8F5">
+<svg width="58" height="64" viewBox="0 0 54 60" aria-hidden="true"><path d="M27 2 50 10v22c0 13-10 21-23 26C14 53 4 45 4 32V10z" fill="#1B2230" stroke="#AFC1DE" stroke-width="3" stroke-linejoin="round"></path><path d="M16 20h22M27 20v24" stroke="#AFC1DE" stroke-width="6" stroke-linecap="round"></path></svg>
+<div><div class="rot">Próximo jogo · {{ faltam }}</div><div class="bc" style="font-size:32px;font-weight:700;line-height:1.1">contra Titânio</div><div style="font-size:15px;color:#C5D6CE">Sábado, rodada 3 · ver relatório do olheiro</div></div></a>
+
+<sc-if value="{{ temSel }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:790px;top:590px;width:0;height:0">
+<sc-for list="{{ roda }}" as="r" hint-placeholder-count="4">
+<div class="surge" style="position:absolute;left:{{ r.x }};top:{{ r.y }};animation-delay:{{ r.atraso }}"><button onClick="{{ r.usar }}" aria-label="{{ r.nome }}" style="border:0;cursor:pointer;width:84px;height:84px;margin:-42px;border-radius:50%;background:rgba(8,19,16,.94);color:#F2F8F5;box-shadow:0 0 0 3px {{ r.cor }},0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 14px Inter,sans-serif"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{ r.cor }}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.d }}"></path></svg>{{ r.nome }}</button></div>
+</sc-for>
+</div>
+<section class="chega" style="position:absolute;left:1240px;top:290px;width:500px;padding:28px 30px;border-radius:24px;background:linear-gradient(180deg,rgba(13,34,27,.96) 0%,rgba(7,17,14,.94) 190px);box-shadow:0 24px 70px rgba(0,0,0,.55)">
+<div class="respira" style="position:absolute;left:190px;top:-92px;width:250px;height:250px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(#000 78%,transparent 99%)"><img src="@@bustos@@" alt="" style="position:absolute;left:{{ sel.bx }};top:0;width:1250px;height:250px;filter:{{ filtro }}"></div>
+<button class="bt" aria-label="Voltar para a sede" onClick="{{ fechar }}" style="position:absolute;right:18px;top:18px;background:rgba(255,255,255,.12);color:#FFFFFF;width:46px;padding:0">✕</button>
+<div style="height:130px"><div class="bc" style="font-size:56px;font-weight:700;line-height:.95">{{ sel.nome }}</div><div style="font-size:18px;font-weight:600;color:var(--clube);margin-top:6px">{{ sel.pos }}</div><div style="font-size:16px;color:#C5D6CE;margin-top:5px;width:170px;line-height:1.3">{{ sel.fazendo }}</div></div>
+<div style="margin-top:18px;font-size:17px;line-height:1.45">{{ sel.frase }}</div>
+<div style="display:flex;gap:22px;margin-top:20px"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:16px"><span>Energia</span><strong>{{ sel.energia }}</strong></div><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden"><div class="barra" style="height:10px;border-radius:5px;width:{{ sel.pctEnergia }};background:{{ sel.corEnergia }}"></div></div></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:16px"><span>Satisfação</span><strong>{{ sel.moral }}</strong></div><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden"><div class="barra" style="height:10px;border-radius:5px;width:{{ sel.pctMoral }};background:#FF8FA6"></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><sc-for list="{{ sel.atr }}" as="a" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:14px;font-size:16px"><span style="width:104px">{{ a.nome }}</span><div style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden"><div class="barra" style="height:8px;border-radius:4px;width:{{ a.pct }};background:{{ a.cor }}"></div></div><span class="bc" style="font-size:22px;font-weight:700;width:28px;text-align:right">{{ a.v }}</span></div></sc-for></div>
+</section>
+</sc-if>
+
+<canvas data-c="fx" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"></canvas>
+<div data-c="cortina" style="position:absolute;inset:0;background:#030806;opacity:0;pointer-events:none"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cor":{"editor":"color","default":"#38E08A","options":["#38E08A","#4C9DFF","#FF7A3D","#B77BFF"]},"$preview":{"width":1920,"height":1080}}'>
+const D = @@dados@@;
+const URLS = @@urls@@;
+const ATR = {
+  micro: { nome: 'Micro', cor: '#5CD6FF', d: 'M12 4v4M12 16v4M4 12h4M16 12h4M12 12h.01' },
+  farm: { nome: 'Farm', cor: '#FFCB4D', d: 'M12 20V9M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 10c0-4 2-6 6-6 0 4-2 6-6 6z' },
+  macro: { nome: 'Macro', cor: '#B79BFF', d: 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14' },
+  mental: { nome: 'Mental', cor: '#FF92B4', d: 'M9 19v-3c-3-1-4-3.200-4-5.500C5 7 8 4.500 12 4.500S19 7 19 10.500c0 2.300-1 4.500-4 5.500v3zM9.500 10.500l2 2 3-3.500' },
+  resistencia: { nome: 'Resistência', cor: '#6BE89B', d: 'M12 4l7 2.500v5c0 4.500-3 7-7 8.500-4-1.500-7-4-7-8.500v-5z' } };
+const ATIV = { x1: ['X1 entre jogadores', ['micro', 'micro', 'farm', 'resistencia']], farm: ['Treino de farm', ['farm', 'farm', 'farm', 'resistencia']], analise: ['Análise de partidas', ['macro', 'macro', 'mental']], interna: ['Partida interna', ['macro', 'macro', 'micro', 'resistencia']] };
+const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const ICO = { sono: 'M7 5h8l-8 9h8M15 13h5l-5 6h5', estrela: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', nuvem: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.500 3.800 3.800 0 0 0 7 18z', fogo: 'M12 3c1 4 5 5.500 5 10.500A5 5 0 0 1 12 19a5 5 0 0 1-5-5.500c0-2 1-3.300 2-4.500.3 1.500 1 2.300 2 2.500C10.500 8.500 11 5.500 12 3z' };
+const mistura = (a, b, t) => a + (b - a) * t, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sua = (x) => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); };
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+// hora, sol(rgb), lâmpadas, leds, exposição
+const LUZ = [[0, .010, .014, .026, 1.05, 1.30, 1.15], [6, .14, .17, .24, .70, .85, 1.12], [8, 1.18, 1.04, .86, .40, .55, 1.06], [12, 1.50, 1.42, 1.32, .26, .42, 1.0], [15.5, 1.25, 1.05, .82, .42, .52, 1.03], [17.6, .86, .50, .26, .80, .80, 1.12], [19, .085, .10, .20, 1.12, 1.15, 1.14], [21, .014, .020, .040, 1.15, 1.35, 1.14], [24, .010, .014, .026, 1.05, 1.30, 1.15]];
+const VERT = `#version 300 es
+in vec2 p; uniform vec4 uRet; uniform vec4 uVista; out vec2 vL; out vec2 vC;
+void main(){ vL=p; vec2 c=uRet.xy+p*uRet.zw; vC=c/vec2(2560.,1440.); vec2 s=(c-uVista.xy)*uVista.z/vec2(960.,540.); gl_Position=vec4(s.x+uVista.w,-s.y,0.,1.); }`;
+const COMUM = `#version 300 es
+precision highp float; in vec2 vL; in vec2 vC; out vec4 o;
+uniform sampler2D uD,uQ,uL,uC,uZ; uniform vec3 uSol,uLamp,uLed; uniform float uExp,uT,uReal,uTroca; uniform vec3 uClube;
+vec3 veste(vec3 c,float k){ float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)); return mix(c,hi*1.1*(1.-min(1.,1.5*(hi-lo)/(hi+1e-4))*(1.-uClube)),k*uTroca); }
+vec3 dec(vec3 c){ return pow(c,vec3(2.2))*4.; }
+vec3 tom(vec3 x){ x*=uExp; vec3 y=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); return mix(12.92*y,1.055*pow(max(y,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,y)); }
+float pulso(){ return 1.+.16*sin(vC.x*26.-vC.y*20.-uT*1.5)+.10*sin(uT*.9); }
+vec3 halo(){ vec3 h=vec3(0.); for(int i=0;i<3;i++){ float k=3.6+float(i)*1.3; h+=(dec(textureLod(uL,vC,k).rgb)*uLed*pulso()*1.25+dec(textureLod(uQ,vC,k).rgb)*uLamp*.8+dec(textureLod(uD,vC,k).rgb)*uSol*.16)*(.085-.012*float(i)); } return h; }`;
+const FFUNDO = COMUM + `
+float r(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+1.),f.x),f.y); }
+void main(){ vec2 u=vC; bool dentro=all(greaterThan(u,vec2(.001)))&&all(lessThan(u,vec2(.999)));
+ vec4 d=dentro?texture(uD,u):vec4(0.); vec4 q=dentro?texture(uQ,u):vec4(0.); vec3  l=dentro?texture(uL,u).rgb:vec3(0.);
+ vec3 luz=veste(dec(d.rgb),q.a)*uSol+veste(dec(q.rgb),q.a)*uLamp+dec(l)*uLed*pulso();
+ vec2 g=(u-vec2(.52,.60))*vec2(1.,1.15); float neb=n(u*vec2(5.,4.)+vec2(uT*.03,-uT*.02))*.6+n(u*vec2(11.,9.)-uT*.04)*.4;
+ vec3 fora=(uLed*.020+uSol*.030+vec3(.004,.006,.006))*exp(-dot(g,g)*5.5)*(.55+.9*neb)+vec3(.0022,.0036,.0032);
+ luz+=fora*(1.-d.a)+halo(); vec3 c=tom(luz); c+=(r(gl_FragCoord.xy+fract(uT))-.5)/200.; o=vec4(c,1.); }`;
+const FPESSOA = COMUM + `
+uniform vec4 uA; uniform float uOp;
+void main(){ vec2 h=.6/vec2(textureSize(uC,0)); vec2 a=clamp(uA.xy+vL*uA.zw,uA.xy+h,uA.xy+uA.zw-h); vec4 t=texture(uC,a); float m=clamp((t.a-.02)/.96,0.,1.)*uOp; if(m<.004) discard;
+ vec3 c=pow(t.rgb,vec3(2.2)); float g=(c.g-max(c.r,c.b))/(c.g+1e-4); c=veste(c,smoothstep(.10,.30,g)*smoothstep(-.02,.10,(c.b-c.r)/(c.g+1e-4))); vec3 z=dec(texture(uZ,a).rgb);
+ vec3 luz=c*(z.r*uSol+z.g*uLamp+z.b*uLed*pulso())*(1.+.18*uReal)+halo(); o=vec4(tom(luz)*m,m); }`;
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.raiz = React.createRef ? React.createRef() : { current: null };
+    this.state = { vel: 1, sel: null, dinheiro: 126400, fas: 12412, rep: 41, tecnico: 34, hora: 8.2, dia: 1, contagem: { micro: 0, farm: 0, macro: 0, mental: 0, resistencia: 0 }, avisos: [],
+      js: [['Alpha', 'Topo', 82, 71, [68, 63, 58, 61, 72]], ['Bento', 'Selva', 63, 58, [62, 55, 70, 64, 49]], ['Lume', 'Meio', 77, 84, [79, 72, 66, 70, 58]], ['Peds', 'Atirador', 68, 66, [74, 78, 57, 55, 60]], ['Caju', 'Suporte', 48, 62, [60, 44, 75, 73, 66]]].map((a, i) => ({ i, nome: a[0], pos: a[1], energia: a[2], moral: a[3], atr: a[4].slice(), estado: '' })) };
+    this.h = 8.2; this.t = 0; this.v = { x: 1280, y: 667, z: 1.0, dx: .026 }; this.alvo = { x: 1280, y: 667, z: 1.0, dx: .026 }; this.rato = [0, 0]; this.par = [0, 0]; this.hov = -1; this.realce = [0, 0, 0, 0, 0, 0]; 
+    this.p = []; this.tau = 0; this.pf = [0, 7, 15, 23]; this.cab = D.pontos.cab.map((c) => c.slice()); this.prox = [1, 2, 1.500, 2.600, 1.900]; this.feito = {}; this.nAv = 0; this.vai = false; this.auto = 5; this.segue = false;
+  }
+  componentDidMount() {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)'); this.reduz = mq.matches; mq.addEventListener && mq.addEventListener('change', (this.mq = () => { this.reduz = mq.matches; if (this.reduz) this.setState({ vel: 0 }); })); this.mqo = mq;
+    if (this.reduz) this.setState({ vel: 0 });
+    this.vivo = true; this.montar().catch((e) => console.warn('cena parada:', e && e.message)); this.ult = performance.now();
+    const laco = (n) => { if (!this.vivo) return; this.raf = requestAnimationFrame(laco); const dt = Math.min((n - this.ult) / 1000, .1); this.ult = n; try { this.quadro(dt); } catch (e) { if (!this.erro) console.error(this.erro = e); } };
+    this.raf = requestAnimationFrame(laco); window.__sede = this; window.__D = D;
+    this.avisar({ cor: '#FFCB4D', d: 'M12 4v16M16 7.500c-1-1.500-7.500-2.500-8 1.200-.5 4 8.500 2.800 8 7-.5 3.400-7.500 2.800-8.500.6', t: 'Patrocínio na conta às 10h', s: 'Ônix Headsets paga a mensalidade de hoje.' }, 14);
+  }
+  componentWillUnmount() { this.vivo = false; cancelAnimationFrame(this.raf); this.mqo && this.mqo.removeEventListener && this.mqo.removeEventListener('change', this.mq); }
+  el(n) { return this.raiz.current && this.raiz.current.querySelector(n); }
+
+  // ------------------------------------------------ gráficos
+  async montar() {
+    const cv = this.el('[data-c=cena]'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true }); if (!gl) return;
+    const prog = (f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+    const tex = async (n, mip) => { const b = await this.fatia(n); const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip) gl.generateMipmap(gl.TEXTURE_2D); im.close && im.close(); return t; };
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const T = {}; await Promise.all(['fundo_dia', 'fundo_quente', 'fundo_led'].map(async (n) => { T[n] = await tex(n, true); }));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.T = T; this.F = prog(FFUNDO); this.P = prog(FPESSOA); this.gl = gl; this.tex = tex;
+    this.pag = {}; await Promise.all(['jogador', 'tecnico', 'posto0', 'posto1', 'posto2', 'posto3', 'extra'].map((f) => this.pagina(f, 0))); this.pronto = true; this.guarda();
+  }
+  // páginas de quadros: baixa e decodifica pouco antes de usar, solta as antigas
+  pagina(f, n) { const k = f + '_' + n; if (!URLS.i[k + '_cor']) return null; const p = this.pag[k] || (this.pag[k] = { uso: 0, ok: false }); p.uso = ++this.rel || (this.rel = 1); if (!p.pede) p.pede = Promise.all([this.tex(k + '_cor'), this.tex(k + '_luz')]).then((t) => { p.t = t; p.ok = true; }).catch((e) => { p.pede = null; console.warn(k, e && e.message); }); return p.pede && p; }
+  // as imagens vêm em blocos; cada uma é uma fatia
+  async fatia(n) { const [b, a, z] = URLS.i[n]; this.blo = this.blo || {}; if (!this.blo[b]) this.blo[b] = fetch(URLS.b[b]).then((r) => { if (!r.ok) throw Error(b + ' ' + r.status); return r.blob(); }).catch((e) => { this.blo[b] = null; throw e; }); return (await this.blo[b]).slice(a, a + z, 'image/webp'); }
+  guarda() {}
+  limpa(f, max) { const L = Object.keys(this.pag).filter((k) => k.startsWith(f + '_') && this.pag[k].ok); if (L.length <= max) return; L.sort((a, b) => this.pag[a].uso - this.pag[b].uso); const k = L[0], p = this.pag[k]; p.t.forEach((x) => this.gl.deleteTexture(x)); delete this.pag[k]; }
+  luz() { const h = this.h % 24; let i = 0; while (LUZ[i + 1][0] < h) i++; const a = LUZ[i], b = LUZ[i + 1], t = sua((h - a[0]) / (b[0] - a[0])); return a.map((x, k) => mistura(x, b[k], t)); }
+  desenhar() {
+    const gl = this.gl, L = this.luz(), v = this.v, cor = hex(this.props.cor ?? '#38E08A').map((x) => Math.pow(x, 2.2)), mx = Math.max(...cor) || 1; this.L = L;
+    const usar = (S) => { gl.useProgram(S.p); const u = S.u; ['uD', 'uQ', 'uL', 'uC', 'uZ'].forEach((n, i) => u[n] && gl.uniform1i(u[n], i)); gl.uniform4f(u.uVista, v.x - this.par[0], v.y - this.par[1], v.z * .75, v.dx); gl.uniform3f(u.uSol, L[1], L[2], L[3]); gl.uniform3f(u.uLamp, L[4], L[4] * .97, L[4] * .92); gl.uniform3f(u.uLed, ...cor.map((c) => mistura(c / mx, 1, .03) * L[5])); gl.uniform1f(u.uExp, L[6]); gl.uniform3f(u.uClube, ...cor.map((c) => mistura(c / mx, 1, .10))); gl.uniform1f(u.uTroca, (this.props.cor ?? '#38E08A').toUpperCase() === '#38E08A' ? 0 : 1); gl.uniform1f(u.uT, this.t); return u; };
+    ['fundo_dia', 'fundo_quente', 'fundo_led'].forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[n]); });
+    let u = usar(this.F); gl.uniform4f(u.uRet, -1280, -720, 5120, 2880); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    u = usar(this.P);
+    const c = this.cena(); c.L.forEach((q) => this.pessoa(u, ...q)); }
+  // o que está em cena agora, do fundo para a frente
+  cena() {
+    const T = this.tau, L = [], j = this.fita('jogador', T), k = this.fita('tecnico', T), P = (f, i) => { const n = D.fitas[f].q.length; return [f, Math.floor(this.pf[i]) % n, (Math.floor(this.pf[i]) + 1) % n, this.pf[i] % 1, 1, i]; };
+    if (T > 5.3) L.push(['extra', 0, 0, 0, 1, 4]); if (T < 11.1) L.push(['extra', 1, 1, 0, 1, 4]);
+    const J = [...j.map((q) => ['jogador', ...q, 4])], K = [...k.map((q) => ['tecnico', ...q, 5])]; const naMesa = T > 18.5, postos = [3, 2, 1, 0].map((i) => P('posto' + i, i));
+    if (naMesa) L.push(...postos, ...K, ...J); else if (T > 10.4) L.push(...J, ...K, ...postos.slice(0)); else L.push(...J, ...K, ...postos);
+    return { L };
+  }
+  // quadro(s) de uma fita no instante T: repetições se fundem na emenda
+  fita(f, T) {
+    const F = D.fitas[f]; const R = []; const um = (t, op) => { const s = F.s.find((x) => t < x[1]) || F.s[F.s.length - 1], x = lim((t - s[0]) * 24 / s[2], 0, s[4] - 1), i = Math.floor(x), v = Math.min(i + 1, s[4] - 1); R.push([s[3] + i, s[3] + v, s[2] > 1 ? x - i : 0, op]); };
+    const l = this.emenda && this.emenda[f]; if (l) um(l[0] + (this.t - l[1]), 1); um(T, l ? sua((this.t - l[1]) / .4) : 1); if (l && this.t - l[1] > .4) this.emenda[f] = null; return R;
+  }
+  pessoa(u, f, a, b, mix, op, i) {
+    const gl = this.gl, F = D.fitas[f], q = F.q[a]; let r = F.q[b]; if (!q || op <= 0) return; const p = this.pagina(f, q[0]); this.pagina(f, (q[0] + 1) % F.p); if (r[0] !== q[0] || !p) { r = q; }
+    let Q = q, tx = p; if (!p || !p.ok) { const z = this.ultimo && this.ultimo[f]; if (!z || !this.pag[z[1]] || !this.pag[z[1]].ok) return; Q = r = z[0]; tx = this.pag[z[1]]; } else { (this.ultimo = this.ultimo || {})[f] = [q, f + '_' + q[0]]; }
+    // dois quadros vizinhos têm recortes diferentes: cada um entra com o seu retângulo
+    const W = F.t[Q[0]][0], H = F.t[Q[0]][1], um = (z, o) => { gl.uniform4f(u.uRet, z[5] / F.e, z[6] / F.e, z[3] / F.e, z[4] / F.e); gl.uniform4f(u.uA, z[1] / W, z[2] / H, z[3] / W, z[4] / H); gl.uniform1f(u.uOp, o); gl.uniform1f(u.uReal, this.realce[i]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tx.t[0]); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tx.t[1]); um(Q, op); if (mix > .02 && r !== Q) um(r, op * mix); this.limpa(f, f.startsWith('posto') ? 3 : 5);
+    this.ret = this.ret || {}; this.ret[i] = [Q[5] / F.e, Q[6] / F.e, (Q[5] + Q[3]) / F.e, (Q[6] + Q[4]) / F.e]; if (Q[7] !== undefined) this.cab[i] = [Q[7], Q[8]];
+  }
+  tela(p) { const v = this.v, s = v.z * .75; return [(p[0] - v.x + this.par[0]) * s + 960 + v.dx * 960, (p[1] - v.y + this.par[1]) * s + 540]; }
+
+  // ------------------------------------------------ tempo e regras da demonstração
+  passo(dt) {
+    const s = this.state, v = [0, 1, 1.800, 3.300][s.vel], dh = dt * .5 * [0, 1, 2.330, 5.600][s.vel]; this.h += dh; const h = this.h;
+    const uma = (k, hora, f) => { const id = s.dia + k; if (h >= hora && !this.feito[id]) { this.feito[id] = 1; f(); } };
+    const treina = (h > 8.600 && h < 12.600) || (h > 13.800 && h < 17.800);
+    if (treina) for (let i = 0; i < 5; i++) { this.prox[i] -= dt * v; if (this.prox[i] < 0) { const j = s.js[i], ca = ATIV[this.ativ(i)][1]; this.prox[i] = (j.energia < 35 ? 3.200 : 1.500) + Math.random() * 1.300; this.orbe(i, ca[Math.floor(Math.random() * ca.length)]); } }
+    uma('pat', 10, () => this.pagar(7400, 'gestor')); 
+    uma('m', 12.600, () => this.fimTurno(0)); uma('t', 17.800, () => this.fimTurno(1));
+    if (s.dia % 2 === 1) uma('conv', 14.600, () => this.avisar({ cor: '#FF92B4', d: 'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8', t: 'Convite: partida de exibição', s: 'Um festival em Curitiba quer o elenco no palco.', pergunta: true }, 60));
+    if (h >= 22 && !this.noite) { this.noite = 1; }
+    if (this.noite) { this.noite += dt * 1.600; const c = this.el('[data-c=cortina]'); if (c) c.style.opacity = String(this.noite < 2 ? sua(this.noite - 1) : 1 - sua(this.noite - 2.100)); if (this.noite > 2 && !this.virou) { this.virou = true; this.h = 7.900; this.setState((q) => ({ dia: q.dia + 1, hora: 7.900, contagem: { micro: 0, farm: 0, macro: 0, mental: 0, resistencia: 0 }, js: q.js.map((j) => ({ ...j, energia: Math.min(100, j.energia + 9) })) })); } if (this.noite > 3.200) { this.noite = 0; this.virou = false; } }
+    else if (Math.abs(this.h - s.hora) > .08) this.setState({ hora: this.h });
+  }
+  ativ(i) { return this.h < 13 ? ['x1', 'farm', 'x1', 'farm', 'analise'][i] : ['interna', 'interna', 'interna', 'interna', 'interna'][i]; }
+  fimTurno(k) {
+    const quem = k ? 2 : 0, a = k ? 2 : 0; this.setState((q) => ({ tecnico: Math.min(100, q.tecnico + 1), js: q.js.map((j) => ({ ...j, energia: Math.max(8, j.energia - [6, 4, 6, 4, 2][j.i]), moral: j.i === quem ? Math.min(100, j.moral + 3) : j.moral, atr: j.i === quem ? j.atr.map((x, n) => (n === a ? x + 1 : x)) : j.atr })) }));
+    this.festa(quem, k ? 'Macro subiu!' : 'Micro subiu!'); const n = this.state.js[quem].nome; this.avisar({ cor: k ? '#B79BFF' : '#5CD6FF', d: 'M12 19V5M6 11l6-6 6 6', t: n + ' evoluiu em ' + (k ? 'Macro' : 'Micro'), s: (k ? 'Tarde' : 'Manhã') + ' de treino encerrada.' }, 9);
+  }
+  festa(i, txt) { const p = this.tela(this.cab[i]); this.p.push({ k: 'txt', x: p[0], y: p[1] - 70, t: 0, d: 1.900, s: txt, cor: '#FFE08A' }); for (let n = 0; n < 60; n++) { const a = Math.random() * 6.283, v = 160 + Math.random() * 420; this.p.push({ k: 'conf', x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, t: 0, d: 1.500 + Math.random() * 1.200, r: Math.random() * 6, w: 8 + Math.random() * 9, cor: ['#FFE08A', '#5CD6FF', '#FF92B4', '#FFFFFF', this.props.cor ?? '#38E08A'][n % 5] }); } }
+  orbe(i, a) { if (this.reduz || this.state.sel !== null || this.alvo.z > 1) return; const p = this.cab[i]; this.p.push({ k: 'orb', a, i, ox: p[0] + (Math.random() * 60 - 10), oy: p[1] - 40, t: 0, d: 1.900 + Math.random() * .4, cv: Math.random() * 2 - 1 }); }
+  pagar(v, de) { const n = this.reduz ? 0 : 16; for (let k = 0; k < n; k++) this.p.push({ k: 'moeda', ox: D.pontos[de][0], oy: D.pontos[de][1] - 20, t: -k * .05, d: 1.150, cv: Math.random() * 2 - 1, fim: k === 5 }); this.p.push({ k: 'txt', x: 400, y: 186, t: n ? -.9 : 0, d: 2, s: '+R$ ' + v.toLocaleString('pt-BR'), cor: '#FFD36B' }); setTimeout(() => this.vivo && this.setState((q) => ({ dinheiro: q.dinheiro + v })), n ? 900 : 0); }
+  avisar(a, seg) { const id = ++this.nAv; this.setState((q) => ({ avisos: [{ id, ...a }, ...q.avisos].slice(0, 3) })); setTimeout(() => this.vivo && this.tirar(id), seg * 1000); }
+  tirar(id) { this.setState((q) => ({ avisos: q.avisos.filter((x) => x.id !== id) })); }
+
+  quadro(dt) {
+    const s = this.state; this.t += this.reduz ? 0 : dt; if (s.vel > 0 && !this.reduz) this.passo(dt);
+    const A = this.alvo, v = this.v, vc = this.vc || (this.vc = { x: 0, y: 0, z: 0, dx: 0 });
+    // mola com amortecimento crítico: a câmera arranca e para sem tranco
+    ['x', 'y', 'z', 'dx'].forEach((c) => { if (this.reduz) { v[c] = A[c]; return; } const w = 5.200, e = w * dt, q = 1 / (1 + e + .48 * e * e + .235 * e * e * e), d = v[c] - A[c], m = (vc[c] + w * d) * dt; vc[c] = (vc[c] - w * m) * q; v[c] = A[c] + (d + m) * q; });
+    const kp = this.reduz ? 0 : 1 - Math.exp(-dt * 3); this.par[0] = mistura(this.par[0], -this.rato[0] * 16, kp); this.par[1] = mistura(this.par[1], -this.rato[1] * 9, kp);
+    const vel = s.vel === 0 ? .55 : 1 + (s.vel - 1) * .28;
+    if (!this.reduz && s.vel > 0) { const d = dt; this.pf = this.pf.map((x) => x + d * 12); const ant = this.tau; this.tau += d; const T = this.tau;
+      if (!this.vai) { if (this.auto > 0 && (this.auto -= d) <= 0 && s.sel === null) this.vai = true; if (T >= 4 && !this.vai) { this.pula(T - 4, ['jogador']); } }
+      if (T >= D.fim) this.pula(T - D.fim + D.conversa, ['jogador', 'tecnico']);
+      const e = this.etapa(); if (e !== s.etapa) { this.setState({ etapa: e }); this.aoMudar(e); } }
+    if (this.segue || s.sel === 4) this.mira();
+    this.realce = this.realce.map((x, i) => mistura(x, i === this.hov || i === s.sel ? 1 : 0, 1 - Math.exp(-dt * 10)));
+    if (this.pronto) this.desenhar(); this.efeitos(dt); this.fixar();
+  }
+  // volta no tempo sem salto: funde o quadro antigo com o novo
+  pula(T, F) { this.emenda = this.emenda || {}; F.forEach((f) => { this.emenda[f] = [this.tau, this.t]; }); this.tau = T; }
+  etapa() { const T = this.tau; return T < 4.1 ? 0 : T < 10.6 ? 1 : T < 18.2 ? 2 : T < 22.6 ? 3 : 4; }
+  ir(k) { this.vai = k > 0; this.auto = 0; this.pula([0, 4.0, 10.6, 18.2, D.conversa][k], ['jogador', 'tecnico']); this.setState({ etapa: k, vel: this.state.vel || 1 }); this.aoMudar(k); }
+  aoMudar(k) { if (k === 2) this.mexer(4, (j) => ({ ...j, energia: Math.min(100, j.energia + 12) })); if (k === 4) { this.mexer(4, (j) => ({ ...j, moral: Math.min(100, j.moral + 5) })); for (let n = 0; n < 6; n++) this.p.push({ k: 'cor', ox: this.cab[4][0], oy: this.cab[4][1] - 30, t: -n * .18 - .4, d: 1.600, cv: Math.random() * 2 - 1 }); } }
+  acompanhar() { this.segue = !this.segue; if (!this.segue) this.sair(); this.setState({ segue: this.segue }); }
+  mira() { const c = this.cab[4], sel = this.state.sel === 4; this.alvo = { x: c[0], y: c[1] + (this.tau > 6 && this.tau < 21.500 ? 95 : 62), z: sel ? 2.050 : 1.900, dx: sel ? -.177 : 0 }; }
+  fixar() {
+    const s = this.state, r = this.raiz.current; if (!r) return; if (!this.els || !this.els.tags[0] || !this.els.tags[0].isConnected) this.els = { tags: [...r.querySelectorAll('[data-tag]')], pts: [...r.querySelectorAll('[data-ponto]')], arco: this.el('[data-c=arco]'), astro: this.el('[data-c=astro]') };
+    const e = this.els; e.tags.forEach((t, i) => { const p = this.tela(this.cab[i]), z = 1 + this.realce[i] * .14; t.style.transform = `translate(${p[0].toFixed(1)}px,${(p[1] - 34).toFixed(1)}px) translateY(-100%) scale(${z.toFixed(3)})`; });
+    e.pts.forEach((b) => { const p = this.tela(D.pontos[b.dataset.ponto]); b.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; b.style.opacity = s.sel === null ? '1' : '0'; b.style.pointerEvents = s.sel === null ? 'auto' : 'none'; });
+    const q = lim((this.h - 8) / 14, 0, 1), c = 194.800; e.arco && e.arco.setAttribute('stroke-dasharray', `${(q * c).toFixed(1)} ${c}`); if (e.astro) { const a = q * 6.283 - 1.571; e.astro.setAttribute('cx', (37 + 31 * Math.cos(a)).toFixed(2)); e.astro.setAttribute('cy', (37 + 31 * Math.sin(a)).toFixed(2)); }
+  }
+  // ------------------------------------------------ partículas
+  bola(a) { this.cache = this.cache || {}; if (this.cache[a]) return this.cache[a]; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), co = ATR[a].cor; let g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, co + 'AA'); g.addColorStop(.5, co + '33'); g.addColorStop(1, co + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); g = x.createRadialGradient(54, 50, 3, 64, 64, 34); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.35, co); g.addColorStop(1, co); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 32, 0, 7); x.fill(); x.save(); x.translate(64 - 20, 64 - 20); x.scale(40 / 24, 40 / 24); x.strokeStyle = '#06120D'; x.lineWidth = 2.600; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(ATR[a].d)); x.restore(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(54, 46, 11, 6, -.6, 0, 7); x.fill(); return (this.cache[a] = c); }
+  efeitos(dt) {
+    const cv = this.el('[data-c=fx]'); if (!cv) return; const x = this.fx || (this.fx = cv.getContext('2d')); x.clearRect(0, 0, 1920, 1080); const L = this.L || this.luz(), sol = L[1] * (1 - lim((this.v.z - 1) / .5, 0, 1));
+    // facho de sol da janela com poeira suspensa
+    const J = D.pontos.janela.map((p) => this.tela(p)), C = D.pontos.chao_sol.map((p) => this.tela(p));
+    if (sol > .12) { x.save(); x.globalCompositeOperation = 'lighter'; const cs = `${Math.round(255 * Math.min(1, L[1] + .1))},${Math.round(235 * Math.min(1, L[2] + .05))},${Math.round(215 * Math.min(1, L[3]))}`; const ci = [(J[0][0] + J[2][0]) / 2, (J[0][1] + J[2][1]) / 2], cf = [(C[0][0] + C[2][0]) / 2, (C[0][1] + C[2][1]) / 2]; const g = x.createLinearGradient(ci[0], ci[1], cf[0], cf[1]); g.addColorStop(0, `rgba(${cs},${.17 * sol})`); g.addColorStop(1, `rgba(${cs},0)`); x.fillStyle = g; x.filter = 'blur(7px)'; [[0, .46], [.54, 1]].forEach(([a, b]) => { const e = (Q, t, w) => [mistura(Q[w ? 3 : 0][0], Q[w ? 2 : 1][0], t), mistura(Q[w ? 3 : 0][1], Q[w ? 2 : 1][1], t)]; const pts = [e(J, a, 0), e(J, b, 0), e(J, b, 1), e(C, b, 1), e(C, a, 1), e(C, a, 0)]; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.fill(); }); x.filter = 'none';
+      if (!this.po) this.po = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 6]); this.po.forEach((p) => { const u = p[0], w = (p[1] + this.t * .012 * (1 + p[2])) % 1, k = (p[2] + this.t * .02) % 1, a = [mistura(J[0][0], J[1][0], u), mistura(J[0][1], J[3][1], w)], b = [mistura(C[0][0], C[1][0], u), mistura(C[0][1], C[3][1], w)]; x.globalAlpha = (.35 + .35 * Math.sin(this.t * 1.300 + p[3])) * sol * (1 - k); x.fillStyle = `rgb(${cs})`; x.beginPath(); x.arc(mistura(a[0], b[0], k), mistura(a[1], b[1], k) + 6 * Math.sin(this.t * .7 + p[3]), 1.100 + p[2] * 1.300, 0, 7); x.fill(); }); x.restore(); }
+    // letras de sono
+    this.state.js.forEach((j, i) => { if (j.energia >= 35 || this.reduz || (this.state.sel !== null && this.state.sel !== i)) return; const p = this.tela(this.cab[i]); for (let n = 0; n < 3; n++) { const t = (this.t * .38 + n / 3) % 1; x.globalAlpha = Math.sin(t * 3.14) * .95; x.fillStyle = '#DDF1FF'; x.font = `700 ${16 + t * 18}px 'Barlow Condensed'`; x.fillText('z', p[0] - 34 - t * 26 + Math.sin(t * 7) * 6, p[1] + 8 - t * 58); } }); x.globalAlpha = 1;
+    const cx = this.els && this.raiz.current.getBoundingClientRect(), esc = cx ? cx.width / 1920 : 1; const novos = []; const cont = {};
+    this.p.forEach((p) => { p.t += dt * (p.k === 'orb' ? Math.max(.7, 1 + (this.state.vel - 1) * .5) : 1); if (p.t < 0) { novos.push(p); return; } const t = p.t / p.d;
+      if (p.k === 'orb') { const o = this.tela([p.ox, p.oy]), idx = Object.keys(ATR).indexOf(p.a), al = [49, 239 + idx * 45], sobe = sua(p.t / .45), vo = lim((p.t - .62) / (p.d - .62), 0, 1), e = vo * vo * (3 - 2 * vo) * .35 + vo * vo * vo * .65; const a0 = [o[0] + p.cv * 26 * sobe, o[1] - 52 * sobe - Math.sin(p.t * 3) * 3], m = [mistura(a0[0], al[0], .45) + p.cv * 90, Math.min(a0[1], al[1]) - 130 - 50 * Math.abs(p.cv)]; const P = (q) => [(1 - q) * (1 - q) * a0[0] + 2 * q * (1 - q) * m[0] + q * q * al[0], (1 - q) * (1 - q) * a0[1] + 2 * q * (1 - q) * m[1] + q * q * al[1]]; const im = this.bola(p.a), z0 = p.t < .45 ? 1 + .35 * Math.sin(lim(p.t / .45, 0, 1) * 3.14) : 1, z = (p.t < .3 ? sua(p.t / .3) : 1) * z0 * mistura(1, .68, vo);
+        if (vo > 0) for (let n = 5; n > 0; n--) { const q = P(Math.max(0, e - n * .022)); x.globalAlpha = .17 * (1 - n / 6); const r = 74 * z * (1 - n * .10); x.drawImage(im, q[0] - r / 2, q[1] - r / 2, r, r); } x.globalAlpha = 1; const q = P(e), r = 92 * z; x.drawImage(im, q[0] - r / 2, q[1] - r / 2, r, r);
+        if (p.t < 1.050) { x.globalAlpha = sua(p.t / .2) * (1 - sua((p.t - .75) / .3)); x.font = "700 21px 'Barlow Condensed'"; x.textAlign = 'left'; x.lineWidth = 5; x.strokeStyle = 'rgba(0,0,0,.75)'; x.strokeText('+' + ATR[p.a].nome, q[0] + 24, q[1] + 7); x.fillStyle = '#FFFFFF'; x.fillText('+' + ATR[p.a].nome, q[0] + 24, q[1] + 7); x.globalAlpha = 1; }
+        if (t >= 1) { cont[p.a] = (cont[p.a] || 0) + 1; for (let n = 0; n < 9; n++) { const a = Math.random() * 6.283, w = 60 + Math.random() * 130; novos.push({ k: 'fa', x: al[0], y: al[1], vx: Math.cos(a) * w, vy: Math.sin(a) * w, t: 0, d: .45, cor: ATR[p.a].cor }); } const el = this.el(`[data-orb=${p.a}]`); if (el && el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' }); return; } }
+      else if (p.k === 'fa') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; if (t >= 1) return; x.globalAlpha = 1 - t; x.fillStyle = p.cor; x.beginPath(); x.arc(p.x, p.y, 3.200 * (1 - t) + .6, 0, 7); x.fill(); x.globalAlpha = 1; }
+      else if (p.k === 'conf') { p.vy += 640 * dt; p.vx *= 1 - 1.400 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (t >= 1) return; x.save(); x.translate(p.x, p.y); x.rotate(p.r + p.t * 6); x.scale(1, Math.cos(p.t * 11 + p.r)); x.globalAlpha = 1 - sua((t - .7) / .3); x.fillStyle = p.cor; x.beginPath(); x.roundRect(-p.w / 2, -p.w * .3, p.w, p.w * .6, 2); x.fill(); x.restore(); }
+      else if (p.k === 'moeda') { if (t >= 1) return; const o = this.tela([p.ox, p.oy]), e = t * t * (3 - 2 * t), al = [292, 46], m = [mistura(o[0], al[0], .5) + p.cv * 120, 330 + p.cv * 90], q = [(1 - e) * (1 - e) * o[0] + 2 * e * (1 - e) * m[0] + e * e * al[0], (1 - e) * (1 - e) * o[1] + 2 * e * (1 - e) * m[1] + e * e * al[1]]; x.save(); x.translate(q[0], q[1]); x.scale(Math.cos(p.t * 9 + p.cv * 3), 1); x.fillStyle = '#B97A12'; x.beginPath(); x.arc(0, 0, 13, 0, 7); x.fill(); x.fillStyle = '#FFCE55'; x.beginPath(); x.arc(-1, -1, 11, 0, 7); x.fill(); x.fillStyle = '#FFEDB8'; x.beginPath(); x.arc(-4, -4, 3.600, 0, 7); x.fill(); x.restore(); }
+      else if (p.k === 'txt') { if (t >= 1) return; const e = 1 - Math.pow(1 - lim(p.t / .5, 0, 1), 3), z = p.t < .35 ? 1.300 - .3 * Math.cos(lim(p.t / .35, 0, 1) * 3.14) * -1 - .3 : 1; x.save(); x.translate(p.x, p.y - 46 * e - p.t * 9); x.scale(z, z); x.globalAlpha = 1 - sua((t - .7) / .3); x.font = "700 40px 'Barlow Condensed'"; x.textAlign = 'center'; x.lineWidth = 8; x.lineJoin = 'round'; x.strokeStyle = 'rgba(3,9,7,.85)'; x.strokeText(p.s, 0, 0); x.fillStyle = p.cor; x.fillText(p.s, 0, 0); x.restore(); }
+      else if (p.k === 'cor') { if (t >= 1) return; const o = this.tela([p.ox, p.oy]); x.save(); x.translate(o[0] + p.cv * 46 + Math.sin(p.t * 4 + p.cv * 5) * 8, o[1] - 130 * t); x.scale(1.500 * sua(p.t / .2), 1.500 * sua(p.t / .2)); x.globalAlpha = 1 - t; x.fillStyle = '#FF7F9C'; x.fill(new Path2D('M0 8C-9 1-11-3-8-7c3-3 6-2 8 1 2-3 5-4 8-1 3 4 1 8-8 15z')); x.restore(); }
+      novos.push(p); }); x.globalAlpha = 1; x.textAlign = 'left'; this.p = novos;
+    if (Object.keys(cont).length) this.setState((q) => { const c = { ...q.contagem }; Object.keys(cont).forEach((a) => { c[a] += cont[a]; }); return { contagem: c }; });
+  }
+  // ------------------------------------------------ ponteiro
+  ponto(e) { const r = this.raiz.current.getBoundingClientRect(); return [(e.clientX - r.left) * 1920 / r.width, (e.clientY - r.top) * 1080 / r.height]; }
+  quem(p) { let m = -1, d = 1e9; [0, 1, 2, 3, 4].forEach((i) => { const q = this.ret && this.ret[i]; if (!q) return; const a = this.tela([q[0], q[1]]), b = this.tela([q[2], q[3]]); if (p[0] > a[0] && p[0] < b[0] && p[1] > a[1] && p[1] < b[1]) { const x = Math.hypot(p[0] - (a[0] + b[0]) / 2, p[1] - (a[1] + b[1]) / 2); if (x < d) { d = x; m = i; } } }); return m; }
+  abrir(i) { const c = this.cab[i]; this.segue = false; this.alvo = { x: c[0], y: c[1] + 30, z: 2.050, dx: -.177 }; this.p = this.p.filter((x) => x.k !== 'orb'); this.setState({ sel: i }); }
+  sair() { this.alvo = { x: 1280, y: 667, z: 1, dx: .026 }; this.segue = false; this.setState({ sel: null, segue: false }); }
+  mexer(i, f) { this.setState((q) => ({ js: q.js.map((j) => (j.i === i ? f({ ...j }) : j)) })); }
+
+  renderVals() {
+    const s = this.state, cor = this.props.cor ?? '#38E08A', en = (v) => (v < 35 ? '#FF8A5C' : v < 60 ? '#FFCB4D' : '#6BE89B');
+    const dig = (n) => n.toLocaleString('pt-BR').split('').map((c) => (/\d/.test(c) ? { gira: true, fixo: false, c, t: `translateY(-${c}em)` } : { fixo: true, gira: false, c, t: 'none' }));
+    const med = (f) => Math.round(s.js.reduce((a, j) => a + j[f], 0) / 5), e = med('energia'), m = med('moral'), h = s.hora, treina = (h > 8.600 && h < 12.600) || (h > 13.800 && h < 17.800);
+    const est = (j) => (j.energia < 35 ? ['sono', '#5B7BC8', 'Exausto: rende metade no treino. Uma folga resolve.'] : j.moral < 50 ? ['nuvem', '#7D8A99', 'Insatisfeito. Quer conversar sobre o tempo de jogo.'] : j.moral > 80 ? ['estrela', '#F2A71B', 'Em grande fase. Está puxando o time para cima.'] : null);
+    const J = s.js.map((j) => { const b = est(j); return { ...j, temBalao: !!b, icone: b ? ICO[b[0]] : '', corIcone: b ? b[1] : '#000', pctEnergia: j.energia + '%', corEnergia: en(j.energia) }; });
+    const k = s.sel === null ? 0 : s.sel, j = s.js[k], b = est(j), ids = Object.keys(ATR), hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 6) * 10;
+    const hv = (n) => 'M' + n; const DV = { 0: hv('6 3h4v14H6zM14 3h4v14h-4z'), 1: hv('7 3l12 7-12 7z'), 2: hv('3 3l9 7-9 7zM12 3l9 7-9 7z'), 3: hv('1 4l7.500 6L1 16zM8.500 4l7.500 6-7.500 6zM16 4l7.500 6-7.500 6z') };
+    return { raiz: this.raiz, corClube: cor, filtro: 'none', cursor: s.sel !== null ? 'zoom-out' : 'pointer', opTags: s.sel === null ? '1' : '0', opTreino: s.sel === null && !s.segue ? '1' : '0', sumTreino: s.sel === null && !s.segue ? 'none' : 'translateX(-60px)', sumE: s.sel === null ? 'none' : 'translateX(-60px)', sumD: s.sel === null ? 'none' : 'translateX(60px)', peD: s.sel === null ? 'auto' : 'none', jogadores: J,
+      locais: [['quadro', 'Quadro da semana', null], ['vitrine', 'Vitrine de troféus', null], ['cafe', 'Confraternizar: R$ 1.500', 'cafe'], ['gestor', 'Sua mesa', 'mesa']].map(([id, nome, f]) => ({ id, nome, ir: () => { if (f === 'cafe') { this.setState((q) => ({ js: q.js.map((x) => ({ ...x, moral: Math.min(100, x.moral + 4) })), dinheiro: q.dinheiro - 1500 })); for (let n = 0; n < 5; n++) this.p.push({ k: 'cor', ox: this.cab[n][0], oy: this.cab[n][1] - 20, t: 0, d: 1.500, cv: 0 }); } else { const p = D.pontos[id]; const perto = this.alvo.z > 1; this.alvo = perto ? { x: 1280, y: 667, z: 1, dx: .026 } : { x: p[0], y: p[1], z: 1.900, dx: 0 }; } } })),
+      digDinheiro: dig(s.dinheiro), digFas: dig(s.fas),
+      medidores: [['rep', 'Reputação do clube', s.rep, '#FFD36B', 172], ['energia', 'Energia do time', e, en(e), 152], ['moral', 'Satisfação do time', m, '#FF8FA6', 170], ['tec', 'Cansaço do técnico', s.tecnico, s.tecnico > 60 ? '#FF8A5C' : '#8FB6FF', 184]].map(([id, nome, v, c, w]) => ({ id, nome, valor: String(v), pct: v + '%', cor: c, larg: w + 'px', on: s.med === id ? 'true' : 'false', abre: () => this.setState((q) => ({ med: q.med === id ? null : id })) })),
+      temMed: !!s.med && s.sel === null, det: { rep: { x: '640px', t: 'Reputação do clube', s: 'Atrai patrocínios, convites e jogadores melhores. Sobe com vitórias e títulos.', L: [] }, energia: { x: '800px', t: 'Energia do time', s: 'Média dos cinco titulares. Abaixo de 50, o treino rende metade.', L: s.js.map((q) => ({ n: q.nome, v: String(q.energia), p: q.energia + '%', c: en(q.energia) })) }, moral: { x: '960px', t: 'Satisfação do time', s: 'Média dos cinco titulares. Conversas, prêmios e vitórias ajudam.', L: s.js.map((q) => ({ n: q.nome, v: String(q.moral), p: q.moral + '%', c: '#FF8FA6' })) }, tec: { x: '1120px', t: 'Cansaço do técnico', s: 'Só dele. Quanto mais cansado, menos o treino rende. Férias zeram.', L: [{ n: 'Técnico', v: String(s.tecnico), p: s.tecnico + '%', c: '#8FB6FF' }] } }[s.med || 'rep'], pctTec: s.tecnico + '%',
+      etapas: ['Jogando', 'Levanta e anda', 'Toma café', 'Vai à mesa', 'Conversa'].map((nome, q) => ({ nome, on: (s.etapa || 0) === q ? 'true' : 'false', ir: () => this.ir(q), fundo: (s.etapa || 0) === q ? cor : 'rgba(255,255,255,.07)', cor: (s.etapa || 0) === q ? '#04110B' : '#E3EFE9' })), acompanhar: () => this.acompanhar(), segueTxt: s.segue ? 'true' : 'false', segueFundo: s.segue ? '#FFE08A' : 'rgba(255,255,255,.14)', segueCor: s.segue ? '#1B1503' : '#FFFFFF',
+      dataTxt: `${DIAS[s.dia % 7]}, ${6 + s.dia} de fevereiro`, turno: h < 8.600 ? 'O dia começa' : h < 12.600 ? 'Manhã de treino' : h < 13.800 ? 'Almoço' : h < 17.800 ? 'Tarde de treino' : 'Noite livre', horaTxt: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, corHora: h < 16 ? '#FFD36B' : h < 19 ? '#FF9A5C' : '#9DB8FF',
+      velocidades: [[0, 'Pausar'], [1, 'Velocidade normal'], [2, 'Rápido'], [3, 'Muito rápido']].map(([v, r]) => ({ rotulo: r, on: s.vel === v ? 'true' : 'false', d: DV[v], fundo: s.vel === v ? cor : 'transparent', cor: s.vel === v ? '#04110B' : '#DDEBE4', usar: () => this.setState({ vel: v }) })),
+      tituloTreino: treina ? (h < 13 ? 'Treino da manhã' : 'Partida interna') : h < 13.800 && h > 12 ? 'Pausa do almoço' : h > 17.800 ? 'Treino do dia' : 'Aquecendo', subTreino: treina ? (h < 13 ? 'X1, farm e análise' : 'Titulares contra reservas') : 'O que o time ganhou hoje',
+      atributos: ids.map((id) => ({ id, nome: ATR[id].nome, cor: ATR[id].cor, d: ATR[id].d, n: String(s.contagem[id]), pct: Math.min(100, s.contagem[id] * 4) + '%', brilho: ATR[id].cor + '66', grad: `radial-gradient(circle at 38% 32%,#FFFFFF 0%,${ATR[id].cor} 45%)` })),
+      avisos: s.avisos.map((a) => ({ pergunta: false, ...a, sim: () => { this.tirar(a.id); this.pagar(7650, 'cafe'); this.setState((q) => ({ fas: Math.round(q.fas * 1.030), js: q.js.map((x) => ({ ...x, energia: Math.max(5, x.energia - 15) })) })); for (let i = 0; i < 5; i++) setTimeout(() => this.vivo && this.festa(i, i === 2 ? '+372 fãs' : ''), i * 130); }, nao: () => this.tirar(a.id) })),
+      faltam: 5 - (s.dia % 7) > 0 ? `em ${5 - (s.dia % 7)} dias` : 'hoje', temSel: s.sel !== null, fechar: () => this.sair(),
+      sel: { nome: j.nome, pos: j.pos, bx: -k * 250 + 'px', fazendo: k === 4 && s.etapa ? ['', 'Indo tomar um café', 'Tomando um café', 'Indo conversar', 'Conversando com o técnico'][s.etapa] : treina ? ATIV[this.ativ(k)][0] : 'Tempo livre', frase: b ? b[2] : 'Focado e no ritmo do time.', energia: String(j.energia), pctEnergia: j.energia + '%', corEnergia: en(j.energia), moral: String(j.moral), pctMoral: j.moral + '%', atr: ids.map((id, n) => ({ nome: ATR[id].nome, cor: ATR[id].cor, v: String(j.atr[n]), pct: j.atr[n] + '%' })) },
+      roda: [['Conversar', '#FF8FA6', 'M4 5h16v11H11l-4 4v-4H4z', () => { this.mexer(k, (x) => ({ ...x, moral: Math.min(100, x.moral + 6) })); for (let n = 0; n < 7; n++) this.p.push({ k: 'cor', ox: this.cab[k][0], oy: this.cab[k][1], t: -n * .09, d: 1.400, cv: Math.random() * 2 - 1 }); }], ['Dar folga', '#8FB6FF', 'M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z', () => { this.mexer(k, (x) => ({ ...x, energia: Math.min(100, x.energia + 25) })); const p = this.tela(this.cab[k]); this.p.push({ k: 'txt', x: p[0], y: p[1] - 30, t: 0, d: 1.700, s: 'Amanhã de folga', cor: '#A9F0C6' }); }], ['Premiar', '#FFD36B', 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13l-2 7 5-2.500L17 20l-2-7', () => { this.mexer(k, (x) => ({ ...x, moral: Math.min(100, x.moral + 6) })); this.setState((q) => ({ dinheiro: q.dinheiro - 900 })); this.festa(k, 'Prêmio de R$ 900'); }], ['Voltar', '#DDEBE4', 'M10 6l-6 6 6 6M4 12h16', () => this.sair()]].map(([nome, c, d, usar], n) => { const a = [-2.550, 2.900, 2.050, -3.500][n] ; const P = [[-196, -150], [-240, -30], [-196, 92], [-110, -236]][n]; return { nome, cor: c, d, usar, x: P[0] + 'px', y: P[1] + 'px', atraso: n * .06 + .12 + 's' }; }),
+      clicarCena: (ev) => { const q = this.quem(this.ponto(ev)); if (s.sel !== null) { this.sair(); return; } if (this.segue) { this.acompanhar(); return; } if (s.med) this.setState({ med: null }); if (this.alvo.z > 1) { this.alvo = { x: 1280, y: 667, z: 1, dx: .026 }; return; } if (q >= 0) this.abrir(q); },
+      mover: (ev) => { const p = this.ponto(ev); this.rato = [p[0] / 960 - 1, p[1] / 540 - 1]; this.hov = s.sel === null ? this.quem(p) : -1; } };
+  }
+}
+</script>
+</body>
+</html>

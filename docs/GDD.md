@@ -1000,6 +1000,9 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
   - Cada jogador joga, cansa e comemora. Do treino saem esferas com o ganho real do dia.
   - Barra do topo com dinheiro, fãs, reputação, energia, satisfação, cansaço do técnico e **velocidade do tempo** (pausar, 1×, 2×, 3×). O jogo pausa sozinho quando acontece algo.
   - Clicar em um jogador aproxima a câmera e abre a ficha e as ações: conversar, dar folga, premiar.
+  - **Personagens realistas (22/12, em teste):** mesmo nível da tela de abertura, com o rosto dos retratos da carreira, uniforme claro com ombros na cor do clube e corpos variados. Movimento a partir de capturas reais. Teste pronto no canvas (página Sede viva), aguardando aprovação do dono. Falta na versão final: retrato da ficha acompanhar a cor do clube, elenco completo e as outras cenas.
+  - **Vida na sede (22/12, em teste):** cada cena significa algo. Café na copa: intervalo ou energia baixa. Conversa com o técnico na mesa: você mandou conversar ou há análise de jogo, e só com técnico contratado. Time inteiro na mesa: véspera de partida. Pufe: folga. Dois jogadores conversando: time satisfeito. Jogador isolado: satisfação baixa.
+  - **Nomes na barra do topo (22/12):** Reputação do clube, Energia do time, Satisfação do time (médias dos titulares) e Cansaço do técnico. Tocar abre o valor de cada jogador.
   - **Agenda de arrastar:** peças de atividade soltas na semana, com a curva de energia e os ganhos previstos na hora.
   - Roteiro em `docs/planejamento/prompt_gpt_sede_viva.md`; maquetes na página Sede viva do canvas.
 - **Tamanho no navegador (07/12):** até 60 MB para chegar ao menu e até 170 MB no total. O resto vem em pacotes que carregam durante o jogo; nenhum pacote passa de 200 MB; atlas de no máximo 2048 × 2048.

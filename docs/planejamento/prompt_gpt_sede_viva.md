@@ -2,6 +2,8 @@
 
 > **Para o dono:** cole no GPT o texto entre as duas linhas `=====`. Quando ele terminar, me peça para revisar.
 
+> **Aguarde (22/12):** os personagens estão sendo refeitos em estilo realista e as texturas e o formato dos quadros vão mudar. Não comece as partes 1, 2 e 8. As partes 3 (barra e tempo), 6 (agenda) e 7 (comissão técnica) podem seguir.
+
 =====
 
 Você cuida da apresentação do MOBA Manager (Godot 4.7.2, GDScript, repositório `vitorsantana1574/Game`). Leia o `AGENTS.md` antes de começar. **Não mexa** em `core/`, `data/` nem `tests/`.
