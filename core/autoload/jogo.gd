@@ -1927,11 +1927,22 @@ func escolher_campeoes_x1(jogador_id: String, principal: String, secundario: Str
 
 
 ## Previsão dos próximos 7 dias com a agenda atual, sem mexer em nada:
-## [{"id", "apelido", "energia", "turnos_de_treino", "acima_da_carga", "risco_indisposicao" (0 a 1), "custo"}].
+## [{"id", "apelido", "energia", "turnos_de_treino", "acima_da_carga", "risco_indisposicao" (0 a 1), "custo",
+## "curva": [15 energias: hoje, depois da manhã e no fim de cada dia], "pela_metade" (turnos cansados demais),
+## "ganhos": {atributo: quanto anda na semana} (só os que mudam)}].
 func previsao_semana() -> Array[Dictionary]:
 	if carreira == null:
 		return []
 	return SistemaTreino.previsao_semana(carreira, _dias_de_jogo(carreira.dia + 1, carreira.dia + 7))
+
+
+## O que o elenco fez no último dia que passou, para a tela animar os ganhos de verdade. Vazio antes do primeiro dia
+## avançado e logo depois de carregar um save.
+## [{"id", "apelido", "jogo" (dia de jogo oficial: ninguém treina), "energia_antes", "energia" (depois da noite),
+##   "turnos": [{"atividade", "ganhos": {atributo: quanto andou}, "energia"}] (manhã e tarde; [] em dia de jogo),
+##   "subiu": [atributos que ganharam um ponto inteiro no dia]}].
+func treino_do_dia() -> Array[Dictionary]:
+	return carreira.treino_do_dia.duplicate(true) if carreira else ([] as Array[Dictionary])
 
 
 ## Dias com jogo oficial do seu time entre dois dias (inclusive).
@@ -2113,6 +2124,40 @@ func definir_capitao(jogador_id: String) -> Dictionary:
 ## Manda o técnico treinar um atributo dele ("macro", "conhecimento" ou "olheiro") por 7 ou 14 dias, fora dos
 ## dias de jogo. Enquanto isso, o time treina como se não tivesse técnico. Retorno: {"ok", "volta_no_dia", "ganho"}.
 func treinar_tecnico(atributo: String, dias: int) -> Dictionary:
+	return _treinar_tecnico(atributo, dias)
+
+
+## Cursos que o técnico pode fazer hoje: [{"dias", "custo", "ganhos": {atributo: quanto sobe}, "motivo"}].
+## motivo "" = pode; senão "sem_tecnico", "ja_treinando", "de_ferias", "sem_dinheiro" ou "dia_de_jogo".
+func cursos_do_tecnico() -> Array[Dictionary]:
+	var cursos: Array[Dictionary] = []
+	if carreira == null:
+		return cursos
+	var time: Organizacao = carreira.organizacao
+	var opcoes: Dictionary = SistemaTreino.regras()["tecnico_treino"]["opcoes"]
+	for chave: String in opcoes:
+		var dias: int = int(chave)
+		var custo: int = int(opcoes[chave]["custo"])
+		var ganhos: Dictionary = {}
+		var motivo: String = ""
+		if time.tecnico == null:
+			motivo = "sem_tecnico"
+		else:
+			for atributo: String in Tecnico.ATRIBUTOS:
+				ganhos[atributo] = SistemaTreino.ganho_tecnico(time.tecnico, atributo, dias)
+			if SistemaTreino.tecnico_treinando(time, carreira.dia):
+				motivo = "ja_treinando"
+			elif SistemaTecnicos.de_ferias(time, carreira.dia):
+				motivo = "de_ferias"
+			elif custo > time.dinheiro:
+				motivo = "sem_dinheiro"
+			elif not _dias_de_jogo(carreira.dia, carreira.dia + dias).is_empty():
+				motivo = "dia_de_jogo"
+		cursos.append({"dias": dias, "custo": custo, "ganhos": ganhos, "motivo": motivo})
+	return cursos
+
+
+func _treinar_tecnico(atributo: String, dias: int) -> Dictionary:
 	var bloqueio: Dictionary = _verificar_ativa()
 	if not bloqueio.is_empty():
 		return bloqueio

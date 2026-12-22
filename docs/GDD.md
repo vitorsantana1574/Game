@@ -995,6 +995,13 @@ Plano completo: [planejamento/interface_premium.md](planejamento/interface_premi
   - Blender como estúdio de arte pré-renderizada.
 - **Troféus (07/12):** sem 3D em tempo real; o giro é pré-renderizado no Blender.
 - **Mundial com cara de AAA (18/12):** identidade própria em violeta e ouro sobre preto-violeta. A arena tem um globo holográfico (continentes em pontos de luz, anéis orbitais com as gemas das regiões) e cada região tem cor e emblema. O troféu é de cristal com seis gemas (uma por região) e gira em 72 quadros a 18 fps. Há uma cerimônia de campeão. **Movimento fluido em tudo:** entradas em cascata, halo que respira, brilho no ouro, linhas que se desenham, confete. **Nada quadrado:** modelos com muitos polígonos e interface com cantos e curvas. Maquetes na página Mundial do canvas; arte e scripts do Blender em `docs/planejamento/maquetes/mundial/` e `tools/arte/blender/`.
+- **Sede viva (22/12):** a tela principal da carreira vira uma cena animada, no espírito de Game Dev Tycoon e Punch Club.
+  - A sala é pré-renderizada no Blender e a luz muda com a hora; LEDs, uniforme, bandeiras e paredes seguem a cor do clube.
+  - Cada jogador joga, cansa e comemora. Do treino saem esferas com o ganho real do dia.
+  - Barra do topo com dinheiro, fãs, reputação, energia, satisfação, cansaço do técnico e **velocidade do tempo** (pausar, 1×, 2×, 3×). O jogo pausa sozinho quando acontece algo.
+  - Clicar em um jogador aproxima a câmera e abre a ficha e as ações: conversar, dar folga, premiar.
+  - **Agenda de arrastar:** peças de atividade soltas na semana, com a curva de energia e os ganhos previstos na hora.
+  - Roteiro em `docs/planejamento/prompt_gpt_sede_viva.md`; maquetes na página Sede viva do canvas.
 - **Tamanho no navegador (07/12):** até 60 MB para chegar ao menu e até 170 MB no total. O resto vem em pacotes que carregam durante o jogo; nenhum pacote passa de 200 MB; atlas de no máximo 2048 × 2048.
 - **Campeões:** o lote 2 segue o processo de antes. O ideal é o Blender, para declarar menos arte de IA. Primeiro, um campeão de teste no Blender para comparar.
 

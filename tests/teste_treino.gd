@@ -381,6 +381,58 @@ func teste_tecnico_treina_fora_de_jogo() -> void:
 	executor.igual(int(time.tecnico.atributos["olheiro"]), 41, "volta com +1")
 
 
+func teste_cursos_do_tecnico_dizem_custo_e_motivo() -> void:
+	_montar_elenco(5)
+	var time: Organizacao = Jogo.carreira.organizacao
+	time.tecnico = null
+	executor.igual(Jogo.cursos_do_tecnico()[0]["motivo"], "sem_tecnico", "sem técnico não há curso")
+	time.tecnico = Tecnico.new()
+	time.tecnico.atributos = {"macro": 50, "conhecimento": 50, "olheiro": 40}
+	Jogo.carreira.dia = 5
+	time.dinheiro = 1000000
+	var cursos: Array[Dictionary] = Jogo.cursos_do_tecnico()
+	executor.igual(cursos.size(), 2, "cursos de 7 e 14 dias")
+	executor.igual(cursos[0]["motivo"], "", "na pré-temporada pode")
+	var caixa: int = time.dinheiro
+	var r: Dictionary = Jogo.treinar_tecnico("olheiro", int(cursos[0]["dias"]))
+	executor.igual(caixa - time.dinheiro, int(cursos[0]["custo"]), "o custo mostrado é o cobrado")
+	executor.igual(int(r["ganho"]), int(cursos[0]["ganhos"]["olheiro"]), "o ganho mostrado é o recebido")
+	executor.igual(Jogo.cursos_do_tecnico()[0]["motivo"], "ja_treinando", "fora treinando, não abre outro")
+
+
+func teste_treino_do_dia_conta_o_que_aconteceu() -> void:
+	var elenco: Array[Jogador] = _montar_elenco(5)
+	_dia_sem_jogo()
+	var semana: Array = []
+	for i: int in range(14):
+		semana.append("x1" if i % 2 == 0 else "")
+	Jogo.definir_agenda(null, {elenco[0].id: semana})
+	elenco[0].progresso["micro"] = 0.9999
+	var micro: int = int(elenco[0].atributos["micro"])
+	Jogo.avancar_dia()
+	var dia: Dictionary = Jogo.treino_do_dia().filter(func(l: Dictionary) -> bool: return l["id"] == elenco[0].id)[0]
+	executor.igual(dia["turnos"].size(), 2, "manhã e tarde")
+	executor.igual(dia["turnos"][0]["atividade"], "x1", "x1 de manhã")
+	executor.verificar(float(dia["turnos"][0]["ganhos"].get("micro", 0.0)) > 0.0, "com ganho de Micro")
+	executor.igual(dia["turnos"][1]["atividade"], "descanso", "tarde livre")
+	executor.verificar(dia["subiu"].has("micro") and int(elenco[0].atributos["micro"]) == micro + 1, "avisa o ponto inteiro que subiu")
+	executor.verificar(not Jogo.carreira.para_dicionario().has("treino_do_dia"), "não pesa no save")
+
+
+func teste_previsao_traz_curva_e_ganhos() -> void:
+	var elenco: Array[Jogador] = _montar_elenco(5)
+	_dia_sem_jogo()
+	var forte: Dictionary = Jogo.prever_agenda("intenso")["previsao"][0]
+	var vazia: Dictionary = Jogo.previsao_semana()[0]
+	executor.igual(forte["curva"].size(), 15, "hoje e dois pontos por dia")
+	executor.igual(forte["curva"][0], snappedf(elenco[0].energia, 0.1), "começa na energia de hoje")
+	executor.igual(forte["curva"][14], forte["energia"], "termina na energia prevista")
+	executor.verificar(forte["ganhos"]["micro"] > 0.0, "a semana intensa rende Micro")
+	executor.igual(float(vazia["ganhos"].get("micro", 0.0)), 0.0, "a semana vazia não rende")
+	elenco[0].energia = 20.0
+	executor.verificar(int(Jogo.prever_agenda("intenso")["previsao"][0]["pela_metade"]) > 0, "cansado, os turnos rendem metade")
+
+
 func teste_maestria_desgasta_ate_60() -> void:
 	var jogador: Jogador = _montar_elenco(5)[0]
 	var campeao: String = jogador.dominio_campeoes.keys()[0]

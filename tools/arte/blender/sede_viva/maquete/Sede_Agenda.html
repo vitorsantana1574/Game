@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda de arrastar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060B0A}
+a{color:#CFF7E2;text-decoration:none}a:hover{color:#FFFFFF}
+.bc{font-family:'Barlow Condensed',sans-serif}
+.rot{font-size:15px;color:#A9BDB4}
+.bt{border:0;cursor:pointer;font:600 16px Inter,sans-serif;border-radius:12px;min-height:46px;padding:0 20px;transition:transform .18s cubic-bezier(.2,1.4,.4,1),filter .18s}
+.bt:hover{transform:translateY(-2px);filter:brightness(1.15)}.bt:active{transform:scale(.96)}
+.peca{border:0;font-family:Inter,sans-serif;color:#08130F;touch-action:none;cursor:grab;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.20),0 5px 12px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.2,1.5,.4,1),filter .2s,opacity .2s}
+.peca:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.08)}
+.cai{animation:cai .46s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes cai{0%{transform:scale(1.35) rotate(var(--g,4deg))}45%{transform:scale(.90,.86)}100%{transform:none}}
+.vaga{position:absolute;border-radius:14px;background:rgba(255,255,255,.055);box-shadow:inset 0 2px 6px rgba(0,0,0,.45);transition:background .15s,box-shadow .15s,transform .2s cubic-bezier(.2,1.5,.4,1)}
+.linha{transition:background .25s}
+.barra{transition:width .55s cubic-bezier(.2,.9,.3,1)}
+.entra{animation:entra .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #FFE08A;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div ref="{{ raiz }}" onPointerMove="{{ mover }}" onPointerUp="{{ soltar }}" onPointerCancel="{{ soltar }}" style="width:1920px;height:1080px;position:relative;overflow:hidden;background:#060B0A;font-family:Inter,sans-serif;color:#F2F8F5;user-select:none">
+<img src="@@poster@@" alt="" style="position:absolute;left:-200px;top:-260px;width:2320px;opacity:.20;filter:blur(9px)">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.70),rgba(6,12,10,.93) 60%)"></div>
+
+<header style="position:absolute;left:40px;right:40px;top:26px;display:flex;align-items:center;gap:22px">
+<a href="Sede_Viva.dc.html" class="bt" style="display:flex;align-items:center;background:rgba(255,255,255,.11);color:#F2F8F5">‹ Sede</a>
+<div><h1 class="bc" style="margin:0;font-size:46px;font-weight:700;line-height:1">Agenda da semana 6</h1></div>
+<div style="flex:1"></div>
+<span class="rot">Começar de um modelo</span>
+<sc-for list="{{ modelos }}" as="m" hint-placeholder-count="3"><button class="bt" onClick="{{ m.usar }}" style="background:rgba(255,255,255,.11);color:#F2F8F5">{{ m.nome }}</button></sc-for>
+<button class="bt" onClick="{{ desfazer }}" style="background:rgba(255,255,255,.11);color:#F2F8F5;opacity:{{ opDesfaz }}">Desfazer</button>
+<button class="bt" onClick="{{ salvar }}" style="background:#38E08A;color:#04110B">{{ txtSalvar }}</button>
+</header>
+
+<section aria-label="Atividades" style="position:absolute;left:40px;top:122px;width:266px">
+<div class="rot" style="line-height:1.4;height:44px">{{ dica }}</div>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+<sc-for list="{{ bandeja }}" as="b" hint-placeholder-count="7">
+<button class="peca" data-ativ="{{ b.id }}" onPointerDown="{{ b.pegar }}" onClick="{{ b.marcar }}" aria-pressed="{{ b.on }}" style="width:266px;height:84px;border-radius:18px;background:{{ b.cor }};display:flex;align-items:center;gap:14px;padding:0 16px 4px;text-align:left;outline:{{ b.contorno }};outline-offset:3px">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#08130F" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.d }}"></path></svg>
+<span style="flex:1"><span style="display:block;font-size:18px;font-weight:700;line-height:1.15">{{ b.nome }}</span><span style="display:block;font-size:14px;font-weight:600;margin-top:3px">{{ b.efeito }}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<div style="position:absolute;left:346px;top:122px;width:1194px">
+<div style="position:relative;height:596px">
+<sc-for list="{{ dias }}" as="d" hint-placeholder-count="7">
+<div style="position:absolute;left:{{ d.x }};top:0;width:140px;height:54px;text-align:center"><button onClick="{{ d.usar }}" aria-label="{{ d.rotulo }}" style="border:0;background:none;cursor:pointer;color:{{ d.cor }};width:140px;padding:0;font-family:inherit"><span class="bc" style="display:block;font-size:26px;font-weight:700;line-height:1">{{ d.nome }}</span><span style="display:block;font-size:14px;color:{{ d.cor2 }};margin-top:3px">{{ d.sub }}</span></button></div>
+</sc-for>
+<sc-for list="{{ linhas }}" as="l" hint-placeholder-count="5">
+<div class="linha" onClick="{{ l.escolher }}" style="position:absolute;left:0;top:{{ l.y }};width:1194px;height:100px;border-radius:20px;background:{{ l.fundo }};cursor:pointer">
+<div style="position:absolute;left:12px;top:12px;width:76px;height:76px;border-radius:50%;overflow:hidden;background:#12241D;box-shadow:0 0 0 3px {{ l.anel }}"><img src="@@rostos@@" alt="" style="position:absolute;left:{{ l.rx }};top:0;width:380px;height:76px"></div>
+<div style="position:absolute;left:102px;top:20px;width:100px"><div style="font-size:19px;font-weight:700">{{ l.nome }}</div><div style="font-size:15px;color:#B4C7BE;margin-top:2px">{{ l.pos }}</div><div style="font-size:15px;font-weight:700;margin-top:4px;color:{{ l.corE }}">{{ l.fim }}</div></div>
+</div>
+</sc-for>
+<div style="position:absolute;left:{{ jogoX }};top:62px;width:140px;height:524px;border-radius:20px;background:linear-gradient(180deg,#F2B93B,#C97F1B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#241503;box-shadow:0 12px 40px rgba(242,185,59,.28)"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#241503" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.300 4.500 3.300 4.800M17 6h3c0 3-1.300 4.500-3.300 4.800M12 14v3M8.500 20h7M10 17h4v3h-4z"></path></svg><div class="bc" style="font-size:32px;font-weight:700;line-height:1;text-align:center">Dia de<br>jogo</div><div style="font-size:16px;font-weight:700">contra Titânio</div></div>
+<sc-for list="{{ vagas }}" as="v" hint-placeholder-count="20">
+<div class="vaga" data-vaga="{{ v.k }}" style="left:{{ v.x }};top:{{ v.y }};width:66px;height:80px"><sc-if value="{{ v.tem }}" hint-placeholder-val="{{ true }}"><button class="peca {{ v.anim }}" onPointerDown="{{ v.pegar }}" onClick="{{ v.clicar }}" aria-label="{{ v.rotulo }}" style="--g:{{ v.g }};width:66px;height:80px;border-radius:14px;background:{{ v.cor }};opacity:{{ v.op }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 0 5px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08130F" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ v.d }}"></path></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.2px">{{ v.curto }}</span></button></sc-if><sc-if value="{{ v.vazia }}" hint-placeholder-val="{{ false }}"><button onClick="{{ v.clicar }}" aria-label="{{ v.rotulo }}" style="width:66px;height:80px;border:0;border-radius:14px;background:none;color:#7F948A;font-size:26px;cursor:pointer">+</button></sc-if></div>
+</sc-for>
+</div>
+
+<div style="margin-top:14px;display:flex;align-items:baseline;gap:16px"><span class="bc" style="font-size:28px;font-weight:700">Energia de {{ foco.nome }}</span><span style="font-size:16px;color:{{ foco.corAviso }}">{{ foco.aviso }}</span></div>
+<canvas data-c="curva" width="1194" height="262" style="display:block;width:1194px;height:262px;margin-top:4px"></canvas>
+</div>
+
+<aside style="position:absolute;right:40px;top:122px;width:300px">
+<div style="height:128px;position:relative"><div style="position:absolute;left:0;top:0;width:118px;height:118px;border-radius:50%;overflow:hidden;background:#12241D;box-shadow:0 0 0 4px #38E08A"><img src="@@rostos@@" alt="" style="position:absolute;left:{{ foco.rx }};top:0;width:590px;height:118px"></div><div style="position:absolute;left:138px;top:24px"><div class="bc" style="font-size:44px;font-weight:700;line-height:1">{{ foco.nome }}</div><div style="font-size:16px;color:#B4C7BE;margin-top:4px">{{ foco.pos }}</div></div></div>
+<div class="bc" style="font-size:26px;font-weight:700;margin-top:18px">O que a semana rende</div>
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
+<sc-for list="{{ ganhos }}" as="g" hint-placeholder-count="5"><div><div style="display:flex;justify-content:space-between;font-size:17px;font-weight:600"><span>{{ g.nome }}</span><span style="color:{{ g.corT }}">{{ g.txt }}</span></div><div style="height:12px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden"><div class="barra" style="height:12px;border-radius:6px;width:{{ g.pct }};background:{{ g.cor }}"></div></div></div></sc-for>
+</div>
+<div style="margin-top:24px;font-size:17px;line-height:1.5;color:#D5E3DC">{{ foco.conselho }}</div>
+<button class="bt" onClick="{{ copiar }}" style="margin-top:20px;width:300px;background:rgba(255,255,255,.12);color:#F2F8F5">Copiar para o time todo</button>
+<div style="display:flex;justify-content:space-between;margin-top:22px;font-size:17px"><span>Custo da semana</span><strong>{{ custo }}</strong></div>
+</aside>
+
+<div data-c="mao" style="position:absolute;left:0;top:0;width:96px;height:108px;margin:-54px 0 0 -48px;pointer-events:none;opacity:0;z-index:9"><div data-c="maoin" style="width:96px;height:108px;border-radius:20px;background:{{ mao.cor }};box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.2),0 30px 44px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#08130F"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#08130F" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ mao.d }}"></path></svg><span style="font-size:16px;font-weight:700">{{ mao.curto }}</span></div></div>
+<canvas data-c="fx" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"></canvas>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+const AT = {
+  x1: { nome: 'X1', curto: 'X1', efeito: 'Micro, Farm · −6 energia', cor: '#5CD6FF', e: -6, c: 0, g: { micro: .024, farm: .014, resistencia: .006 }, d: 'M5 5l9 9M14 17l3-3M4.500 8V4.500H8M19 5l-9 9M10 17l-3-3M19.500 8V4.500H16M6 19l2-2M18 19l-2-2' },
+  farm: { nome: 'Treino de farm', curto: 'Farm', efeito: 'Farm · −4 energia', cor: '#FFCB4D', e: -4, c: 0, g: { farm: .032, resistencia: .006 }, d: 'M12 20V9M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 10c0-4 2-6 6-6 0 4-2 6-6 6z' },
+  analise: { nome: 'Análise', curto: 'Análise', efeito: 'Macro, Mental · −2 energia', cor: '#B79BFF', e: -2, c: 0, g: { macro: .026, mental: .012 }, d: 'M4 5h16v11H4zM9 20h6M12 16v4M8 12l2.500-3 2.500 2 3-3.500' },
+  interna: { nome: 'Partida interna', curto: 'Interna', efeito: 'Macro, Micro · −5 energia', cor: '#7FA8FF', e: -5, c: 0, g: { macro: .040, micro: .010, resistencia: .006 }, d: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 19c.3-3.300 2.500-5 5.500-5 1.600 0 3 .5 4 1.500 1-1 2.400-1.500 4-1.500 3 0 5.200 1.700 5.500 5' },
+  descanso: { nome: 'Descanso', curto: 'Folga', efeito: '+3 energia', cor: '#8FE3B4', e: 3.4, c: 0, g: {}, d: 'M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z' },
+  relaxar: { nome: 'Relaxar', curto: 'Lazer', efeito: '+4,5 energia · R$ 60', cor: '#FFA98A', e: 4.9, c: 60, g: { mental: .004, resistencia: .004 }, d: 'M7 9h10a4 4 0 0 1 4 4.500c0 2.500-2.500 3.500-4 1.500l-1-1.500H8L7 15c-1.500 2-4 1-4-1.500A4 4 0 0 1 7 9zM8 11v2.500M6.800 12.200h2.400M16 12.200h.01' },
+  psicologico: { nome: 'Psicólogo', curto: 'Mente', efeito: 'Mental, +3 · R$ 150', cor: '#FF92B4', e: 3.4, c: 150, g: { mental: .016, resistencia: .010 }, d: 'M9 19v-3c-3-1-4-3.200-4-5.500C5 7 8 4.500 12 4.500S19 7 19 10.500c0 2.300-1 4.500-4 5.500v3zM9.500 10.500l2 2 3-3.500' } };
+const MOD = { Leve: ['x1', 'descanso', 'analise', 'relaxar', 'farm', 'descanso', 'analise', 'descanso', 'x1', 'relaxar', 'jogo', 'jogo', 'descanso', 'descanso'], Equilibrado: ['x1', 'analise', 'farm', 'descanso', 'x1', 'interna', 'analise', 'descanso', 'x1', 'farm', 'jogo', 'jogo', 'descanso', 'descanso'], Intenso: ['x1', 'analise', 'x1', 'farm', 'interna', 'analise', 'x1', 'descanso', 'farm', 'analise', 'jogo', 'jogo', 'descanso', 'descanso'] };
+const GENTE = [['Caju', 'Topo', 82, .72], ['Bento', 'Selva', 31, .49], ['Lume', 'Meio', 77, .58], ['Peds', 'Atirador', 68, .60], ['Alpha', 'Suporte', 74, .66]];
+const NA = [['micro', 'Micro', '#5CD6FF'], ['farm', 'Farm', '#FFCB4D'], ['macro', 'Macro', '#B79BFF'], ['mental', 'Mental', '#FF92B4'], ['resistencia', 'Resistência', '#6BE89B']];
+const DIA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'], X0 = 206, PASSO = 141, LX = 346, LY = 122;
+const vx = (t) => X0 + Math.floor(t / 2) * PASSO + (t % 2) * 70, vy = (i) => 62 + i * 106 + 10;
+const corE = (v) => (v < 35 ? '#FF8A5C' : v < 60 ? '#FFCB4D' : '#6BE89B');
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p); this.raiz = React.createRef ? React.createRef() : { current: null };
+    const g = [MOD.Equilibrado, MOD.Intenso, MOD.Equilibrado, MOD.Equilibrado, MOD.Leve].map((m) => m.slice()); g[0][3] = ''; g[2][7] = '';
+    this.state = { g, foco: 1, marca: null, drag: null, novo: {}, hist: [], salvo: false }; this.m = { x: 0, y: 0, px: 0, py: 0, r: 0, z: 0 }; this.p = []; this.curva = null; this.sobre = null;
+  }
+  componentDidMount() { this.vivo = true; this.reduz = matchMedia('(prefers-reduced-motion: reduce)').matches; this.ult = performance.now(); const l = (n) => { if (!this.vivo) return; this.raf = requestAnimationFrame(l); const dt = Math.min(.05, (n - this.ult) / 1000); this.ult = n; try { this.quadro(dt); } catch (e) { if (!this.erro) console.error(this.erro = e); } }; this.raf = requestAnimationFrame(l); window.__agenda = this; }
+  componentWillUnmount() { this.vivo = false; cancelAnimationFrame(this.raf); }
+  el(n) { return this.raiz.current && this.raiz.current.querySelector(n); }
+  conta(i, linha) {   // mesma regra do jogo: turno, noite, metade abaixo de 50, monotonia depois do 5º turno
+    let e = GENTE[i][2]; const r = GENTE[i][3], pts = [e], g = {}, n = {}; let custo = 0, meia = 0, mono = 0;
+    linha.forEach((a, t) => { if (a === 'jogo') e -= t % 2 ? 10 : 0; else { const A = AT[a || 'descanso']; n[a] = (n[a] || 0) + 1; let f = e < 50 && A.e < 0 ? .5 : 1; if (f < 1) meia++; if (A.e < 0 && n[a] > 5) { f *= .5; mono++; } Object.keys(A.g).forEach((k) => { g[k] = (g[k] || 0) + A.g[k] * f; }); if (a) custo += A.c; e += A.e; } if (t % 2) e += 2 + 3 * r + .07 * (100 - e); e = Math.max(0, Math.min(100, e)); pts.push(e); });
+    return { pts, g, custo, meia, mono, min: Math.min(...pts), fim: e, jogo: pts[10] };
+  }
+  mudar(f, novo) { this.setState((s) => { const g = s.g.map((l) => l.slice()); f(g); return { g, hist: [...s.hist.slice(-19), s.g], novo: novo || {}, salvo: false }; }); }
+  por(i, t, a) { if (t === 10 || t === 11) return; this.mudar((g) => { g[i][t] = a; }, { [i + '-' + t]: Math.random() * 12 - 6 }); this.setState({ foco: i }); this.brilho(LX + vx(t) + 33, LY + vy(i) + 40, AT[a] ? AT[a].cor : '#FFFFFF'); }
+  brilho(x, y, cor) { if (this.reduz) return; this.p.push({ k: 'anel', x, y, t: 0, d: .5, cor }); for (let n = 0; n < 14; n++) { const a = n / 14 * 6.283, v = 130 + Math.random() * 130; this.p.push({ k: 'f', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, d: .5 + Math.random() * .2, cor }); } }
+  ponto(e) { const r = this.raiz.current.getBoundingClientRect(); return [(e.clientX - r.left) * 1920 / r.width, (e.clientY - r.top) * 1080 / r.height]; }
+  vaga(x, y) { let m = null, d = 62; for (let i = 0; i < 5; i++) for (let t = 0; t < 14; t++) { if (t === 10 || t === 11) continue; const q = Math.hypot(x - (LX + vx(t) + 33), y - (LY + vy(i) + 40)); if (q < d) { d = q; m = [i, t]; } } return m; }
+  pegar(e, a, de) { if (e.button) return; e.preventDefault(); const p = this.ponto(e); this.ini = p; this.pend = { a, de }; Object.assign(this.m, { x: p[0], y: p[1], px: p[0], py: p[1], r: 0, z: .6 }); this.andou = false; }
+  mover(e) { const p = this.ponto(e); this.m.x = p[0]; this.m.y = p[1]; if (this.pend && !this.state.drag && Math.hypot(p[0] - this.ini[0], p[1] - this.ini[1]) > 7) { this.andou = true; this.setState({ drag: this.pend, marca: null }); } if (this.state.drag) { const v = this.vaga(p[0], p[1]); const k = v ? v.join('-') : null; if (k !== this.sobre) { this.sobre = k; if (v) this.setState({ foco: v[0] }); this.forceUpdate(); } } }
+  soltar() { const d = this.state.drag; if (d && this.andou) { const v = this.sobre && this.sobre.split('-').map(Number); if (v) { if (d.de) { const [i, t] = d.de; const tr = this.state.g[v[0]][v[1]]; this.mudar((g) => { g[i][t] = i === v[0] && t === v[1] ? d.a : tr; g[v[0]][v[1]] = d.a; }, { [this.sobre]: 5, [i + '-' + t]: -5 }); this.brilho(LX + vx(v[1]) + 33, LY + vy(v[0]) + 40, AT[d.a].cor); } else this.por(v[0], v[1], d.a); } else if (d.de) this.mudar((g) => { g[d.de[0]][d.de[1]] = ''; }); setTimeout(() => { this.andou = false; }, 0); this.setState({ drag: null }); } this.pend = null; this.sobre = null; }
+  quadro(dt) {
+    const m = this.m, d = this.state.drag, mao = this.el('[data-c=mao]'); const k = 1 - Math.exp(-dt * (this.reduz ? 99 : 24)), ox = m.px; m.px += (m.x - m.px) * k; m.py += (m.y - m.py) * k; const vel = (m.px - ox) / Math.max(dt, .001); m.r += (Math.max(-20, Math.min(20, vel * .020)) - m.r) * (1 - Math.exp(-dt * 11)); m.z += ((d ? (this.sobre ? .82 : 1.060) : .5) - m.z) * (1 - Math.exp(-dt * 15));
+    if (mao) { let x = m.px, y = m.py; if (d && this.sobre) { const v = this.sobre.split('-').map(Number); x += (LX + vx(v[1]) + 33 - x) * .55; y += (LY + vy(v[0]) + 40 - 12 - y) * .55; } mao.style.opacity = d ? '1' : '0'; mao.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${m.r.toFixed(2)}deg) scale(${m.z.toFixed(3)})`; }
+    this.raiz.current.querySelectorAll('.vaga').forEach((v) => { const on = d && v.dataset.vaga === this.sobre; v.style.background = on ? 'rgba(255,255,255,.26)' : ''; v.style.boxShadow = on ? '0 0 0 3px #FFFFFF,0 0 30px rgba(255,255,255,.35)' : ''; });
+    this.linhaEnergia(dt); const x = this.fx || (this.fx = this.el('[data-c=fx]').getContext('2d')); x.clearRect(0, 0, 1920, 1080); this.p = this.p.filter((p) => { p.t += dt; const t = p.t / p.d; if (t >= 1) return false; x.globalAlpha = 1 - t; if (p.k === 'anel') { const e = 1 - Math.pow(1 - t, 3); x.strokeStyle = p.cor; x.lineWidth = 7 * (1 - t); x.beginPath(); x.roundRect(p.x - 33 - 34 * e, p.y - 40 - 34 * e, 66 + 68 * e, 80 + 68 * e, 14 + 24 * e); x.stroke(); } else { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 4 * dt; p.vy *= 1 - 4 * dt; x.fillStyle = p.cor; x.beginPath(); x.arc(p.x, p.y, 4.500 * (1 - t), 0, 7); x.fill(); } return true; }); x.globalAlpha = 1;
+  }
+  linhaEnergia(dt) {
+    const cv = this.el('[data-c=curva]'); if (!cv) return; const x = this.cx || (this.cx = cv.getContext('2d')), s = this.state; let l = s.g[s.foco]; const d = s.drag;
+    if (d && this.sobre) { const v = this.sobre.split('-').map(Number); if (v[0] === s.foco) { l = l.slice(); l[v[1]] = d.a; } }
+    const r = this.conta(s.foco, l).pts; if (!this.curva) this.curva = r.map(() => 50); const k = this.reduz ? 1 : 1 - Math.exp(-dt * 9); this.curva = this.curva.map((v, i) => v + (r[i] - v) * k); const Y = (v) => 226 - v * 2.060, X = (i) => (i === 0 ? X0 - 24 : vx(i - 1) + 33); const P = this.curva.map((v, i) => [X(i), Y(v)]);
+    x.clearRect(0, 0, 1194, 262); x.font = '500 15px Inter'; x.textAlign = 'right'; [[100, '100'], [50, '50'], [0, '0']].forEach(([v, t]) => { x.strokeStyle = v === 50 ? 'rgba(255,203,77,.55)' : 'rgba(255,255,255,.12)'; x.setLineDash(v === 50 ? [7, 7] : []); x.lineWidth = v === 50 ? 2 : 1; x.beginPath(); x.moveTo(X0 - 24, Y(v)); x.lineTo(1194, Y(v)); x.stroke(); x.fillStyle = v === 50 ? '#FFD98A' : '#A9BDB4'; x.fillText(t, X0 - 36, Y(v) + 5); }); x.setLineDash([]); x.fillStyle = '#FFD98A'; x.fillText('treino rende', X0 - 72, Y(50) - 5); x.fillText('metade', X0 - 72, Y(50) + 14);
+    const cam = () => { x.beginPath(); x.moveTo(...P[0]); for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)]; x.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]); } };
+    const g = x.createLinearGradient(0, Y(100), 0, Y(0)); g.addColorStop(0, '#6BE89B'); g.addColorStop(.42, '#9FE57F'); g.addColorStop(.54, '#FFCB4D'); g.addColorStop(.72, '#FF8A5C'); g.addColorStop(1, '#FF5C5C'); cam(); x.lineTo(P[P.length - 1][0], Y(0)); x.lineTo(P[0][0], Y(0)); x.closePath(); x.globalAlpha = .16; x.fillStyle = g; x.fill(); x.globalAlpha = 1; cam(); x.strokeStyle = g; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.shadowColor = 'rgba(107,232,155,.5)'; x.shadowBlur = 16; x.stroke(); x.shadowBlur = 0;
+    x.textAlign = 'center'; P.forEach((p, i) => { const v = this.curva[i]; x.fillStyle = '#07110E'; x.beginPath(); x.arc(p[0], p[1], 7.500, 0, 7); x.fill(); x.fillStyle = corE(v); x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); if (i % 2 === 0) { x.font = "700 21px 'Barlow Condensed'"; x.fillStyle = '#F2F8F5'; x.fillText(String(Math.round(v)), p[0], p[1] - 16 < 14 ? p[1] + 30 : p[1] - 16); } }); x.textAlign = 'left';
+  }
+  renderVals() {
+    const s = this.state, C = s.g.map((l, i) => this.conta(i, l)), f = C[s.foco], G = GENTE[s.foco], arr = s.drag || (s.marca ? { a: s.marca } : null), mao = AT[(s.drag && s.drag.a) || 'x1'];
+    const fr = (v) => ('+' + v.toFixed(2)).replace('.', ',');
+    return { raiz: this.raiz, mover: (e) => this.mover(e), soltar: () => this.soltar(), mao,
+      dica: s.marca ? `${AT[s.marca].nome} na mão: clique nos turnos ou no nome de um dia.` : 'Arraste para um turno. Solte fora para tirar.',
+      modelos: Object.keys(MOD).map((n) => ({ nome: n, usar: () => { const nv = {}; for (let i = 0; i < 5; i++) for (let t = 0; t < 14; t++) nv[i + '-' + t] = t % 2 ? 5 : -5; this.mudar((g) => { g.forEach((l, i) => { g[i] = MOD[n].slice(); }); }, nv); } })),
+      desfazer: () => s.hist.length && this.setState({ g: s.hist[s.hist.length - 1], hist: s.hist.slice(0, -1), novo: {} }), opDesfaz: s.hist.length ? '1' : '.6', salvar: () => { this.setState({ salvo: true }); for (let i = 0; i < 5; i++) for (let t = 0; t < 14; t += 2) if (t !== 10) setTimeout(() => this.vivo && this.brilho(LX + vx(t) + 68, LY + vy(i) + 40, '#38E08A'), t * 28 + i * 40); }, txtSalvar: s.salvo ? 'Agenda salva' : 'Salvar agenda',
+      bandeja: Object.keys(AT).map((id) => ({ id, ...AT[id], on: s.marca === id ? 'true' : 'false', contorno: s.marca === id ? '4px solid #FFFFFF' : 'none', pegar: (e) => this.pegar(e, id, null), marcar: () => { if (!this.andou) this.setState({ marca: s.marca === id ? null : id }); } })),
+      dias: DIA.map((n, i) => ({ nome: n, x: X0 + i * PASSO - 2 + 'px', sub: i === 5 ? 'rodada 3' : `${i + 6} de fev.`, cor: i === 5 ? '#FFD36B' : '#F2F8F5', cor2: i === 5 ? '#FFD36B' : '#A9BDB4', rotulo: s.marca && i !== 5 ? `Aplicar ${AT[s.marca].nome} em ${n} para o time` : n, usar: () => { if (!s.marca || i === 5) return; const nv = {}; for (let k = 0; k < 5; k++) { nv[k + '-' + i * 2] = 4; nv[k + '-' + (i * 2 + 1)] = -4; } this.mudar((g) => g.forEach((l) => { l[i * 2] = s.marca; l[i * 2 + 1] = s.marca; }), nv); } })),
+      jogoX: X0 + 5 * PASSO - 2 + 'px',
+      linhas: GENTE.map((q, i) => ({ y: 62 + i * 106 + 'px', nome: q[0], pos: q[1], rx: -76 * i + 'px', fundo: i === s.foco ? 'rgba(56,224,138,.15)' : 'rgba(255,255,255,.035)', anel: i === s.foco ? '#38E08A' : 'rgba(255,255,255,.18)', fim: `${Math.round(C[i].jogo)} no jogo`, corE: corE(C[i].jogo), escolher: () => this.setState({ foco: i }) })),
+      vagas: s.g.flatMap((l, i) => l.map((a, t) => ({ a, t })).filter((q) => q.a !== 'jogo').map(({ a, t }) => { const k = i + '-' + t, A = AT[a], levando = s.drag && s.drag.de && s.drag.de[0] === i && s.drag.de[1] === t; return { k: k, x: vx(t) + 'px', y: vy(i) + 'px', tem: !!A, vazia: !A, cor: A ? A.cor : 'none', d: A ? A.d : '', curto: A ? A.curto : '', op: levando ? '.25' : '1', anim: s.novo[k] !== undefined ? 'cai' : '', g: (s.novo[k] || 0) + 'deg', rotulo: `${GENTE[i][0]}, ${DIA[Math.floor(t / 2)]} de ${t % 2 ? 'tarde' : 'manhã'}: ${A ? A.nome : 'vazio'}`, pegar: (e) => this.pegar(e, a, [i, t]), clicar: (e) => { e.stopPropagation(); if (this.andou) return; if (s.marca) this.por(i, t, s.marca); else this.setState({ foco: i }); } }; })),
+      foco: { nome: G[0], pos: G[1], rx: -118 * s.foco + 'px', aviso: f.meia ? `${f.meia} ${f.meia === 1 ? 'turno rende' : 'turnos rendem'} metade por cansaço` : 'sem perda por cansaço', corAviso: f.meia ? '#FFCB4D' : '#8FE3B4', conselho: f.mono ? 'Tem atividade repetida mais de cinco vezes: a partir da sexta, ela rende metade.' : f.jogo < 50 ? `${G[0]} chega cansado no sábado. Troque um treino por folga na quinta ou na sexta.` : f.jogo > 80 ? `${G[0]} chega inteiro no sábado. Ainda cabe um treino leve.` : `${G[0]} chega bem no sábado.` },
+      ganhos: NA.map(([id, nome, cor]) => { const v = f.g[id] || 0; return { nome, cor, txt: v ? fr(v) : '—', corT: v ? '#F2F8F5' : '#A9BDB4', pct: Math.min(100, v / .13 * 100) + '%' }; }),
+      copiar: () => { const nv = {}; for (let i = 0; i < 5; i++) if (i !== s.foco) for (let t = 0; t < 14; t++) nv[i + '-' + t] = 5; this.mudar((g) => { const b = g[s.foco].slice(); g.forEach((l, i) => { g[i] = b.slice(); }); }, nv); },
+      custo: 'R$ ' + C.reduce((a, c) => a + c.custo, 0).toLocaleString('pt-BR') };
+  }
+}
+</script>
+</body>
+</html>

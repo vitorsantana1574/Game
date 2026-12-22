@@ -136,8 +136,11 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 		if not indisposto(jogador, dia):
 			disponiveis += 1
 	var tem_interna: bool = false
+	carreira.treino_do_dia.clear()
 	for jogador: Jogador in time.elenco:
 		_restaurar_titular(time, jogador, dia, avisos)
+		var feito: Dictionary = {"id": jogador.id, "apelido": jogador.apelido, "jogo": jogo_hoje, "energia_antes": snappedf(jogador.energia, 0.1), "turnos": []}
+		var cheios: Dictionary = jogador.atributos.duplicate()
 		if jogo_hoje and not indisposto(jogador, dia):
 			_concentracao(jogador, f_tecnico)
 		else:
@@ -151,10 +154,15 @@ static func processar_dia(carreira: Carreira) -> Dictionary:
 					atividade = str(regra_atividade["sem_elenco"])
 				if atividade == "interna":
 					tem_interna = true
+				var antes: Dictionary = _retrato(jogador)
 				custo += aplicar_atividade(time, jogador, atividade, dia, f_tecnico)
+				feito["turnos"].append({"atividade": atividade, "ganhos": _ganhos_entre(antes, _retrato(jogador)), "energia": snappedf(jogador.energia, 0.1)})
 				if regras()["atividades"][atividade]["tipo"] == "treino":
 					turnos_treinados += 1
 		_noite(jogador)
+		feito["energia"] = snappedf(jogador.energia, 0.1)
+		feito["subiu"] = (jogador.atributos.keys() as Array).filter(func(a: String) -> bool: return int(jogador.atributos[a]) > int(cheios.get(a, 0)))
+		carreira.treino_do_dia.append(feito)
 		_sortear_indisposicao(carreira, jogador, dia, avisos)
 		_conferir_promessa(jogador, dia, avisos)
 	if tem_interna:
@@ -624,6 +632,7 @@ static func ganho_tecnico(tecnico: Tecnico, atributo: String, dias: int) -> int:
 ## em nada (simula cópias). dias_de_jogo: dias com jogo oficial do time nesse período.
 static func previsao_semana(carreira: Carreira, dias_de_jogo: Array) -> Array[Dictionary]:
 	var time: Organizacao = carreira.organizacao
+	var f_tecnico: float = fator_tecnico_do_time(time, carreira.dia + 1)
 	var lista: Array[Dictionary] = []
 	for original: Jogador in time.elenco:
 		var jogador: Jogador = Jogador.de_dicionario(original.para_dicionario())
@@ -631,23 +640,52 @@ static func previsao_semana(carreira: Carreira, dias_de_jogo: Array) -> Array[Di
 		var custo: int = 0
 		var risco: float = 0.0
 		var treinos: int = 0
+		var pela_metade: int = 0
+		var curva: Array[float] = [snappedf(jogador.energia, 0.1)]
 		for passo: int in range(1, 8):
 			var dia: int = carreira.dia + passo
 			if dias_de_jogo.has(dia):
 				SistemaEnergia.gastar_partida(jogador, true)
+				curva.append(snappedf(jogador.energia, 0.1))
 			else:
+				var turno: int = 0
 				for atividade: String in atividades_do_dia(time, jogador, dia):
 					if indisposto(jogador, dia):
 						atividade = "descanso"
 					if regras()["atividades"][atividade]["tipo"] == "treino":
 						treinos += 1
-					custo += aplicar_atividade(time, jogador, atividade, dia, 1.0)
+						if jogador.energia < float(regras()["energia"]["treino_abaixo_de"]):
+							pela_metade += 1
+					custo += aplicar_atividade(time, jogador, atividade, dia, f_tecnico)
+					turno += 1
+					if turno == 1:
+						curva.append(snappedf(jogador.energia, 0.1))
 			_noite(jogador)
+			curva.append(snappedf(jogador.energia, 0.1))
 			risco = 1.0 - (1.0 - risco) * (1.0 - chance_indisposicao(jogador))
 		lista.append({"id": original.id, "apelido": original.apelido, "energia": snappedf(jogador.energia, 0.1),
 			"turnos_de_treino": treinos, "acima_da_carga": maxi(0, treinos - int(regras()["carga"]["turnos_livres"])),
-			"risco_indisposicao": snappedf(risco, 0.001), "custo": custo})
+			"risco_indisposicao": snappedf(risco, 0.001), "custo": custo,
+			"curva": curva, "pela_metade": pela_metade, "ganhos": _ganhos_entre(_retrato(original), _retrato(jogador))})
 	return lista
+
+
+## Atributos com a fração acumulada: {atributo: valor}.
+static func _retrato(jogador: Jogador) -> Dictionary:
+	var valores: Dictionary = {}
+	for atributo: String in jogador.atributos:
+		valores[atributo] = float(jogador.atributos[atributo]) + float(jogador.progresso.get(atributo, 0.0))
+	return valores
+
+
+## Quanto cada atributo andou entre dois retratos; os que não mudaram ficam de fora.
+static func _ganhos_entre(antes: Dictionary, depois: Dictionary) -> Dictionary:
+	var ganhos: Dictionary = {}
+	for atributo: String in depois:
+		var valor: float = snappedf(float(depois[atributo]) - float(antes.get(atributo, 0.0)), 0.0001)
+		if valor != 0.0:
+			ganhos[atributo] = valor
+	return ganhos
 
 
 # --- Bootcamp (decisão do dono, 18/12) --------------------------------------------------------

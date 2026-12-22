@@ -61,6 +61,8 @@ var mundo: Dictionary = {}
 var mundial: Liga = null
 var mundiais: Array[Dictionary] = []
 var lancamentos: Array[Dictionary] = []
+## O que cada jogador fez no último dia processado (Jogo.treino_do_dia). Só para a tela: não vai para o save.
+var treino_do_dia: Array[Dictionary] = []
 const MAXIMO_LANCAMENTOS: int = 200
 
 
