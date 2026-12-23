@@ -32,6 +32,7 @@ func _executar() -> void:
 	await _foco()
 	_cores()
 	await _dia_de_jogo()
+	await _aos_poucos()
 	_jogo.saves.excluir(0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_jogo.saves.pasta))
 	print("Sede viva: %d verificações, %d falhas." % [_checks, _falhas])
@@ -179,6 +180,26 @@ func _dia_de_jogo() -> void:
 	_checar(_sede._velocidade == 0 and _sede._ficha.visible, "em dia de jogo o relógio espera você decidir")
 	_passar(2.0)
 	_checar(_jogo.resumo_carreira()["dia"] == dia, "o dia de jogo não passa sozinho")
+
+
+## Navegador: a arte entra uma imagem por quadro, atrás da sala desfocada.
+func _aos_poucos() -> void:
+	var cena: Control = load("res://ui/componentes/cena_sede.gd").new()
+	cena.aos_poucos = true
+	cena.size = Vector2(1280, 720)
+	var avisos: Array[int] = [0]
+	cena.montada.connect(func() -> void: avisos[0] += 1)
+	root.add_child(cena)
+	_checar(not cena.esta_pronta() and is_instance_valid(cena._previa), "aos poucos: começa pela sala desfocada")
+	_checar(cena.cabeca("topo").is_finite() and not cena.comecar_intervalo(), "aos poucos: a tela pode perguntar antes de a arte chegar")
+	for i: int in range(200):
+		await process_frame
+		if not is_instance_valid(cena._previa):
+			break
+	_checar(cena.esta_pronta() and avisos[0] == 1, "aos poucos: monta e avisa uma vez")
+	_checar(not is_instance_valid(cena._previa), "aos poucos: a sala desfocada some")
+	cena.queue_free()
+	await process_frame
 
 
 func _passar(segundos: float) -> void:

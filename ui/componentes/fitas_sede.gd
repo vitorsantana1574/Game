@@ -4,6 +4,9 @@ extends RefCounted
 
 const PASTA: String = "res://assets/sprites/sede/viva/"
 const LIMITE: int = 5
+const FUNDOS: Array[String] = ["fundo_dia", "fundo_quente", "fundo_led", "brilho"]
+
+static var _fundos: Dictionary = {}   # ficam na memória: são grandes e a sede abre muitas vezes
 
 var dados: Dictionary = {}
 var _paginas: Dictionary = {}
@@ -45,11 +48,10 @@ func pagina(fita: String, numero: int) -> Dictionary:
 	return {}
 
 
-## Chame uma vez por quadro: cria as texturas que ficaram prontas. Sem threads, lê uma imagem por vez.
-func processar() -> void:
-	if not _paralelo and not _fila.is_empty():
-		var item: Array = _fila.pop_front()
-		_ler(item[0], item[1])
+## Chame uma vez por quadro: cria as texturas que ficaram prontas.
+func processar(delta: float = 0.0) -> void:
+	if not _paralelo:
+		_ler_da_fila(maxf(6.0, delta * 500.0))
 	_trava.lock()
 	var chegaram: Array[Array] = _prontas
 	_prontas = []
@@ -70,6 +72,7 @@ func fechar() -> void:
 	for tarefa: int in _tarefas:
 		WorkerThreadPool.wait_for_task_completion(tarefa)
 	_tarefas.clear()
+	_fila.clear()
 	_paginas.clear()
 	_prontas.clear()
 
@@ -84,12 +87,45 @@ func garantir(fita: String, numero: int) -> void:
 			guardada[parte] = ImageTexture.create_from_image(imagem(chave + "_" + parte))
 
 
+## Sem threads: num passo lê, no outro prepara as versões menores, e para quando o tempo do quadro acaba.
+## Em computador lento o quadro já é longo, então cabe mais de um passo e ninguém fica sem imagem.
+func _ler_da_fila(limite_ms: float) -> void:
+	var inicio: int = Time.get_ticks_usec()
+	while not _fila.is_empty():
+		var item: Array = _fila[0]
+		if item.size() == 2:
+			item.append(_abrir_imagem(item[0] + "_" + item[1]))
+		else:
+			if item[2] != null:
+				item[2].generate_mipmaps()
+			_prontas.append(_fila.pop_front())
+		if Time.get_ticks_usec() - inicio > limite_ms * 1000.0:
+			return
+
+
+## Ainda há imagem na fila (só acontece sem threads).
+func carregando() -> bool:
+	return not _fila.is_empty()
+
+
+static func fundo(nome: String) -> ImageTexture:
+	if not _fundos.has(nome):
+		_fundos[nome] = ImageTexture.create_from_image(imagem(nome))
+	return _fundos[nome]
+
+
 static func imagem(nome: String) -> Image:
+	var nova: Image = _abrir_imagem(nome)
+	if nova:
+		nova.generate_mipmaps()   # sem isto o cabelo cintila com a câmera afastada
+	return nova
+
+
+static func _abrir_imagem(nome: String) -> Image:
 	var nova: Image = Image.new()
 	if nova.load_webp_from_buffer(FileAccess.get_file_as_bytes(PASTA + nome + ".webp")) != OK:
 		push_error("Não foi possível ler %s." % nome)
 		return null
-	nova.generate_mipmaps()   # sem isto o cabelo cintila com a câmera afastada
 	return nova
 
 

@@ -79,7 +79,10 @@ var _mestre: Dictionary = {}        # o técnico, mesmo formato
 var _voltas_da_conversa: int = 0
 var _panos: Array[Polygon2D] = []
 var _pronta: bool = false
+var _abrindo: bool = false
 var _espera: Button
+## Lê a arte uma imagem por quadro em vez de tudo na abertura (padrão do navegador).
+var aos_poucos: bool = OS.has_feature("web")
 var _previa: TextureRect
 var _pacote: Node
 var _realce: Dictionary = {}
@@ -88,10 +91,24 @@ var _realce: Dictionary = {}
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = MOUSE_FILTER_IGNORE
-	if Pacote.disponivel():
+	if Pacote.disponivel() and not aos_poucos:
 		_montar()
+		return
+	_mostrar_previa()
+	if Pacote.disponivel():
+		_montar_aos_poucos.call_deferred()
 	else:
 		_esperar_pacote()
+
+
+func _mostrar_previa() -> void:
+	_previa = TextureRect.new()   # a sala desfocada, que já vem no jogo
+	_previa.texture = load("res://assets/sprites/sede/previa.webp")
+	_previa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_previa.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_previa)
+	_previa.position = ponto_na_tela(Vector2.ZERO)
+	_previa.size = TAMANHO * _escala()
 
 
 func _esperar_pacote() -> void:
@@ -99,11 +116,6 @@ func _esperar_pacote() -> void:
 	if pacote == null:
 		push_error("A arte da sede não está no jogo.")
 		return
-	_previa = TextureRect.new()   # a sala desfocada, que já vem no jogo
-	_previa.texture = load("res://assets/sprites/sede/previa.webp")
-	_previa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_previa.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_previa)
 	_espera = Button.new()
 	_espera.flat = true
 	_espera.disabled = true
@@ -120,13 +132,26 @@ func _esperar_pacote() -> void:
 		_espera.disabled = false)
 	pacote.pronto.connect(func() -> void:
 		_espera.queue_free()
-		_montar()
-		move_child(_previa, -1)
-		var some: Tween = create_tween()
-		some.tween_property(_previa, "modulate:a", 0.0, 0.5)
-		some.tween_callback(_previa.queue_free)
-		montada.emit())
+		_montar_aos_poucos())
 	_pacote = pacote
+
+
+## No navegador não há segundo plano: lê uma imagem por quadro, atrás da sala desfocada.
+func _montar_aos_poucos() -> void:
+	for nome: String in Fitas.FUNDOS:
+		await get_tree().process_frame
+		Fitas.fundo(nome)
+	await get_tree().process_frame
+	_abrindo = true   # ninguém se mexe até a primeira imagem de cada pessoa chegar
+	_montar()
+	move_child(_previa, -1)
+	montada.emit()
+	while fitas.carregando():
+		await get_tree().process_frame
+	_abrindo = false
+	var some: Tween = create_tween()
+	some.tween_property(_previa, "modulate:a", 0.0, 0.5)
+	some.tween_callback(_previa.queue_free)
 
 
 func _montar() -> void:
@@ -138,11 +163,11 @@ func _montar() -> void:
 	_fundo = _retangulo(FUNDO)
 	_fundo.position = -TAMANHO * 0.5
 	_fundo.size = TAMANHO * 2.0
-	var brilho: ImageTexture = ImageTexture.create_from_image(Fitas.imagem("brilho"))
+	var brilho: ImageTexture = Fitas.fundo("brilho")
 	var pano: ShaderMaterial = ShaderMaterial.new()
 	pano.shader = PANO
 	for nome: String in ["fundo_dia", "fundo_quente", "fundo_led"]:
-		var parte: ImageTexture = ImageTexture.create_from_image(Fitas.imagem(nome))
+		var parte: ImageTexture = Fitas.fundo(nome)
 		_fundo.material.set_shader_parameter(nome, parte)
 		pano.set_shader_parameter(nome, parte)
 	for material_da_sala: ShaderMaterial in [_fundo.material, pano]:
@@ -459,7 +484,7 @@ func aproximada() -> float:
 
 
 func esta_pronta() -> bool:
-	return _pronta
+	return _pronta and not _abrindo
 
 
 func luz_atual() -> Dictionary:
@@ -583,12 +608,15 @@ func _atualizar_luz() -> void:
 func _process(delta: float) -> void:
 	if not _pronta and is_instance_valid(_pacote) and is_instance_valid(_espera) and _espera.disabled:
 		_espera.text = "Abrindo a sede" + _pacote.andamento()
+	if not _pronta and is_instance_valid(_previa):
 		_previa.position = ponto_na_tela(Vector2.ZERO)
 		_previa.size = TAMANHO * _escala()
 	if not _pronta or not is_visible_in_tree():
 		return
 	delta = minf(delta, 0.1)
-	fitas.processar()
+	fitas.processar(delta)
+	if _abrindo:
+		return
 	if animar:
 		_tempo += delta
 		_andar_roteiro(delta)
@@ -731,12 +759,13 @@ func _recortar(fita: String, numero: int, desloca: Vector2, opacidade: float, pe
 
 ## Primeiras páginas na memória antes de mostrar: ninguém surge aos poucos.
 func _aquecer() -> void:
-	fitas.garantir("objetos", 0)
+	var garantir: Callable = fitas.pagina if aos_poucos else fitas.garantir
+	garantir.call("objetos", 0)
 	for posicao: String in _pessoas:
 		var corpo: Dictionary = fitas.dados["pessoas"][_pessoas[posicao]["corpo"]]
-		fitas.garantir(corpo["cena"] if _ator.get("posicao", "") == posicao or not corpo.has("senta") else corpo["senta"], 0)
+		garantir.call(corpo["cena"] if _ator.get("posicao", "") == posicao or not corpo.has("senta") else corpo["senta"], 0)
 	if not _tecnico.is_empty():
-		fitas.garantir(fitas.dados["pessoas"][_tecnico["corpo"]]["cena"], 0)
+		garantir.call(fitas.dados["pessoas"][_tecnico["corpo"]]["cena"], 0)
 
 
 static func _ponto(par: Array) -> Vector2:
