@@ -131,17 +131,20 @@ class Gente:
         V = gente.verts(o).copy(); E = vizinhos(o); fx = np.zeros(len(V), bool); fx[borda(o)] = 1; V = alisa(V, E, alis, .5, fx); poe(o, V); N = normais(o).copy(); return o, V, N, E, fx
     def roupa(s):
         i = s.gr["helper_tights"]; V = s.V[i]; J = s.J; quad = J["l-upper-leg"][2]; cint = quad + .075; S, El = J["l-shoulder"], J["l-elbow"]; t = lambda P: ((np.abs(P[:, 0:1]) * [1, 0, 0] + P * [0, 1, 1] - S) @ (El - S)) / ((El - S) @ (El - S)); arq = f"{D}/molde_{s.id}.png"; s.pinta(arq)
-        braco = lambda P: (np.abs(P[:, 0]) > S[0] - .01) & (P[:, 2] > quad - .3)
+        braco = lambda P: (np.abs(P[:, 0]) > S[0] - .01) & (P[:, 2] > quad - .3) & (~np.bool_(s.mulher) | (P[:, 2] > El[2] - .03) | (np.abs(P[:, 0]) > .26))   # nas mulheres o quadril é mais largo que o ombro: não é braço
         # calça
         an0 = J["l-ankle"][2]; k = i[(V[:, 2] < cint + .11) & ~((np.abs(V[:, 0]) > .24) & (V[:, 2] > quad - .25))]; tudo = lambda c: True
         o, P, N, E, fx = s.peca("calca", k, [((0, 0, cint + .03), (0, 0, 1), tudo), ((0, 0, an0 - .012), (0, 0, -1), tudo)], 3); an = J["l-ankle"][2]; jo = J["l-knee"][2]; z = P[:, 2]
         fol = .012 + .006 * suave(cint, quad - .05, z) + .012 * suave(quad - .1, jo, z) + .006 * suave(jo, jo - .2, z) - .014 * suave(an + .11, an + .03, z); N2 = alisa(N, E, 4); N2 /= np.linalg.norm(N2, axis=1)[:, None]; P2 = alisa(P + N2 * fol[:, None], E, 3, .5, fx); s.atr(o, "repouso", P2, "FLOAT_VECTOR"); poe(o, P2); s.molde(o, P2, N); o.data.materials.append(s.tecido(s.id + "_calca", (.030, .032, .036) if s.q.get("roupa") != "tecnico" else (.075, .062, .048), None)); s.calca = o; pin = suave(cint - .03, cint + .02, z) * .95 + suave(an + .05, an, z) * .8 + .16; s.pino(o, pin); s.veste_rig(o, 1)
         # camisa
-        fim = .50; bar = quad - .080; k = i[(V[:, 2] > bar - .12) & (np.where(braco(V), t(V), 0) < fim + .4) & ~((np.abs(V[:, 0]) > .26) & (V[:, 2] < El[2] - .04))]; pc = J["neck"]; ud = (El - S) / np.linalg.norm(El - S); pt = S + (El - S) * fim
-        cortes = [((0, 0, bar), (0, 0, -1), lambda c: abs(c.x) < .26 and c.z < quad + .12)] + [((x * pt[0], pt[1], pt[2]), (x * ud[0], ud[1], ud[2]), (lambda c, x=x: c.x * x > S[0] + .02)) for x in (1, -1)] + [((0, pc[1], pc[2] - .010), (0, -.50, .866), lambda c: abs(c.x) < .125 and c.z > S[2] - .03)]
+        fim = .50; bar = quad - .080 if not s.mulher else V[(np.abs(V[:, 0]) < .012) & (V[:, 2] < quad + .06) & (V[:, 2] > quad - .2), 2].min() + .055; k = i[(V[:, 2] > bar - .12) & (np.where(braco(V), t(V), 0) < fim + .4) & ~((np.abs(V[:, 0]) > .26) & (V[:, 2] < El[2] - .04))]; pc = J["neck"]; ud = (El - S) / np.linalg.norm(El - S); pt = S + (El - S) * fim
+        cortes = [((0, 0, bar), (0, 0, -1), lambda c: abs(c.x) < .26 and c.z < quad + .12)] + [((x * pt[0], pt[1], pt[2]), (x * ud[0], ud[1], ud[2]), (lambda c, x=x: c.x * x > S[0] + .02 and (not s.mulher or c.z > El[2] - .06))) for x in (1, -1)] + ([((0, pc[1], pc[2] - .010), (0, -.50, .866), lambda c: abs(c.x) < .125 and c.z > S[2] - .03)] if not s.mulher else [((0, pc[1], pc[2] - .012), (0, -.36, .933), lambda c: abs(c.x) < .150 and c.z > S[2] - .05)])
         o, P, N, E, fx = s.peca("camisa", k, cortes, 6)
         q = np.where(braco(P), t(P), 0); z = P[:, 2]; fol = .011 + .020 * suave(S[2] - .10, quad + .10, z) + .016 * suave(.10, fim, q) + .015 * (1 - suave(quad - .02, quad + .16, z)) * (np.abs(P[:, 0]) < .3) + (0 if not s.mulher else .004); N2 = alisa(N, E, 6); N2 /= np.linalg.norm(N2, axis=1)[:, None]; P2 = P + N2 * fol[:, None]
-        cx = np.abs(P2[:, 0]) < S[0] - .02; P2 = alisa(P2, E, 5, .5, fx); bb = np.array([v for v in borda(o) if P[v, 2] < bar + .05 and abs(P[v, 0]) < .3]); P2[bb, 2] = bar; fb = fx.copy(); P2 = alisa(P2, E, 3, .4, fb); s.atr(o, "repouso", P2, "FLOAT_VECTOR"); poe(o, P2); s.molde(o, P2, N); o.data.materials.append(s.tecido(s.id + "_camisa", s.cam, arq, s.det)); s.camisa = o; s.barra = bar
+        cx = np.abs(P2[:, 0]) < S[0] - .02; P2 = alisa(P2, E, 5, .5, fx); bb = np.array([v for v in borda(o) if P[v, 2] < bar + .05 and abs(P[v, 0]) < .3]); P2[bb, 2] = bar; fb = fx.copy(); P2 = alisa(P2, E, 3, .4, fb)
+        if s.mulher:   # gola sem dentes: alisa só o contorno
+            gb = np.zeros(len(P2), bool); gb[[v for v in borda(o) if P2[v, 2] > J["neck"][2] - .12 and abs(P2[v, 0]) < .16]] = 1; Eb = E[gb[E[:, 0]] & gb[E[:, 1]]]; P2 = alisa(P2, Eb, 16, .5, ~gb); P2 = alisa(P2, E, 2, .4, fb)
+        s.atr(o, "repouso", P2, "FLOAT_VECTOR"); poe(o, P2); s.molde(o, P2, N); o.data.materials.append(s.tecido(s.id + "_camisa", s.cam, arq, s.det)); s.camisa = o; s.barra = bar
         ombro = suave(S[2] - .06, S[2] + .01, P2[:, 2]) * (1 - suave(.0, .12, q)); s.pino(o, np.clip(ombro * .75 + .22 * (1 - suave(S[2] - .12, quad + .05, z) * .55), 0, 1)); s.veste_rig(o, 1)
         for x in (s.calca, s.camisa): so = x.modifiers.new("esp", "SOLIDIFY"); so.thickness = .0022; so.offset = 1
         # gola

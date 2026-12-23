@@ -4,6 +4,7 @@ from scipy.spatial import cKDTree
 def suave(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def un(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 LINHA = ([0, 25, 45, 62, 74, 84, 92, 104, 120, 140, 160, 180], [.060, .059, .050, .032, .004, -.014, .014, .018, .000, -.040, -.062, -.066])
+LINHA_F = ([0, 25, 42, 54, 63, 78, 87, 100, 108, 120, 140, 160, 180], [.060, .055, .040, .018, -.010, -.030, .006, .002, -.030, -.055, -.072, -.080, -.082])   # cabelo preso: desce na têmpora e contorna a orelha
 EST = {
  #            fios  comp(topo,lado,nuca)     cacho(raio,voltas) mecha  levanta  desordem raio_fio
  "cacheado": (26000, (.052, .020, .016), (.0060, 3.6), 520, .80, .30, .00016),
@@ -20,11 +21,11 @@ def faz(p):
     est = p.q["cabelo"]; N, comp, (rc, vol), nm, lev, des, rf = EST[est]; g = np.random.default_rng(abs(hash(p.id)) % 999 if 0 else sum(map(ord, p.id))); V, NR = p.Vc, p.Nc
     ol = (p.J["l-eye"] + p.J["r-eye"]) / 2; topo = p.topo; c = np.array([0, ol[1] + .098, ol[2] + .035]); p.cab_c = c
     def az(P): return np.degrees(np.arctan2(np.abs(P[:, 0]), -(P[:, 1] - c[1])))
-    def nivel(P): return P[:, 2] - ol[2] - np.interp(az(P), *LINHA)
-    F = np.array([list(f.vertices) for f in p.cor_o.data.polygons]); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); ce = V[T].mean(1); T = T[(nivel(ce) > -.012) & (ce[:, 2] > ol[2] - .085) & (np.abs(ce[:, 0]) < .098)]
+    def nivel(P): return P[:, 2] - ol[2] - np.interp(az(P), *(LINHA_F if est == "rabo" else LINHA))
+    F = np.array([list(f.vertices) for f in p.cor_o.data.polygons]); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); ce = V[T].mean(1); T = T[(nivel(ce) > -.012) & (ce[:, 2] > ol[2] - (.105 if est == "rabo" else .085)) & (np.abs(ce[:, 0]) < .098)]
     if est == "rabo": pass
     a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); k = g.choice(len(T), int(N * 1.6), p=a / a.sum()); u = g.random((len(k), 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1 - u, u); w = np.c_[1 - u.sum(1), u]
-    R = (V[T[k]] * w[..., None]).sum(1); n = un((NR[T[k]] * w[..., None]).sum(1)); nv = nivel(R) + g.normal(0, .0025, len(R)); orelha = (np.abs(R[:, 0]) > .074 * 1.0) & (n[:, 0] * np.sign(R[:, 0]) < .4) & (R[:, 2] < ol[2] + .02); ok = (nv > 0) & ~orelha; R, n, nv = R[ok][:N], n[ok][:N], nv[ok][:N]; M = len(R)
+    R = (V[T[k]] * w[..., None]).sum(1); n = un((NR[T[k]] * w[..., None]).sum(1)); nv = nivel(R) + g.normal(0, .0025 if est != "rabo" else .0045, len(R)); orelha = (np.abs(R[:, 0]) > .074 * 1.0) & (n[:, 0] * np.sign(R[:, 0]) < .4) & (R[:, 2] < ol[2] + .02); ok = (nv > 0) & ~orelha; R, n, nv = R[ok][:N], n[ok][:N], nv[ok][:N]; M = len(R)
     alt = suave(ol[2] + .035, ol[2] + .085, R[:, 2]); tras = suave(95, 150, az(R)); L = comp[0] * alt + (1 - alt) * (comp[1] * (1 - tras) + comp[2] * tras); L *= g.uniform(.78, 1.08, M) * (.45 + .55 * suave(0, .018, nv)); S = 14 if rc < .002 else 22; S = 5 if est == "raspado" else S
     mt = g.choice(M, nm, replace=False); cl = cKDTree(R[mt]).query(R)[1]; fas = g.uniform(0, 2 * math.pi, nm)[cl] + g.normal(0, .35, M); sg = g.choice([-1, 1], nm)[cl]
     # direção do penteado
@@ -62,4 +63,6 @@ def faz(p):
     o = bpy.data.objects.new(p.id + "_cabelo", h); bpy.context.collection.objects.link(o); m = bpy.data.materials.new(p.id + "_cabelo"); m.use_nodes = True; nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"]); b = nt.nodes.new("ShaderNodeBsdfHairPrincipled"); b.model = "CHIANG"; b.parametrization = "COLOR"; b.inputs["Color"].default_value = (*p.q["cor"], 1); b.inputs["Roughness"].default_value = .5; b.inputs["Radial Roughness"].default_value = .6; b.inputs["Random Roughness"].default_value = .2; [setattr(x, "default_value", .25) for x in b.inputs if x.name == "Random Color"]
     nt.links.new(b.outputs[0], [x for x in nt.nodes if x.type == "OUTPUT_MATERIAL"][0].inputs[0]); h.materials.append(m); p.fios = o; p.cola(o)
     # couro cabeludo mais escuro sob o cabelo
-    r = p.cor_o.data.attributes.new("raspado", "FLOAT", "POINT"); r.data.foreach_set("value", (suave(-.004, .010, nivel(V)) * (V[:, 2] > ol[2] - .09) * (np.abs(V[:, 0]) < .1) * .85 * (np.abs(V[:, 0]) < .079)).astype(np.float32))
+    r = p.cor_o.data.attributes.new("raspado", "FLOAT", "POINT"); r.data.foreach_set("value", (suave(-.004, .010, nivel(V)) * (V[:, 2] > ol[2] - (.105 if est == "rabo" else .09)) * (np.abs(V[:, 0]) < .1) * .85 * (np.abs(V[:, 0]) < .079)).astype(np.float32))
+    if est == "rabo":   # o retrato traz fios soltos na testa: perto da linha do cabelo vale a pele lisa
+        fr_ = p.cor_o.data.attributes["frente"]; v_ = np.empty(len(V), np.float32); fr_.data.foreach_get("value", v_); fr_.data.foreach_set("value", (v_ * (1 - suave(-.024, -.010, nivel(V)))).astype(np.float32))
