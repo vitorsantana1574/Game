@@ -1,6 +1,6 @@
 # Publicação no itch.io (versão de navegador)
 
-> Testado em 21/12. O jogo abre no Chrome, cria a carreira, salva e continua depois de recarregar a página.
+> Testado em 21/12 e em 23/12, já com a sede nova. O jogo abre no Chrome, cria a carreira, salva e continua depois de recarregar a página.
 
 ## O que sobe
 
@@ -9,8 +9,12 @@ Um único arquivo: **`moba_manager_web.zip`**, com o `index.html` na raiz.
 | Peça | Tamanho | Baixado pelo jogador (comprimido) |
 |---|---|---|
 | Motor (`index.wasm`) | 39,5 MB | 10,1 MB |
-| Jogo (`index.pck`) | 36,2 MB | 35,6 MB |
-| Total | 76 MB | **cerca de 46 MB** (o orçamento é 60 MB até o menu) |
+| Jogo (`index.pck`) | 36,8 MB | 36,2 MB |
+| **Até o menu** | 76 MB | **cerca de 46 MB** (o orçamento é 60 MB) |
+| Arte da sede (`sede.zip`), baixada enquanto o jogador está no menu | 40,8 MB | 40,5 MB |
+| **Total** | 117 MB | **cerca de 87 MB** (o orçamento é 170 MB) |
+
+A arte da sede fica fora do `index.pck` (filtro do modelo **Web**) e vai no `sede.zip`, ao lado do `index.html`. Quem cuida disso no jogo é `ui/componentes/pacote_sede.gd`. Se o jogador chegar à sede antes de o pacote terminar, vê a sala desfocada com "Abrindo a sede", e o resto da tela já funciona. Testado no Chrome em 23/12, com o pacote atrasado de propósito.
 
 O motor está na versão **sem threads**. Assim, o jogo roda no itch.io sem nenhuma configuração especial de servidor, em qualquer navegador moderno.
 
@@ -20,7 +24,8 @@ O motor está na versão **sem threads**. Assim, o jogo roda no itch.io sem nenh
 1. Instale os modelos de exportação, se ainda não tiver: **Editor > Gerenciar modelos de exportação > Baixar e instalar**.
 2. Abra **Projeto > Exportar**. O modelo **Web** já está configurado em `export_presets.cfg`.
 3. Clique em **Exportar projeto** e salve em `build/web/index.html`. Desmarque **Exportar com depuração**.
-4. Compacte o **conteúdo** da pasta `build/web` num .zip. O `index.html` precisa ficar na raiz do .zip, não dentro de uma subpasta.
+4. Crie o `sede.zip` dentro de `build/web`, com a pasta `assets/sprites/sede/viva` (com esse caminho inteiro dentro do .zip). O terminal, abaixo, faz isso sozinho.
+5. Compacte o **conteúdo** da pasta `build/web` num .zip. O `index.html` precisa ficar na raiz do .zip, não dentro de uma subpasta.
 
 **Pelo terminal:** rode `tools/exportar_web.sh caminho/do/godot`. Ele gera `build/moba_manager_web.zip` e mostra os tamanhos.
 

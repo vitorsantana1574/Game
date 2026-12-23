@@ -227,6 +227,10 @@ func _montar_cena() -> void:
 	_espaco.add_child(_efeitos)
 	_efeitos.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_cena.etapa_mudou.connect(_ao_mudar_etapa)
+	_cena.montada.connect(func() -> void:
+		_cena.definir_cor(_cor_uniforme)
+		_cena.definir_bandeira(_bandeira)
+		_atualizar_sede())
 	for id: String in MARCADORES:
 		var rotulo: String = "Equipe" if id == "equipe" else str(POSICOES.get(id, LOCAIS.get(id, "")))
 		var botao: Button
@@ -796,7 +800,8 @@ func _acompanhar_sala() -> void:
 	var livre: bool = foco.is_empty()
 	_treino.visible = _largo and livre and not _ficha.visible
 	_efeitos.alvos = _treino.alvos() if _treino.visible else {}
-	_efeitos.ocultar = not livre or not _largo   # na tela estreita os nomes se amontoam
+	var sala: bool = _cena.esta_pronta()   # no navegador, a arte pode chegar depois da tela
+	_efeitos.ocultar = not sala or not livre or not _largo   # na tela estreita os nomes se amontoam
 	_efeitos.caixa_alvo = (_dinheiro.global_position + Vector2(20, 14) * _espaco.scale.x) / _espaco.scale.x - _espaco.position / _espaco.scale.x
 	for id: String in _botoes:
 		var botao: Control = _botoes[id]
@@ -805,7 +810,7 @@ func _acompanhar_sala() -> void:
 			var topo: Vector2 = _cena.cabeca(id)
 			botao.size = Vector2(78, 122) * e / 0.56 * 0.75
 			botao.position = topo - Vector2(botao.size.x * 0.5, botao.size.y * 0.24)
-			botao.visible = livre or foco == id
+			botao.visible = sala and (livre or foco == id)
 			var etiqueta: Label = _rotulos_estacoes[id]
 			etiqueta.visible = _largo and livre and _cena.destaque == id and not etiqueta.text.is_empty()
 			if etiqueta.visible:
@@ -822,14 +827,14 @@ func _acompanhar_sala() -> void:
 			botao.visible = not _largo
 			botao.size = Vector2(36, 36)
 		else:
-			botao.visible = livre
+			botao.visible = livre and sala
 		botao.position = lugar - botao.size * 0.5 if id != "equipe" else Vector2(_espaco.size.x - 52.0, 14.0)
 		if _legendas.has(id):
 			var legenda: Label = _legendas[id]
-			legenda.visible = _largo and livre and id == "tecnico" and not _cena.tem("tecnico")
+			legenda.visible = sala and _largo and livre and id == "tecnico" and not _cena.tem("tecnico")
 			legenda.position = (lugar + Vector2(-legenda.size.x * 0.5, 16.0)).round()
 	for id: String in _pontos:
-		_pontos[id].visible = livre
+		_pontos[id].visible = livre and sala
 		_pontos[id].position = _cena.ponto(LUGARES[id]) - _pontos[id].size * 0.5
 	var equipe: Control = _botoes["equipe"]
 	_rotulo_equipe.visible = not _largo

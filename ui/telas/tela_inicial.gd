@@ -44,6 +44,7 @@ var _foco_inicial: Control
 func _ready() -> void:
 	theme = TemaAbertura.criar()
 	AudioUI.instalar(get_tree())
+	preload("res://ui/componentes/pacote_sede.gd").comecar(get_tree())   # no navegador, a arte da sede vem enquanto você está no menu
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(PREFERENCIAS) == OK:
 		_animar = bool(config.get_value("abertura", "animacao", true))

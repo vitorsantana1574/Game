@@ -3,8 +3,11 @@ extends Control
 ## A tela dona manda quem está em cada posição, a hora e a cor; aqui só há apresentação.
 
 signal etapa_mudou(etapa: String)
+## A arte chegou depois (navegador): a tela dona precisa mandar pessoas, cor e bandeira de novo.
+signal montada
 
 const Fitas = preload("res://ui/componentes/fitas_sede.gd")
+const Pacote = preload("res://ui/componentes/pacote_sede.gd")
 const FUNDO = preload("res://ui/componentes/sede_fundo.gdshader")
 const PANO = preload("res://ui/componentes/sede_bandeira.gdshader")
 const PESSOA = preload("res://ui/componentes/sede_pessoa.gdshader")
@@ -76,12 +79,57 @@ var _mestre: Dictionary = {}        # o técnico, mesmo formato
 var _voltas_da_conversa: int = 0
 var _panos: Array[Polygon2D] = []
 var _pronta: bool = false
+var _espera: Button
+var _previa: TextureRect
+var _pacote: Node
 var _realce: Dictionary = {}
 
 
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = MOUSE_FILTER_IGNORE
+	if Pacote.disponivel():
+		_montar()
+	else:
+		_esperar_pacote()
+
+
+func _esperar_pacote() -> void:
+	var pacote: Node = Pacote.comecar(get_tree())
+	if pacote == null:
+		push_error("A arte da sede não está no jogo.")
+		return
+	_previa = TextureRect.new()   # a sala desfocada, que já vem no jogo
+	_previa.texture = load("res://assets/sprites/sede/previa.webp")
+	_previa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_previa.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_previa)
+	_espera = Button.new()
+	_espera.flat = true
+	_espera.disabled = true
+	_espera.text = "Abrindo a sede"
+	_espera.add_theme_color_override("font_disabled_color", Color("#C5D6CE"))
+	add_child(_espera)
+	_espera.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_espera.grow_horizontal = GROW_DIRECTION_BOTH
+	_espera.pressed.connect(func() -> void:
+		_espera.disabled = true
+		pacote.tentar_de_novo())
+	pacote.falhou.connect(func() -> void:
+		_espera.text = "A sede não carregou. Tocar para tentar de novo"
+		_espera.disabled = false)
+	pacote.pronto.connect(func() -> void:
+		_espera.queue_free()
+		_montar()
+		move_child(_previa, -1)
+		var some: Tween = create_tween()
+		some.tween_property(_previa, "modulate:a", 0.0, 0.5)
+		some.tween_callback(_previa.queue_free)
+		montada.emit())
+	_pacote = pacote
+
+
+func _montar() -> void:
 	if not fitas.abrir():
 		return
 	_mundo = Control.new()
@@ -264,6 +312,8 @@ func _corpo_para(aparencia: Dictionary, usados: Array[String]) -> String:
 
 ## Todos nos lugares: usado ao abrir a tela e ao amanhecer.
 func recomecar() -> void:
+	if not _pronta:
+		return
 	_ator = {}
 	for posicao: String in _pessoas:
 		var corpo: Dictionary = fitas.dados["pessoas"][_pessoas[posicao]["corpo"]]
@@ -286,6 +336,8 @@ func quem_esta_fora() -> String:
 
 ## Começa o intervalo: levanta, toma café e vai conversar com o técnico.
 func comecar_intervalo(voltas: int = 2) -> bool:
+	if not _pronta:
+		return false
 	if quem_sai().is_empty() or not animar:
 		return false
 	_voltas_da_conversa = maxi(1, voltas)
@@ -380,6 +432,8 @@ func ponto_na_tela(cena: Vector2) -> Vector2:
 
 
 func cabeca(posicao: String) -> Vector2:
+	if not _pronta:
+		return size * 0.5
 	return ponto_na_tela(_cabeca_na_cena(posicao))
 
 
@@ -389,6 +443,8 @@ func ponto(nome: String) -> Vector2:
 
 func pontos(nome: String) -> PackedVector2Array:
 	var lista: PackedVector2Array = []
+	if not _pronta:
+		return lista
 	for item: Array in fitas.dados["pontos"][nome]:
 		lista.append(ponto_na_tela(_ponto(item)))
 	return lista
@@ -400,6 +456,10 @@ func escala_da_cena() -> float:
 
 func aproximada() -> float:
 	return clampf((_camera[2] - 1.0) / 0.5, 0.0, 1.0)
+
+
+func esta_pronta() -> bool:
+	return _pronta
 
 
 func luz_atual() -> Dictionary:
@@ -416,6 +476,8 @@ func tem(posicao: String) -> bool:
 
 
 func _cabeca_na_cena(posicao: String) -> Vector2:
+	if not _pronta:
+		return CENTRO
 	if posicao == "tecnico":
 		return _tecnico.get("cabeca", Vector2(1417, 292))
 	if _pessoas.has(posicao):
@@ -519,6 +581,10 @@ func _atualizar_luz() -> void:
 # ---------------------------------------------------------------- desenho
 
 func _process(delta: float) -> void:
+	if not _pronta and is_instance_valid(_pacote) and is_instance_valid(_espera) and _espera.disabled:
+		_espera.text = "Abrindo a sede" + _pacote.andamento()
+		_previa.position = ponto_na_tela(Vector2.ZERO)
+		_previa.size = TAMANHO * _escala()
 	if not _pronta or not is_visible_in_tree():
 		return
 	delta = minf(delta, 0.1)
