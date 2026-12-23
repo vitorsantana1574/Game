@@ -1,16 +1,17 @@
 """Anima e simula o tecido de uma pessoa. Grava as malhas quadro a quadro (sem subdivisão) em cache/<nome>.npz.
 uso: simula.py <papel> [t0 t1]   papel: jogador | tecnico | posto0..posto3"""
 import bpy, sys, numpy as np, time, os, math, json
-import pessoa, gente, movim as mv, papeis, roteiro as r
+import pessoa, gente, movim as mv, papeis, suaviza, roteiro as r
 from mathutils import Matrix
 papel = sys.argv[1]; FPS = r.FPS; SUB = 1
 QUEM = json.load(open("quem.json")); ident = QUEM[papel]
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 G = pessoa.Gente(ident); rig = G.rig; e = mv.Esq(rig); e.boca = G.J["mouth"] + np.array([0, -.026, 0]); s = bpy.context.scene; s.render.fps = FPS
-if papel == "jogador": A = papeis.Jogador(e); em = A.em; T0, T1 = 0., papeis.DUR; pre = 0
-elif papel == "tecnico": A = papeis.Tecnico(e); em = A.em; T0, T1 = 0., papeis.DUR; pre = 0
+if papel in ("jogador", "jogadora"): A = suaviza.Suave(papeis.Jogador(e), suaviza.TROCAS["jogador"]); em = A.em; T0, T1 = 0., papeis.DUR; pre = 0
+elif papel in ("tecnico", "tecnica"): A = suaviza.Suave(papeis.Tecnico(e), suaviza.TROCAS["tecnico"]); em = A.em; T0, T1 = 0., papeis.DUR; pre = 0
+elif papel in ("volta", "voltaa"): import volta; A = suaviza.Suave(volta.Volta(e), suaviza.TROCAS["volta"], t1=volta.DUR_V); em = A.em; T0, T1 = 0., volta.DUR_V; pre = 0
 else:
-    k = int(papel[-1]); A = papeis.Jogador(e); base = np.array([.92, [.86, 2.30, 3.74, 5.18][k]]); dy = np.array([0, base[1] - papeis.POSTO[1], 0])
+    k = int(papel[-1]); A = papeis.Jogador(e); base = np.array([.92, [.86, 2.30, 3.74, 5.18][k % 4]]); dy = np.array([0, base[1] - papeis.POSTO[1], 0])
     def em(t):
         L, Gx, P, pr = A.em((t + k * 1.1) % 4.); return L, Gx, P + dy, pr
     T0, T1, pre = 0., 8., 0
@@ -22,7 +23,7 @@ for nm, folga in (("calca", 0.), ("camisa", .013)):
     cm = pessoa.sub(G.base, G.gr["body"][(G.V[G.gr["body"], 2] < G.J["neck"][2] + .03) & (np.abs(G.V[G.gr["body"], 0]) < .46)], "colisor_" + nm); v = gente.verts(cm).copy(); nn = pessoa.normais(cm).copy(); nn = pessoa.alisa(nn, pessoa.vizinhos(cm), 6); nn /= np.linalg.norm(nn, axis=1)[:, None]; w = 1 - pessoa.suave(G.J["l-upper-leg"][2] + .10, G.J["l-upper-leg"][2] + .19, v[:, 2]); pessoa.poe(cm, v + nn * (folga * w * (np.abs(v[:, 0]) < .3))[:, None]); a = cm.modifiers.new("rig", "ARMATURE"); a.object = rig; cm.parent = rig; cm.modifiers.new("col", "COLLISION"); q = cm.collision; q.thickness_outer = .0035; q.thickness_inner = .02; q.cloth_friction = 6; q.damping = .4; c = bpy.data.collections.new("c_" + nm); c.objects.link(cm); COL[nm] = c; s.collection.children.link(c) if 0 else None
 G.base.hide_viewport = True
 def pano(o, tens, dobra, massa, pino, qual):
-    c = o.modifiers.new("pano", "CLOTH"); q = c.settings; q.quality = 8; q.mass = massa; q.tension_stiffness = q.compression_stiffness = tens; q.shear_stiffness = tens * .5; q.bending_stiffness = dobra; q.tension_damping = q.compression_damping = 8; q.shear_damping = 5; q.bending_damping = 2.; q.air_damping = 3.; q.bending_model = "ANGULAR"; q.vertex_group_mass = "pino"; q.pin_stiffness = pino; k = c.collision_settings; k.use_collision = True; k.distance_min = .0035; k.collision_quality = 3; k.use_self_collision = False; k.collection = COL[qual]; c.point_cache.frame_start = 1; c.point_cache.frame_end = PRE + n + 2
+    c = o.modifiers.new("pano", "CLOTH"); q = c.settings; q.quality = int(os.environ.get('QT', 10)); q.mass = massa; q.tension_stiffness = q.compression_stiffness = tens; q.shear_stiffness = tens * .5; q.bending_stiffness = dobra; q.tension_damping = q.compression_damping = 8; q.shear_damping = 5; q.bending_damping = 2.; q.air_damping = 3.; q.bending_model = "ANGULAR"; q.vertex_group_mass = "pino"; q.pin_stiffness = pino; k = c.collision_settings; k.use_collision = True; k.distance_min = .0035; k.collision_quality = 3; k.use_self_collision = False; k.collection = COL[qual]; c.point_cache.frame_start = 1; c.point_cache.frame_end = PRE + n + 2
     # ordem: rig, pano, resto
     bpy.context.view_layer.objects.active = o
     while o.modifiers.find("pano") > 1: bpy.ops.object.modifier_move_up(modifier="pano")

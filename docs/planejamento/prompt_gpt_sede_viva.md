@@ -2,7 +2,7 @@
 
 > **Para o dono:** cole no GPT o texto entre as duas linhas `=====`. Quando ele terminar, me peça para revisar.
 
-> **Aguarde (22/12):** os personagens estão sendo refeitos em estilo realista e as texturas e o formato dos quadros vão mudar. Não comece as partes 1, 2 e 8. As partes 3 (barra e tempo), 6 (agenda) e 7 (comissão técnica) podem seguir.
+> **Atualizado em 23/12:** o dono pediu que o Claude implementasse a sede com os personagens realistas. As partes 1, 2, 3, 4, 5 e 8 **já estão no jogo** (`ui/componentes/cena_sede.gd` e vizinhos). Para o GPT ficam a **parte 6 (agenda de arrastar)** e a **parte 7 (comissão técnica)**, que não mudaram. O texto das outras partes fica como registro; onde ele falar de atlas e clipes, vale o que está em `tools/arte/blender/sede_realista/LEIA-ME.md`.
 
 =====
 

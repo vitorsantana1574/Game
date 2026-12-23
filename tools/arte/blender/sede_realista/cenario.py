@@ -26,16 +26,38 @@ class Vivo:
             if o is g.cor_o:
                 k = np.zeros(len(o.data.vertices), bool); k[s.fica] = 1; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not k[v.index]], context="VERTS"); bm.to_mesh(o.data); bm.free(); s.d[o.name] = s.d[o.name][:, s.fica]
             if o is g.calca:   # cós escondido pela camisa
-                z = gente.verts(o)[:, 2]; k = z < g.barra + (.13 if papel == "tecnico" else .085); bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not k[v.index]], context="VERTS"); bm.to_mesh(o.data); bm.free(); s.d[o.name] = s.d[o.name][:, k]
+                z = gente.verts(o)[:, 2]; k = z < g.barra + (.13 if papel.startswith("tecnic") else .085); bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not k[v.index]], context="VERTS"); bm.to_mesh(o.data); bm.free(); s.d[o.name] = s.d[o.name][:, k]
             s.obs.append(o)
         g.fios.parent = None; g.fios.matrix_world = Matrix(); s.fios = g.fios
+        s.molas(suf)
         for o in [g.rig, g.base]: bpy.data.objects.remove(o)
+    def molas(s, suf):
+        """Física do cabelo: três molas amortecidas puxadas pela aceleração da cabeça e pela gravidade."""
+        h = s.fios.data; M = len(h.curves); n = len(h.points); S = n // M; P = np.empty(n * 3, np.float32); h.position_data.foreach_get("vector", P); s.P0 = P = P.reshape(M, S, 3).astype(np.float64); est = s.g.q["cabelo"]
+        comp = np.linalg.norm(np.diff(P, axis=1), axis=2); ac = np.concatenate([np.zeros((M, 1)), np.cumsum(comp, 1)], 1); rabo = est in ("rabo", "solto", "chanel"); ini = {"rabo": .10, "solto": .10, "chanel": .07}.get(est, 0)
+        # peso ao longo do fio: a raiz fica presa; no rabo só a parte solta balança
+        solto = np.maximum(ac - np.linalg.norm(P[:, :1] - s.g.cab_c, axis=2) * 0 - ini, 0); s.wt = (solto / ({'rabo': .20, 'solto': .26, 'chanel': .13}.get(est, .055))) ** 1.6; s.wt = np.minimum(s.wt, 1.25)
+        freq, zeta, lim = {"rabo": (1.75, .30, .070), "solto": (2.0, .42, .040), "chanel": (2.7, .36, .022), "black": (4.6, .30, .008), "raspado": (9., .5, .001), "cacheado": (3.6, .26, .011), "baguncado": (3.0, .28, .014), "curto": (5., .35, .005), "degrade": (6., .4, .003), "social": (4.5, .35, .006)}.get(est, (4., .3, .008))
+        g = np.random.default_rng(5); mt = P[g.choice(M, 260, replace=False), 0]; from scipy.spatial import cKDTree; cl = cKDTree(mt).query(P[:, 0])[1]; w = g.dirichlet([.8] * 3, 260)[cl]; s.wm = w; d = P[:, min(3, S - 1)] - P[:, 0]; c = P[:, 0].mean(0); nn = P[:, S // 2] - c if est != 'rabo' else P[:, S // 2] * 0 + [0, 1., .15]; s.nfio = nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9)
+        C = s.d["cab"]; N = len(C); pt = np.append(P[:, -1].mean(0) if rabo else c + [0, 0, .06], 1.); T = C @ pt; T = T[:, :3]; R = C[:, :3, :3]; ciclo = N == 192; volta = 96 if ciclo else 0; idx = np.r_[np.arange(volta), np.arange(N)] if ciclo else np.r_[np.zeros(48, int), np.arange(N)]; pre = len(idx) - N
+        Tq = T[idx]; Gq = np.array([-9.8 * (R[i].T @ [0, 0, 1.] - [0, 0, 1.]) @ R[i].T for i in idx])   # gravidade em relação ao repouso, no mundo
+        sub = 8; h_ = 1 / 24 / sub; from scipy.interpolate import CubicSpline; tt = np.arange(len(idx)) / 24.; spl = CubicSpline(tt, Tq) if not ciclo else CubicSpline(tt, Tq); ace = spl(tt[:, None] + np.arange(sub) * h_, 2); ace = np.clip(ace, -30, 30); out = np.zeros((3, len(idx), 3))
+        for k, m in enumerate((.82, 1., 1.24)):
+            w0 = 2 * math.pi * freq * m; x = np.zeros(3); v = np.zeros(3)
+            for i in range(len(idx)):
+                out[k, i] = x
+                for j in range(sub): a = -w0 * w0 * x - 2 * zeta * w0 * v - ace[i, j] + Gq[i] * (.8 if rabo else .35); v = v + a * h_; x = x + v * h_
+        m = np.linalg.norm(out, axis=2, keepdims=True); out = out * (lim * np.tanh(m / lim) / np.maximum(m, 1e-9)); s.mola = out[:, pre:]
     @property
     def todos(s): return s.obs + [s.fios]
     def poe(s, i):
         i = int(i) % s.n
         for o in s.obs: o.data.vertices.foreach_set("co", s.d[o.name][i].reshape(-1)); o.data.update()
         s.fios.matrix_world = Matrix(s.d["cab"][i].tolist())
+        # cada mecha responde num ritmo próprio: mistura de três molas, mais forte na ponta
+        R = s.d["cab"][i][:3, :3]; d = np.einsum("kj,jl->kl", s.mola[:, i], R)   # mundo -> cabeça
+        q = s.wm @ d; D = q[:, None] * s.wt[..., None]; f = (D * s.nfio[:, None]).sum(-1, keepdims=True); D = D - s.nfio[:, None] * np.minimum(f, 0) * .8   # não entra na cabeça
+        s.fios.data.position_data.foreach_set("vector", (s.P0 + D).astype(np.float32).reshape(-1)); s.fios.data.update_tag()
 class Falso:   # para o congelar() da sala saber o que não juntar
     def __init__(s, obs): s.partes = [(o,) for o in obs]; s.cab = []; s.base_cab = []
 def eixo(c, up, d):

@@ -2,7 +2,7 @@
 import sys, os, shutil, numpy as np, cv2
 import cenario as c, bpy
 sys.path.insert(0, "/home/claude/sede"); import render, OpenEXR
-cena, m, viv, ob = c.monta([]); [setattr(o, "hide_render", True) for L in ob.values() for o in L]; S = "/tmp/exc"; shutil.rmtree(S, ignore_errors=True); os.makedirs(S); render.preparar(cena, 3200, 1800, 12, S); cena.cycles.max_bounces = 0; cena.view_layers[0].cycles.denoising_store_passes = False; ng = cena.compositing_node_group
+cena, m, viv, ob = c.monta([]); [setattr(o, "hide_render", True) for L in ob.values() for o in L]; S = "/tmp/exc"; shutil.rmtree(S, ignore_errors=True); os.makedirs(S); render.preparar(cena, 4096, 2304, 12, S); cena.cycles.max_bounces = 0; cena.view_layers[0].cycles.denoising_store_passes = False; ng = cena.compositing_node_group
 for n in list(ng.nodes):
     if n.bl_idname == "CompositorNodeDenoise" or (n.bl_idname == "CompositorNodeOutputFile" and not n.file_name.startswith("alfa")): ng.nodes.remove(n)
 e = bpy.data.materials.new("cheio"); e.use_nodes = True; nt = e.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); q = nt.nodes.new("ShaderNodeEmission"); nt.links.new(q.outputs[0], o.inputs[0]); k = 0

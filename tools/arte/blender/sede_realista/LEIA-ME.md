@@ -1,6 +1,6 @@
-# Sede com personagens realistas (teste de 22/12)
+# Sede com personagens realistas
 
-Teste do novo estilo dos personagens: cinco jogadores e o técnico, com Caju levantando, andando até a copa, tomando café, sentando na mesa e conversando com o técnico. **Em aprovação.** Nada disto entra em `assets/` antes do sim do dono do projeto.
+Aprovada em 23/12 e em uso no jogo (`assets/sprites/sede/viva/`, tocada por `ui/componentes/cena_sede.gd`). São 10 corpos de jogador e 2 de técnico.
 
 Os caminhos dos scripts apontam para `/home/claude/real` e `/home/claude/sede` (sala da pasta `sede_viva`). Copie a pasta para lá ou crie atalhos. Os arquivos de `dados/` ficam na raiz da pasta de trabalho, menos `proj.npy`, que fica em `cache/`.
 
@@ -13,15 +13,23 @@ Os caminhos dos scripts apontam para `/home/claude/real` e `/home/claude/sede` (
 
 ## Ordem
 
-1. `cab1.py`, `marcos.py`, `marcos2.py` (Python 3.11 com mediapipe), `ajusta.py`, `pele.py`: rosto de cada pessoa a partir do retrato.
-2. `simula.py <papel>`: movimento e tecido, para `jogador`, `tecnico` e `posto0` a `posto3`.
-3. `grava.py vazio`, `grava.py extras`, `grava.py <papel>`: quadros em três grupos de luz, cerca de 3 s cada em 2 núcleos (1.316 quadros).
-4. `clube_real.py`, `camera.py`, `fundos.py`, `pacote.py`: máscara do clube, matriz da câmera, fundos e fitas de quadros.
-5. `bustos_real.py`, `faz_busto.py`: retratos da ficha.
-6. `construir_real.py local`: monta a maquete de `maquete/`.
+1. `cab1.py`, `marcos.py`, `marcos2.py` (Python 3.11 com mediapipe), `ajusta.py`, `pele.py`, `repouso.py`: rosto de cada pessoa a partir do retrato e pose de repouso.
+2. `fila.py`: faz o resto em ordem, dois trabalhos por vez, e continua de onde parou. Por dentro, para cada papel de `quem.json`:
+   - `simula.py <papel>`: movimento (`papeis.py`, `volta.py`, com as emendas de `suaviza.py`) e tecido;
+   - `alisa_pano.py <papel>`: tira estalos e pontas esticadas do pano;
+   - `grava.py <papel>`: quadros em três grupos de luz mais a máscara de pele e cabelo, 4096 × 2304, cerca de 4,5 s cada em 2 núcleos.
+3. `clube_real.py`, `camera.py`: máscara do clube e matriz da câmera.
+4. `pacote.py objetos <papel>...`, `fundos.py`, `indice.py`: páginas, sala vazia e `fitas.json`, direto na pasta do jogo.
+
+Papéis: `jogador` e `jogadora` (joga, levanta, café, conversa), `volta` e `voltaa` (volta ao computador), `tecnico` e `tecnica`, `posto0` a `posto8` (só sentados).
 
 ## Formato das fitas
 
-Cada quadro é recortado justo e guardado em páginas de até 2048 × 1024. `_cor` traz a cor e, na transparência, o recorte; `_luz` traz dia, lâmpadas e LED em R, G e B. O `fitas.json` diz, por quadro: página, x, y, largura, altura, posição na cena e ponto da cabeça. O recorte usa a malha projetada na câmera: sem isso, a camisa escura do técnico some contra a parede escura.
+- Páginas de até 2048 × 640. `_cor`: cor sem luz e, na transparência, o recorte. `_luz`: sol, lâmpadas e LEDs em R, G e B e, na transparência, a máscara (1 pele, 0,5 resto, 0 cabelo).
+- `fitas.json`: por quadro, página, x, y, largura, altura, posição na cena e ponto da cabeça; por corpo, sexo, tons de base e quais fitas ele tem; mais os pontos da sala.
+- O recorte usa a malha projetada na câmera: sem isso, a camisa escura do técnico some contra a parede escura.
+- Quem está sentado pode trocar de cadeira: o jogo desloca o recorte pela diferença entre `cadeiras`.
 
-Tamanho do teste: 16 MB para o conjunto todo (jogador 8 MB, técnico 5,3 MB, cada posto 0,5 MB).
+## Para acrescentar um corpo
+
+Ponha a pessoa em `elenco.json` (retrato, corpo, cabelo), dê um papel a ela em `quem.json`, rode a fila e os passos 4. O jogo passa a usá-la sozinho; se o cabelo for novo, inclua em `CORPOS` de `cena_sede.gd`.

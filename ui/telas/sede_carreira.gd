@@ -7,8 +7,6 @@ const Movimento = preload("res://ui/temas/movimento.gd")
 const AudioUI = preload("res://ui/componentes/audio_interface.gd")
 const Ficha = preload("res://ui/componentes/ficha_ancorada.gd")
 const Bandeiras = preload("res://ui/componentes/bandeira_da_carreira.gd")
-const BandeiraNaSede = preload("res://ui/componentes/bandeira_na_sede.gd")
-const TexturasWebp = preload("res://ui/componentes/texturas_webp.gd")
 const Classificacao = preload("res://ui/componentes/classificacao_liga.gd")
 const LigaVisual = preload("res://ui/telas/tela_liga.gd")
 const MundialVisual = preload("res://ui/telas/tela_mundial.gd")
@@ -17,7 +15,10 @@ const AgendaVisual = preload("res://ui/telas/tela_agenda.gd")
 const CaixaVisual = preload("res://ui/telas/tela_caixa_entrada.gd")
 const VidaVisual = preload("res://ui/telas/tela_vida_clube.gd")
 const RetratoPessoa = preload("res://ui/componentes/retrato_pessoa.gd")
-const ARTE: String = "res://assets/sprites/sede/aurora.webp"
+const CenaSede = preload("res://ui/componentes/cena_sede.gd")
+const Efeitos = preload("res://ui/componentes/efeitos_sede.gd")
+const Pecas = preload("res://ui/componentes/pecas_sede.gd")
+const PainelTreino = preload("res://ui/componentes/painel_treino.gd")
 const MENU: String = "res://ui/telas/tela_inicial.tscn"
 const DRAFT: String = "res://ui/telas/tela_draft.tscn"
 const ICONE_ESTACAO: Texture2D = preload("res://assets/sprites/icones/sede_estacao.svg")
@@ -31,12 +32,14 @@ const LOCAIS: Dictionary = {"calendario": "Calendário", "tecnico": "Mesa de reu
 const POSICOES: Dictionary = {
 	"topo": "Topo", "selva": "Selva", "meio": "Meio", "atirador": "Atirador", "suporte": "Suporte",
 }
-const MARCADORES: Dictionary = {
-	"topo": Vector2(0.13, 0.57), "selva": Vector2(0.22, 0.49), "meio": Vector2(0.307, 0.42),
-	"atirador": Vector2(0.391, 0.351), "suporte": Vector2(0.472, 0.284),
-	"calendario": Vector2(0.673, 0.246), "tecnico": Vector2(0.615, 0.515),
-	"financas": Vector2(0.827, 0.706), "equipe": Vector2(0.288, 0.291),
-}
+# Onde cada botão fica na sala. As posições dos jogadores acompanham a pessoa.
+const MARCADORES: Array[String] = ["topo", "selva", "meio", "atirador", "suporte", "calendario", "tecnico", "financas", "equipe"]
+const LUGARES: Dictionary = {"calendario": "quadro", "tecnico": "mesa", "financas": "gestor", "equipe": "bandeira", "vitrine": "vitrine", "cafe": "cafe"}
+const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+const DURACAO_DIA: Array[float] = [0.0, 28.0, 12.0, 5.0]   # segundos de um dia em cada velocidade
+const AMANHECE: float = 7.9
+const ANOITECE: float = 22.0
+const ESPERA_CENA: float = 9.0
 const ATRIBUTOS: Dictionary = {
 	"farm": "Farm", "micro": "Micro", "macro": "Macro", "resistencia": "Resistência", "mental": "Mental",
 }
@@ -45,11 +48,48 @@ const ESTADOS: Dictionary = {
 }
 const VERMELHO: Color = Color("#ffa39b")
 const AMBAR: Color = Color("#e6c597")
-const FUNDO: Color = Tema.SUPERFICIE
+const FUNDO: Color = Color("#0B1713")
+const BORDA: Color = Color("#29463B")
 
 var _espaco: Control
-var _arte: TextureRect
-var _bandeira: BandeiraNaSede
+var _cena: CenaSede
+var _efeitos: Efeitos
+var _treino: PainelTreino
+var _bandeira: Texture2D
+var _cortina: ColorRect
+var _pontos: Dictionary = {}
+var _roda: Array[Pecas.BotaoIcone] = []
+var _topo_estreito: VBoxContainer
+var _topo_largo: HBoxContainer
+var _rodape_estreito: HBoxContainer
+var _rodape_largo: HBoxContainer
+var _vaga: Dictionary = {}            # nó compartilhado -> [pai no estreito, índice, pai no largo]
+var _escudo: TextureRect
+var _nome_largo: Label
+var _posto_liga: Label
+var _fas: Label
+var _data_larga: Label
+var _turno: Label
+var _medidores: Dictionary = {}
+var _detalhe_medidor: PanelContainer
+var _medidor_aberto: String = ""
+var _relogio: Pecas.Relogio
+var _velocidades: Array[Pecas.BotaoIcone] = []
+var _carta: Pecas.BotaoIcone
+var _cartao_jogo: Array[Label] = []
+var _nav_mundial: Pecas.BotaoIcone
+var _avisos_largo: VBoxContainer
+var _velocidade: int = 0
+var _hora: float = 8.0
+var _virando: bool = false
+var _esferas: Array[Dictionary] = []
+var _parado: float = 0.0
+var _saiu_hoje: bool = false
+var _largo: bool = true
+var _foco_pessoa: String = ""
+var _turno_visto: int = -1
+var _jogo_hoje: bool = false
+var _atividades_do_turno: Array[Array] = []
 var _cor_uniforme: Color = Color.TRANSPARENT
 var _rotulo_equipe: Button
 var _topo: PanelContainer
@@ -117,9 +157,11 @@ func _ready() -> void:
 	_topo.resized.connect(_posicionar_area.call_deferred)
 	_rodape.resized.connect(_posicionar_area.call_deferred)
 	_posicionar()
+	_pintar_velocidade()
+	_preparar_esferas()
 	if bool(_resumo.get("encerrada", false)):
 		_encerrar(_resumo)
-	elif _ficha.lateral:
+	elif _jogo_hoje and _largo:
 		_abrir("calendario")
 
 
@@ -142,13 +184,30 @@ func _carregar_bandeira() -> void:
 
 
 func _aplicar_bandeira(imagem: Image) -> void:
-	_bandeira.aplicar(imagem)
-	_cor_uniforme = Bandeiras.cor_uniforme(imagem)
+	_bandeira = ImageTexture.create_from_image(imagem) if imagem != null else null
+	_cor_uniforme = Bandeiras.cor_uniforme(imagem) if imagem != null else Color.TRANSPARENT
+	_cena.definir_cor(_cor_uniforme)
+	_cena.definir_bandeira(_bandeira)
+	_escudo.texture = _bandeira
+	_escudo.visible = _bandeira != null
+	var acento: Color = _acento()
+	for botao: Node in find_children("*", "Button", true, false):
+		if botao is Pecas.BotaoIcone and botao.cor_do_anel.a == 0.0:
+			botao.acento = acento
+			Pecas.vestir(botao, Color("#091411b8") if botao.get_parent() == _rodape_largo.get_child(0) else Color(1, 1, 1, 0.09), acento)
+			botao.queue_redraw()
+
+
+func _acento() -> Color:
+	if _cor_uniforme.a <= 0.0:
+		return CenaSede.VERDE
+	var cor: Color = _cor_uniforme
+	return cor.lightened(0.35) if cor.get_luminance() < 0.32 else cor
 
 
 func _montar_cena() -> void:
 	var fundo: ColorRect = ColorRect.new()
-	fundo.color = Tema.FUNDO
+	fundo.color = Color("#060B0A")
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fundo)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -156,43 +215,73 @@ func _montar_cena() -> void:
 	_espaco = Control.new()
 	_espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_espaco)
-	_arte = TextureRect.new()
-	_arte.texture = TexturasWebp.carregar(ARTE)
-	_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_arte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_espaco.add_child(_arte)
-	_bandeira = BandeiraNaSede.new()
-	_bandeira.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_espaco.add_child(_bandeira)
+	_cena = CenaSede.new()
+	_cena.animar = _animar and not Movimento.reduzido()
+	_espaco.add_child(_cena)
+	_efeitos = Efeitos.new()
+	_efeitos.cena = _cena
+	_efeitos.parado = not _cena.animar
+	_efeitos.esfera_chegou.connect(func(id: String) -> void: _treino.somar(id))
+	_treino = PainelTreino.new()
+	_espaco.add_child(_treino)
+	_espaco.add_child(_efeitos)
+	_efeitos.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_cena.etapa_mudou.connect(_ao_mudar_etapa)
 	for id: String in MARCADORES:
 		var rotulo: String = "Equipe" if id == "equipe" else str(POSICOES.get(id, LOCAIS.get(id, "")))
-		var botao: Button = _botao(_espaco, "", _abrir.bind(id))
-		botao.icon = ICONES.get(id, ICONE_ESTACAO)
-		botao.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		botao.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, Tema.BORDA, 6))
+		var botao: Button
+		if POSICOES.has(id):
+			botao = Pecas.AreaPessoa.new()
+			botao.mouse_entered.connect(_destacar.bind(id))
+			botao.focus_entered.connect(_destacar.bind(id))
+			botao.mouse_exited.connect(_destacar.bind(""))
+			botao.focus_exited.connect(_destacar.bind(""))
+		elif LOCAIS.has(id):
+			botao = Pecas.PontoVivo.new(rotulo)
+			botao.parado = not _cena.animar
+		else:
+			botao = _botao(_espaco, "", _abrir.bind(id))
+			botao.icon = ICONES["equipe"]
+			botao.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			botao.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, BORDA, 6))
+		if botao.get_parent() == null:
+			_espaco.add_child(botao)
+			botao.pressed.connect(_abrir.bind(id))
 		botao.accessibility_name = rotulo
-		botao.tooltip_text = rotulo
+		botao.tooltip_text = "" if LOCAIS.has(id) else rotulo
 		_botoes[id] = botao
 		if POSICOES.has(id):
 			var etiqueta: Label = _texto(_espaco, "", 13, Tema.TEXTO)
 			etiqueta.mouse_filter = MOUSE_FILTER_IGNORE
-			etiqueta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			etiqueta.add_theme_stylebox_override("normal", Tema.caixa(Tema.ELEVADA, Tema.BORDA, 4))
+			etiqueta.add_theme_stylebox_override("normal", Pecas.caixa(Color("#060E0CF0"), 8, 6))
+			etiqueta.hide()
 			_rotulos_estacoes[id] = etiqueta
 		if LOCAIS.has(id):
-			var legenda: Label = _texto(_espaco, rotulo, 15)
+			var legenda: Label = _texto(_espaco, rotulo, 13)
 			legenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			legenda.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, Tema.BORDA, 4))
+			legenda.add_theme_stylebox_override("normal", Pecas.caixa(Color("#060E0CF0"), 8, 6))
 			_legendas[id] = legenda
+	for extra: Array in [["vitrine", "Vitrine de troféus", _abrir_vida.bind("memoria")], ["cafe", "Confraternização", _pedir_confraternizacao]]:
+		var lugar: Pecas.PontoVivo = Pecas.PontoVivo.new(extra[1])
+		lugar.parado = not _cena.animar
+		lugar.pressed.connect(extra[2])
+		_espaco.add_child(lugar)
+		_pontos[extra[0]] = lugar
 	_rotulo_equipe = _botao(_espaco, "Equipe", _abrir.bind("equipe"))
 	_rotulo_equipe.focus_mode = Control.FOCUS_NONE
 	_rotulo_equipe.add_theme_font_size_override("font_size", 16)
-	_rotulo_equipe.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, Tema.BORDA, 6))
+	_rotulo_equipe.add_theme_stylebox_override("normal", Tema.caixa(FUNDO, BORDA, 6))
+	_montar_roda()
+	_avisos_largo = VBoxContainer.new()
+	_avisos_largo.mouse_filter = MOUSE_FILTER_IGNORE
+	_avisos_largo.add_theme_constant_override("separation", 8)
+	_espaco.add_child(_avisos_largo)
 
 	_topo = _barra()
 	var topo: VBoxContainer = VBoxContainer.new()
 	topo.add_theme_constant_override("separation", 4)
 	_topo.add_child(topo)
+	_topo_estreito = topo
 	var cabecalho: HBoxContainer = HBoxContainer.new()
 	cabecalho.add_theme_constant_override("separation", 15)
 	topo.add_child(cabecalho)
@@ -231,6 +320,7 @@ func _montar_cena() -> void:
 	var rodape: HBoxContainer = HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 10)
 	_rodape.add_child(rodape)
+	_rodape_estreito = rodape
 	_acoes_rodape = HBoxContainer.new()
 	_acoes_rodape.add_theme_constant_override("separation", 8)
 	rodape.add_child(_acoes_rodape)
@@ -247,8 +337,13 @@ func _montar_cena() -> void:
 	_avanco_rodape = _botao(rodape, "Avançar 1 dia", _avancar)
 	_evento_rodape = _botao(rodape, "Avançar até o próximo evento", _avancar.bind(true), true)
 
+	_topo.theme = _tema_da_sala()
+	_rodape.theme = _topo.theme
+	_montar_topo_largo()
+	_montar_rodape_largo()
 	_ficha = Ficha.new()
 	_espaco.add_child(_ficha)
+	_ficha.theme = _tema_da_sala()
 	_ficha.voltar.connect(_voltar)
 	_aviso = _texto(_espaco, "", 18, Color("#ffe5be"))
 	_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -260,34 +355,413 @@ func _montar_cena() -> void:
 	_tempo_aviso.timeout.connect(_aviso.hide)
 	add_child(_tempo_aviso)
 	_ficha.visibility_changed.connect(_posicionar_area)
+	_cortina = ColorRect.new()
+	_cortina.color = Color("#030806")
+	_cortina.mouse_filter = MOUSE_FILTER_IGNORE
+	_cortina.modulate.a = 0.0
+	add_child(_cortina)
+	_cortina.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+## A ficha aberta sobre a sala usa vidro escuro neutro; as outras telas seguem no azul de sempre.
+func _tema_da_sala() -> Theme:
+	var tema: Theme = Tema.criar()
+	for tipo: String in ["Button", "OptionButton", "CheckButton"]:
+		tema.set_stylebox("normal", tipo, Tema.caixa(Color("#12241eff"), Color("#29463b")))
+		tema.set_stylebox("hover", tipo, Tema.caixa(Color("#1b372dff"), Tema.VERDE))
+		tema.set_stylebox("pressed", tipo, Tema.caixa(Color("#244a3cff"), Tema.VERDE))
+		tema.set_stylebox("disabled", tipo, Tema.caixa(Color("#0d1a16ff"), Color("#1c3029")))
+	tema.set_stylebox("normal", "LineEdit", Tema.caixa(Color("#0a1512ff"), Color("#29463b")))
+	return tema
+
+
+func _vidro() -> StyleBoxFlat:
+	var vidro: StyleBoxFlat = Pecas.caixa(Color("#081411F7"), 16, 16)
+	vidro.border_color = Color("#22392f")
+	vidro.set_border_width_all(1)
+	vidro.shadow_color = Color(0, 0, 0, 0.45)
+	vidro.shadow_size = 18
+	return vidro
 
 
 func _barra() -> PanelContainer:
 	var barra: PanelContainer = PanelContainer.new()
-	barra.add_theme_stylebox_override("panel", Tema.caixa(FUNDO, Tema.BORDA, 9, 0))
+	barra.add_theme_stylebox_override("panel", Tema.caixa(FUNDO, BORDA, 9, 0))
 	add_child(barra)
 	return barra
 
 
+func _montar_topo_largo() -> void:
+	_topo_largo = HBoxContainer.new()
+	_topo_largo.add_theme_constant_override("separation", 9)
+	_topo_largo.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_topo.add_child(_topo_largo)
+	_escudo = TextureRect.new()
+	_escudo.custom_minimum_size = Vector2(46, 46)
+	_escudo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_escudo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_escudo.hide()
+	_topo_largo.add_child(_escudo)
+	var clube: VBoxContainer = _coluna(_topo_largo, 0)
+	_nome_largo = _numero(clube, "", 24)
+	_nome_largo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_nome_largo.custom_minimum_size.x = 112
+	_posto_liga = _texto(clube, "", 12, Pecas.CLARO)
+	var caixa: VBoxContainer = _coluna(_ficha_de_valor("moeda", Color("#F2B93B")), 0)
+	_texto(caixa, "Dinheiro", 12, Pecas.CLARO)
+	_vaga[_dinheiro] = [_dinheiro.get_parent(), _dinheiro.get_index(), caixa]
+	var torcida: VBoxContainer = _coluna(_ficha_de_valor("coracao", Color("#FF6F8E")), 0)
+	_texto(torcida, "Fãs", 12, Pecas.CLARO)
+	_fas = _numero(torcida, "", 23)
+	_fas.mouse_filter = MOUSE_FILTER_PASS
+	for item: Array in [["reputacao", "Reputação do clube", Color("#FFCB4D"), 154.0], ["energia", "Energia do time", Color("#6BE89B"), 129.0],
+			["satisfacao", "Satisfação do time", Color("#FF92B4"), 142.0], ["cansaco", "Cansaço do técnico", Color("#8FB6FF"), 147.0]]:
+		var medidor: Pecas.Medidor = Pecas.Medidor.new(item[1], item[2], item[3])
+		medidor.size_flags_vertical = SIZE_SHRINK_CENTER
+		medidor.pressed.connect(_abrir_medidor.bind(item[0]))
+		_topo_largo.add_child(medidor)
+		_medidores[item[0]] = medidor
+	var vazio: Control = Control.new()
+	vazio.mouse_filter = MOUSE_FILTER_IGNORE
+	vazio.size_flags_horizontal = SIZE_EXPAND_FILL
+	_topo_largo.add_child(vazio)
+	var quando: VBoxContainer = _coluna(_topo_largo, 0)
+	_data_larga = _numero(quando, "", 19)
+	_data_larga.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_turno = _texto(quando, "", 12, Pecas.CLARO)
+	_turno.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_relogio = Pecas.Relogio.new()
+	_relogio.size_flags_vertical = SIZE_SHRINK_CENTER
+	_topo_largo.add_child(_relogio)
+	var grupo: PanelContainer = PanelContainer.new()
+	grupo.add_theme_stylebox_override("panel", Pecas.caixa(Color(1, 1, 1, 0.09), 12, 3))
+	grupo.size_flags_vertical = SIZE_SHRINK_CENTER
+	_topo_largo.add_child(grupo)
+	var fila: HBoxContainer = HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 3)
+	grupo.add_child(fila)
+	for i: int in range(4):
+		var botao: Pecas.BotaoIcone = Pecas.BotaoIcone.new(["pausa", "v1", "v2", "v3"][i], ["Pausar", "Velocidade normal", "Velocidade dobrada", "Velocidade máxima"][i], Vector2(33, 33))
+		Pecas.vestir(botao, Color(1, 1, 1, 0.0), CenaSede.VERDE, 9, 4)
+		botao.lado = 19.0
+		botao.pressed.connect(_definir_velocidade.bind(i))
+		fila.add_child(botao)
+		_velocidades.append(botao)
+	_carta = _icone_do_topo("carta", "Caixa de entrada", _abrir_caixa)
+	_icone_do_topo("salvar", "Salvar", _salvar)
+	_icone_do_topo("menu", "Menu principal", _pedir_saida)
+	_detalhe_medidor = PanelContainer.new()
+	_detalhe_medidor.add_theme_stylebox_override("panel", Pecas.caixa(Color("#081310F7"), 14, 16))
+	_detalhe_medidor.hide()
+
+
+func _icone_do_topo(icone: String, nome: String, acao: Callable) -> Pecas.BotaoIcone:
+	var botao: Pecas.BotaoIcone = Pecas.BotaoIcone.new(icone, nome, Vector2(38, 38))
+	botao.size_flags_vertical = SIZE_SHRINK_CENTER
+	botao.pressed.connect(acao)
+	_topo_largo.add_child(botao)
+	return botao
+
+
+func _coluna(pai: Control, distancia: int) -> VBoxContainer:
+	var nova: VBoxContainer = VBoxContainer.new()
+	nova.add_theme_constant_override("separation", distancia)
+	nova.alignment = BoxContainer.ALIGNMENT_CENTER
+	nova.size_flags_vertical = SIZE_SHRINK_CENTER
+	nova.mouse_filter = MOUSE_FILTER_IGNORE
+	pai.add_child(nova)
+	return nova
+
+
+func _numero(pai: Control, texto: String, tamanho: int) -> Label:
+	var rotulo: Label = _texto(pai, texto, tamanho, Color.WHITE)
+	rotulo.add_theme_font_override("font", Tema.tipografia(Tema.BARLOW_BOLD, true))
+	rotulo.add_theme_constant_override("line_spacing", 0)
+	return rotulo
+
+
+func _ficha_de_valor(icone: String, cor: Color) -> HBoxContainer:
+	var linha: HBoxContainer = HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 8)
+	_topo_largo.add_child(linha)
+	var selo: Control = Control.new()
+	selo.custom_minimum_size = Vector2(31, 31)
+	selo.size_flags_vertical = SIZE_SHRINK_CENTER
+	selo.mouse_filter = MOUSE_FILTER_IGNORE
+	selo.draw.connect(func() -> void:
+		selo.draw_circle(selo.size * 0.5, 15.0, cor, true, -1.0, true)
+		Pecas.desenhar(selo, icone, selo.size * 0.5, 19.0, cor.darkened(0.62) if icone == "moeda" else Color("#FFF3F5"), 1.9))
+	linha.add_child(selo)
+	return linha
+
+
+func _montar_rodape_largo() -> void:
+	_rodape_largo = HBoxContainer.new()
+	_rodape_largo.add_theme_constant_override("separation", 14)
+	_rodape_largo.mouse_filter = MOUSE_FILTER_IGNORE
+	_rodape.add_child(_rodape_largo)
+	var areas: HBoxContainer = HBoxContainer.new()
+	areas.add_theme_constant_override("separation", 7)
+	areas.size_flags_vertical = SIZE_SHRINK_END
+	_rodape_largo.add_child(areas)
+	for item: Array in [["agenda", "Agenda", _abrir_agenda], ["elenco", "Elenco", _abrir.bind("equipe")], ["mercado", "Mercado", _abrir_mercado_sede],
+			["liga", "Liga", _abrir_liga], ["financas", "Finanças", _abrir.bind("financas")], ["mundial", "Mundial", _abrir_mundial]]:
+		var botao: Pecas.BotaoIcone = Pecas.BotaoIcone.new(item[0], item[1], Vector2(66, 62), true)
+		Pecas.vestir(botao, Color("#091411b8"), CenaSede.VERDE, 13)
+		botao.lado = 22.0
+		botao.pressed.connect(item[2])
+		areas.add_child(botao)
+		if item[0] == "mundial":
+			_nav_mundial = botao
+	var meio: HBoxContainer = HBoxContainer.new()
+	meio.alignment = BoxContainer.ALIGNMENT_CENTER
+	meio.size_flags_horizontal = SIZE_EXPAND_FILL
+	meio.size_flags_vertical = SIZE_SHRINK_END
+	meio.add_theme_constant_override("separation", 7)
+	meio.mouse_filter = MOUSE_FILTER_IGNORE
+	_rodape_largo.add_child(meio)
+	for no: Button in [_avanco_rodape, _evento_rodape]:
+		_vaga[no] = [no.get_parent(), no.get_index(), meio]
+	_vaga[_proximo_jogo] = [_proximo_jogo.get_parent(), _proximo_jogo.get_index(), _rodape_largo]
+	_vaga[_propostas_patrocinio] = [_propostas_patrocinio.get_parent(), _propostas_patrocinio.get_index(), _avisos_largo]
+	var cartao: HBoxContainer = HBoxContainer.new()
+	cartao.name = "CartaoProximoJogo"
+	cartao.mouse_filter = MOUSE_FILTER_IGNORE
+	cartao.add_theme_constant_override("separation", 12)
+	_proximo_jogo.add_child(cartao)
+	cartao.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 12)
+	var escudo: Control = Control.new()
+	escudo.custom_minimum_size = Vector2(42, 0)
+	escudo.mouse_filter = MOUSE_FILTER_IGNORE
+	escudo.draw.connect(_desenhar_escudo.bind(escudo))
+	cartao.add_child(escudo)
+	var textos: VBoxContainer = _coluna(cartao, 0)
+	textos.size_flags_horizontal = SIZE_EXPAND_FILL
+	_cartao_jogo = [_texto(textos, "", 12, Pecas.CLARO), _numero(textos, "", 23), _texto(textos, "", 12, Color("#C5D6CE"))]
+	for rotulo: Label in _cartao_jogo:
+		rotulo.mouse_filter = MOUSE_FILTER_IGNORE
+		rotulo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+func _desenhar_escudo(alvo: Control) -> void:
+	var c: Vector2 = alvo.size * 0.5
+	var forma: PackedVector2Array = [c + Vector2(0, -22), c + Vector2(18, -16), c + Vector2(18, 2), c + Vector2(13, 13), c + Vector2(0, 22), c + Vector2(-13, 13), c + Vector2(-18, 2), c + Vector2(-18, -16)]
+	alvo.draw_colored_polygon(forma, Color("#1B2230"))
+	forma.append(forma[0])
+	alvo.draw_polyline(forma, Color("#AFC1DE"), 2.2, true)
+	var letra: String = _cartao_jogo[1].text.trim_prefix("contra ").left(1).to_upper() if not _cartao_jogo.is_empty() else ""
+	var fonte: Font = Tema.tipografia(Tema.BARLOW_BOLD)
+	alvo.draw_string(fonte, c + Vector2(-fonte.get_string_size(letra, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x * 0.5, 9), letra, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#AFC1DE"))
+
+
+## Ações rápidas em volta da pessoa aproximada.
+func _montar_roda() -> void:
+	for item: Array in [["conversar", "Conversar", Color("#FF92B4")], ["folga", "Folga", Color("#8FB6FF")], ["premiar", "Premiar", Color("#FFCB4D")], ["voltar", "Voltar", Color("#E8F2ED")]]:
+		var botao: Pecas.BotaoIcone = Pecas.BotaoIcone.new(item[0], item[1], Vector2(72, 72), true)
+		Pecas.vestir(botao, Color("#081310f0"), item[2], 36)
+		botao.cor_do_anel = item[2]
+		botao.lado = 21.0
+		botao.size = Vector2(72, 72)
+		botao.tooltip_text = "Marca descanso para amanhã." if item[0] == "folga" else ""
+		botao.pressed.connect(_usar_roda.bind(item[0]))
+		botao.hide()
+		_espaco.add_child(botao)
+		_roda.append(botao)
+
+
+func _usar_roda(acao: String) -> void:
+	var id: String = str(_titulares.get(_foco_pessoa, ""))
+	match acao:
+		"voltar":
+			_ficha.esconder(true)
+		"folga":
+			_dar_folga(id)
+		_:
+			_navegar("convivencia_jogador", id)
+
+
+func _dar_folga(id: String) -> void:
+	var agenda: Dictionary = Jogo.agenda()
+	for jogador: Dictionary in agenda.get("jogadores", []):
+		if jogador["id"] != id:
+			continue
+		var turnos: Array = jogador["turnos"].duplicate()
+		var amanha: int = (int(agenda["dia_da_semana"]) + 1) % 7
+		turnos[amanha * 2] = ""
+		turnos[amanha * 2 + 1] = ""
+		var resultado: Dictionary = Jogo.definir_agenda(null, {id: turnos})
+		if resultado.get("ok", false):
+			AudioUI.tocar(get_tree(), "confirmar")
+			_mostrar_aviso("%s folga %s." % [jogador["apelido"], ["na segunda", "na terça", "na quarta", "na quinta", "na sexta", "no sábado", "no domingo"][amanha]])
+			_montar_ficha()
+		else:
+			_erro(resultado)
+
+
+func _abrir_medidor(id: String) -> void:
+	for filho: Node in _detalhe_medidor.get_children():
+		_detalhe_medidor.remove_child(filho)
+		filho.queue_free()
+	if _medidor_aberto == id:
+		_fechar_medidor()
+		return
+	_medidor_aberto = id
+	var corpo: VBoxContainer = VBoxContainer.new()
+	corpo.add_theme_constant_override("separation", 7)
+	corpo.custom_minimum_size.x = 250
+	_detalhe_medidor.add_child(corpo)
+	var textos: Dictionary = {
+		"reputacao": ["Reputação do clube", "Vem de resultados, títulos e promessas cumpridas. Atrai patrocínios e jogadores melhores."],
+		"energia": ["Energia do time", "Média dos titulares. Treino gasta, folga e sono recuperam."],
+		"satisfacao": ["Satisfação do time", "Média dos titulares. Sobe com vitórias, conversas e prêmios."],
+		"cansaco": ["Cansaço do técnico", "Acima de 60 ele rende menos. Férias zeram o cansaço."],
+	}
+	_numero(corpo, textos[id][0], 21)
+	var explica: Label = _texto(corpo, textos[id][1], 12, Color("#C5D6CE"))
+	explica.custom_minimum_size.x = 250
+	explica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if id in ["energia", "satisfacao"]:
+		for posicao: String in POSICOES:
+			var pessoa: Dictionary = Jogo.detalhe_jogador(str(_titulares.get(posicao, "")))
+			if not pessoa.is_empty():
+				_linha_de_valor(corpo, pessoa["apelido"], float(pessoa[id]), Efeitos.cor_da_energia(float(pessoa[id])) if id == "energia" else Color("#FF92B4"))
+	elif id == "cansaco":
+		var tecnico: Dictionary = Jogo.tecnico_atual()
+		if tecnico.is_empty():
+			_texto(corpo, "O clube está sem técnico.", 13, Tema.ALERTA)
+		else:
+			_linha_de_valor(corpo, str(tecnico["nome"]).get_slice(" ", 0), float(tecnico["cansaco"]), Color("#8FB6FF"))
+	if _detalhe_medidor.get_parent() == null:
+		add_child(_detalhe_medidor)
+	_detalhe_medidor.scale = _topo.scale
+	_detalhe_medidor.reset_size()
+	_detalhe_medidor.reset_size.call_deferred()
+	var medidor: Control = _medidores[id]
+	_detalhe_medidor.global_position = Vector2(minf(medidor.global_position.x, size.x - 300.0 * _topo.scale.x), _topo.size.y * _topo.scale.y - 8.0)
+	_detalhe_medidor.show()
+	if _cena.animar:
+		Movimento.entrada(_detalhe_medidor, Movimento.BOTAO)
+
+
+func _linha_de_valor(pai: VBoxContainer, nome: String, valor: float, cor: Color) -> void:
+	var linha: HBoxContainer = HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	pai.add_child(linha)
+	var rotulo: Label = _texto(linha, nome, 13)
+	rotulo.custom_minimum_size.x = 74
+	rotulo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var barra: Control = Control.new()
+	barra.custom_minimum_size = Vector2(110, 6)
+	barra.size_flags_horizontal = SIZE_EXPAND_FILL
+	barra.size_flags_vertical = SIZE_SHRINK_CENTER
+	barra.draw.connect(func() -> void:
+		barra.draw_style_box(Pecas.caixa(Color(1, 1, 1, 0.13), 3, 0), Rect2(Vector2.ZERO, barra.size))
+		barra.draw_style_box(Pecas.caixa(cor, 3, 0), Rect2(Vector2.ZERO, Vector2(maxf(6.0, barra.size.x * valor / 100.0), barra.size.y))))
+	linha.add_child(barra)
+	_numero(linha, str(roundi(valor)), 17)
+
+
+func _fechar_medidor() -> void:
+	_medidor_aberto = ""
+	_detalhe_medidor.hide()
+
+
+# Os mesmos botões servem às duas disposições; só mudam de lugar.
+func _acomodar(largo: bool) -> void:
+	if _topo_largo.visible == largo and _topo_estreito.visible != largo:
+		return
+	_topo_largo.visible = largo
+	_rodape_largo.visible = largo
+	_topo_estreito.visible = not largo
+	_rodape_estreito.visible = not largo
+	for no: Control in _vaga:
+		var destino: Node = _vaga[no][2] if largo else _vaga[no][0]
+		if no.get_parent() != destino:
+			no.reparent(destino, false)
+			if not largo:
+				destino.move_child(no, mini(_vaga[no][1], destino.get_child_count() - 1))
+	_proximo_jogo.get_node("CartaoProximoJogo").visible = largo
+	if largo:
+		var degrade: Gradient = Gradient.new()
+		degrade.offsets = [0.0, 0.62, 1.0]
+		degrade.colors = [Color("#030907f2"), Color("#030907d0"), Color("#03090700")]
+		var textura: GradientTexture2D = GradientTexture2D.new()
+		textura.gradient = degrade
+		textura.fill_to = Vector2(0, 1)
+		textura.width = 8
+		textura.height = 96
+		var visual: StyleBoxTexture = StyleBoxTexture.new()
+		visual.texture = textura
+		visual.content_margin_left = 22
+		visual.content_margin_right = 20
+		visual.content_margin_top = 6
+		visual.content_margin_bottom = 24
+		_topo.add_theme_stylebox_override("panel", visual)
+		var vazio: StyleBoxEmpty = StyleBoxEmpty.new()
+		vazio.content_margin_left = 22
+		vazio.content_margin_right = 22
+		vazio.content_margin_bottom = 20
+		_rodape.add_theme_stylebox_override("panel", vazio)
+		_dinheiro.add_theme_font_override("font", Tema.tipografia(Tema.BARLOW_BOLD, true))
+		_dinheiro.add_theme_font_size_override("font_size", 23)
+		_dinheiro.custom_minimum_size.y = 26
+		_dinheiro.add_theme_color_override("font_color", Color.WHITE)
+		for estado: String in ["normal", "hover", "pressed"]:
+			_dinheiro.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+		Pecas.vestir(_proximo_jogo, Color("#081310E0"), CenaSede.VERDE, 16, 12)
+		_proximo_jogo.custom_minimum_size = Vector2(286, 78)
+		_proximo_jogo.size_flags_vertical = SIZE_SHRINK_END
+		_proximo_jogo.clip_text = true
+		for estado: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			_proximo_jogo.add_theme_color_override(estado, Color.TRANSPARENT)
+		Pecas.vestir(_avanco_rodape, Color("#081310E0"), CenaSede.VERDE, 13, 12)
+		_avanco_rodape.add_theme_font_size_override("font_size", 14)
+		_evento_rodape.theme_type_variation = ""
+		Pecas.vestir(_evento_rodape, Color("#081310E0"), CenaSede.VERDE, 13, 12)
+		_evento_rodape.add_theme_font_size_override("font_size", 14)
+		Pecas.vestir(_propostas_patrocinio, Color("#081310E8"), CenaSede.VERDE, 12, 11)
+	else:
+		for barra: PanelContainer in [_topo, _rodape]:
+			barra.add_theme_stylebox_override("panel", Tema.caixa(FUNDO, BORDA, 9, 0))
+		for no: Button in [_dinheiro, _proximo_jogo, _avanco_rodape, _evento_rodape, _propostas_patrocinio]:
+			for estado: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+				no.remove_theme_stylebox_override(estado)
+			for estado: String in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
+				no.remove_theme_color_override(estado)
+		_evento_rodape.theme_type_variation = "AcaoPrincipal"
+		_dinheiro.remove_theme_font_override("font")
+		_dinheiro.custom_minimum_size.y = 42
+		_dinheiro.add_theme_color_override("font_color", Tema.VERDE)
+		_proximo_jogo.custom_minimum_size = Vector2(0, 31)
+		_proximo_jogo.size_flags_vertical = SIZE_FILL
+		_fechar_medidor()
+
+
 func _posicionar() -> void:
 	var escala: float = maxf(0.1, size.x / 390.0) if size.x < size.y else (
-		clampf(size.x / 1450.0, 0.69, 1.7))
+		clampf(size.x / 1600.0, 0.63, 1.6))
 	var quadro: Vector2 = size / escala
 	for camada: Control in [_espaco, _topo, _rodape]:
 		camada.scale = Vector2.ONE * escala
 	_data.visible = quadro.x >= 720.0
 	_data_compacta.visible = not _data.visible
-	var largo: bool = quadro.x >= 850.0
-	_acoes_rodape.visible = largo
-	_avanco_rodape.visible = largo
-	_evento_rodape.visible = largo
-	_ficha.lateral = largo
+	_largo = quadro.x >= 850.0
+	_acomodar(_largo)
+	_avanco_rodape.visible = _largo
+	_evento_rodape.visible = _largo
+	_acoes_rodape.visible = false
+	_ficha.lateral = _largo
+	_ficha.painel.add_theme_stylebox_override("panel", _vidro())
 	_janela.add_theme_font_size_override("font_size", 14 if quadro.x < 540.0 else 17)
 	_atualizar_rotulo_transferencias()
-	for botao: Button in [_dinheiro, _botao_salvar, _botao_menu]:
+	_escrever_saldo(int(_resumo.get("dinheiro", 0)))
+	for botao: Button in ([_botao_salvar, _botao_menu] if _largo else [_dinheiro, _botao_salvar, _botao_menu]):
 		botao.add_theme_font_size_override("font_size", 16 if quadro.x < 540.0 else 20)
-	_topo.size = Vector2(quadro.x, 109.0 if _proximo_jogo.visible else 81.0)
-	_rodape.size = Vector2(quadro.x, 59.0)
+	if not _resumo.is_empty():
+		_atualizar_compromisso(Jogo.proximo_compromisso())
+	_topo.size = Vector2(quadro.x, 0.0) if _largo else Vector2(quadro.x, 109.0 if _proximo_jogo.visible else 81.0)
+	_rodape.size = Vector2(quadro.x, 0.0 if _largo else 59.0)
+	_fechar_medidor()
 	_posicionar_area()
 
 
@@ -295,41 +769,213 @@ func _posicionar_area() -> void:
 	var escala: float = _espaco.scale.x
 	var quadro: Vector2 = size / escala
 	_rodape.position.y = size.y - _rodape.size.y * escala
-	_espaco.position.y = _topo.size.y * escala
-	_espaco.size = Vector2(quadro.x, maxf(200.0, quadro.y - _topo.size.y - _rodape.size.y))
-	var area_arte: Vector2 = _espaco.size
-	if _ficha.visible and _ficha.lateral:
-		area_arte.x -= Ficha.largura_lateral(_espaco.size.x) + 16.0
-	var largura: float = minf(area_arte.x, area_arte.y * 16.0 / 9.0)
-	_arte.size = Vector2(largura, largura * 9.0 / 16.0)
-	_arte.position = (area_arte - _arte.size) * Vector2(0.5, 0.5 if quadro.x >= 850.0 else 0.16)
-	_bandeira.position = _arte.position
-	_bandeira.size = _arte.size
+	# Na disposição larga a sala ocupa a tela toda e as barras flutuam sobre ela.
+	_espaco.position.y = 0.0 if _largo else _topo.size.y * escala
+	_espaco.size = quadro if _largo else Vector2(quadro.x, maxf(200.0, quadro.y - _topo.size.y - _rodape.size.y))
+	_cena.size = _espaco.size
+	var painel: float = Ficha.largura_lateral(_espaco.size.x) if _ficha.visible and _ficha.lateral else 0.0
+	_cena.folga = Vector2(painel, 0.0)
+	_treino.position = Vector2(26.0, 96.0)
+	_avisos_largo.position = Vector2(quadro.x - 318.0, 92.0)
+	_avisos_largo.size = Vector2(296.0, 0.0)
+	_ficha.position = Vector2(0.0, _topo.size.y - 14.0) if _largo else Vector2.ZERO
+	_ficha.size = _espaco.size - _ficha.position
+	_ficha.reposicionar()
+	_rodape.visible = _espaco.visible and not (_largo and painel > 0.0 and _fim)
+	if _largo:
+		_rodape.size.x = quadro.x - (painel if painel > 0.0 else 0.0)
+	_proximo_jogo.custom_minimum_size.x = 0.0 if not _largo else (286.0 if painel <= 0.0 else 210.0)
+	_aviso.size = Vector2(minf(quadro.x - 32.0, 400.0 if _largo else 490.0), 0.0)
+	_aviso.position = Vector2((quadro.x - painel - _aviso.size.x) * 0.5, 98.0) if _largo else Vector2(16.0, 14.0)
+	_acompanhar_sala()
+
+
+## Botões, nomes e atalhos seguem a sala a cada quadro.
+func _acompanhar_sala() -> void:
+	var foco: String = _foco_pessoa
+	var livre: bool = foco.is_empty()
+	_treino.visible = _largo and livre and not _ficha.visible
+	_efeitos.alvos = _treino.alvos() if _treino.visible else {}
+	_efeitos.ocultar = not livre or not _largo   # na tela estreita os nomes se amontoam
+	_efeitos.caixa_alvo = (_dinheiro.global_position + Vector2(20, 14) * _espaco.scale.x) / _espaco.scale.x - _espaco.position / _espaco.scale.x
 	for id: String in _botoes:
-		var botao: Button = _botoes[id]
-		var lado: float = 36.0 if id == "equipe" else (42.0 if POSICOES.has(id) else 49.0)
-		if quadro.x < 760.0:
-			lado = maxf(30.0, minf(lado, _arte.size.x / 14.0))
-		botao.custom_minimum_size = Vector2(lado, lado)
-		botao.size = Vector2(lado, lado)
-		botao.position = _arte.position + _arte.size * MARCADORES[id] - botao.size * 0.5
-		if _rotulos_estacoes.has(id):
+		var botao: Control = _botoes[id]
+		if POSICOES.has(id):
+			var e: float = _cena.escala_da_cena()
+			var topo: Vector2 = _cena.cabeca(id)
+			botao.size = Vector2(78, 122) * e / 0.56 * 0.75
+			botao.position = topo - Vector2(botao.size.x * 0.5, botao.size.y * 0.24)
+			botao.visible = livre or foco == id
 			var etiqueta: Label = _rotulos_estacoes[id]
-			etiqueta.visible = _ficha.lateral and not etiqueta.text.is_empty()
-			etiqueta.size = Vector2(minf(170.0, maxf(78.0, _arte.size.x * 0.18)), 25.0)
-			etiqueta.position = botao.position + Vector2(lado + 4.0, (lado - etiqueta.size.y) * 0.5)
+			etiqueta.visible = _largo and livre and _cena.destaque == id and not etiqueta.text.is_empty()
+			if etiqueta.visible:
+				etiqueta.size = Vector2.ZERO
+				etiqueta.position = (topo + Vector2(-etiqueta.size.x * 0.5, -82.0)).round()
+			continue
+		var lugar: Vector2 = _cena.ponto(LUGARES[id])
+		if id == "tecnico":
+			botao.discreto = _cena.tem("tecnico")
+			botao.nome = "Técnico" if _cena.tem("tecnico") else LOCAIS["tecnico"]
+		if id == "tecnico" and _cena.tem("tecnico"):
+			lugar = _cena.cabeca("tecnico") + Vector2(0, 46.0 * _cena.escala_da_cena())
+		if id == "equipe":
+			botao.visible = not _largo
+			botao.size = Vector2(36, 36)
+		else:
+			botao.visible = livre
+		botao.position = lugar - botao.size * 0.5 if id != "equipe" else Vector2(_espaco.size.x - 52.0, 14.0)
 		if _legendas.has(id):
 			var legenda: Label = _legendas[id]
-			legenda.visible = quadro.x >= 850.0
-			legenda.position = botao.position + Vector2((lado - legenda.size.x) / 2.0, lado + 4.0)
-	var equipe: Button = _botoes["equipe"]
+			legenda.visible = _largo and livre and id == "tecnico" and not _cena.tem("tecnico")
+			legenda.position = (lugar + Vector2(-legenda.size.x * 0.5, 16.0)).round()
+	for id: String in _pontos:
+		_pontos[id].visible = livre
+		_pontos[id].position = _cena.ponto(LUGARES[id]) - _pontos[id].size * 0.5
+	var equipe: Control = _botoes["equipe"]
+	_rotulo_equipe.visible = not _largo
 	_rotulo_equipe.size = _rotulo_equipe.get_combined_minimum_size()
-	_rotulo_equipe.position = equipe.position + Vector2(
-		-_rotulo_equipe.size.x - 12.0, (equipe.size.y - _rotulo_equipe.size.y) / 2.0)
-	_ficha.size = _espaco.size
-	_ficha.reposicionar()
-	_aviso.position = Vector2(16.0, 14.0)
-	_aviso.size = Vector2(minf(quadro.x - 32.0, 490.0), 0.0)
+	_rotulo_equipe.position = equipe.position + Vector2(-_rotulo_equipe.size.x - 12.0, (equipe.size.y - _rotulo_equipe.size.y) / 2.0)
+	var centro: Vector2 = _cena.cabeca(foco) + Vector2(0, 74.0 * _cena.escala_da_cena()) if not livre else Vector2.ZERO
+	for i: int in range(_roda.size()):
+		_roda[i].visible = not livre and _largo and _cena.aproximada() > 0.6
+		var angulo: float = deg_to_rad([196.0, 164.0, 131.0, 229.0][i])
+		_roda[i].position = centro + Vector2.from_angle(angulo) * Vector2(158.0, 150.0) - _roda[i].size * 0.5
+
+
+func _destacar(id: String) -> void:
+	_cena.destaque = id
+
+
+func _ocupada() -> bool:
+	return _fim or _saindo or _virando or _ficha.visible or not _espaco.visible or is_instance_valid(_confirmacao)
+
+
+# ---------------------------------------------------------------- o dia passa
+
+func _definir_velocidade(nova: int) -> void:
+	if _fim or _saindo:
+		return
+	if nova > 0 and Jogo.proximo_compromisso().get("hoje", false):
+		_velocidade = 0
+		_pintar_velocidade()
+		_abrir("calendario")
+		return
+	_velocidade = nova
+	_pintar_velocidade()
+	if nova > 0 and _ficha.visible:
+		_ficha.esconder()
+
+
+func _pintar_velocidade() -> void:
+	for i: int in range(_velocidades.size()):
+		_velocidades[i].ligado = i == _velocidade
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_cena) or not _espaco.visible:
+		return
+	_foco_pessoa = _alvo if _ficha.visible and POSICOES.has(_alvo) and _cena.tem(_alvo) and _largo else ""
+	_cena.focar(_foco_pessoa)
+	if not _ocupada() and _velocidade > 0:
+		_hora += minf(delta, 0.1) * (ANOITECE - AMANHECE) / DURACAO_DIA[_velocidade]
+		_soltar_esferas()
+		if _hora >= ANOITECE:
+			_anoitecer()
+	_vida_da_sala(delta)
+	_cena.hora = _hora
+	_relogio.hora = _hora
+	_escrever_turno()
+	_acompanhar_sala()
+
+
+## Ninguém fica parado para sempre: de tempos em tempos alguém levanta para o café e a conversa.
+func _vida_da_sala(delta: float) -> void:
+	if _ocupada() or _cena.etapa != "trabalho" or _velocidade > 1:
+		return
+	_parado += delta
+	if _parado < ESPERA_CENA or (_velocidade == 1 and (_saiu_hoje or _hora > 11.0)):
+		return
+	_parado = -26.0
+	_saiu_hoje = true
+	_cena.comecar_intervalo(1 if _velocidade == 1 else 2)
+
+
+func _ao_mudar_etapa(etapa: String) -> void:
+	if etapa == "conversa":
+		_efeitos.coracoes(_cena.quem_esta_fora())
+
+
+func _anoitecer() -> void:
+	_virando = true
+	if not _cena.animar:
+		_virar_o_dia()
+		return
+	var noite: Tween = create_tween().set_trans(Tween.TRANS_SINE)
+	noite.tween_property(_cortina, "modulate:a", 1.0, 0.42)
+	noite.tween_callback(_virar_o_dia)
+	noite.tween_interval(0.08)
+	noite.tween_property(_cortina, "modulate:a", 0.0, 0.55)
+
+
+func _virar_o_dia() -> void:
+	_virando = false
+	if _fim or _saindo:
+		return
+	_executar_avanco(true, 1)
+
+
+## O dia novo começa: todos nos lugares e os ganhos reais do dia que passou viram esferas.
+func _amanhecer() -> void:
+	_hora = AMANHECE
+	_saiu_hoje = false
+	_parado = 0.0
+	_cena.recomecar()
+	_efeitos.limpar()
+	_preparar_esferas()
+
+
+func _preparar_esferas() -> void:
+	_esferas.clear()
+	var previsto: Dictionary = {}
+	for pessoa: Dictionary in Jogo.treino_do_dia():
+		var posicao: String = str(_titulares.find_key(pessoa["id"])) if _titulares.values().has(pessoa["id"]) else ""
+		if posicao.is_empty() or pessoa["jogo"]:
+			continue
+		for periodo: int in range(pessoa["turnos"].size()):
+			var ganhos: Dictionary = pessoa["turnos"][periodo]["ganhos"]
+			var total: float = 0.0
+			for id: String in ganhos:
+				total += maxf(0.0, float(ganhos[id]))
+			if total <= 0.0:
+				continue
+			var quantas: int = clampi(ceili(total * 14.0), 1, 4)
+			for id: String in ganhos:
+				for n: int in range(roundi(quantas * float(ganhos[id]) / total)):
+					_esferas.append({"hora": (8.6 if periodo == 0 else 13.8) + randf() * 3.8, "posicao": posicao, "atributo": id})
+					previsto[id] = int(previsto.get(id, 0)) + 1
+		for i: int in range(pessoa["subiu"].size()):
+			_esferas.append({"hora": 12.7 if i % 2 == 0 else 17.9, "posicao": posicao, "atributo": pessoa["subiu"][i], "festa": true})
+	_esferas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["hora"] < b["hora"])
+	_treino.zerar(previsto)
+
+
+func _soltar_esferas() -> void:
+	while not _esferas.is_empty() and float(_esferas[0]["hora"]) <= _hora:
+		var item: Dictionary = _esferas.pop_front()
+		if item.get("festa", false):
+			_efeitos.festa(item["posicao"], "%s subiu!" % ATRIBUTOS[item["atributo"]])
+		else:
+			_efeitos.esfera(item["posicao"], item["atributo"])
+
+
+func _escrever_turno() -> void:
+	var periodo: String = "Manhã" if _hora < 12.6 else ("Almoço" if _hora < 13.7 else ("Tarde" if _hora < 17.9 else "Noite"))
+	_turno.text = "Dia de jogo" if _jogo_hoje else periodo
+	var turno: int = 0 if _hora < 13.2 else 1
+	if turno != _turno_visto or _treino.titulo.is_empty():
+		_turno_visto = turno
+		var nomes: Array = _atividades_do_turno[turno] if _atividades_do_turno.size() > turno else []
+		_treino.escrever("Treino da manhã" if turno == 0 else "Treino da tarde", ", ".join(nomes) if not nomes.is_empty() else "Dia livre")
 
 
 func _atualizar_sede() -> void:
@@ -344,6 +990,9 @@ func _atualizar_sede() -> void:
 	_data.text = "%s  ·  %s" % [_data_compacta.text, dia.get("fase_nome", "")]
 	_data.tooltip_text = _data.text
 	_data_compacta.tooltip_text = _data_compacta.text
+	_nome_largo.text = _nome.text
+	_nome_largo.tooltip_text = _nome.text
+	_posto_liga.text = _posicao_na_liga()
 	var atual: int = int(_resumo.get("dinheiro", 0))
 	if exibia_saldo and anterior != atual:
 		AudioUI.tocar(get_tree(), "entrada" if atual > anterior else "saida")
@@ -358,19 +1007,34 @@ func _atualizar_sede() -> void:
 	_atualizar_rotulo_transferencias()
 	var compromisso: Dictionary = Jogo.proximo_compromisso()
 	_botao_mundial.visible = not Jogo.estado_mundial().is_empty()
+	_nav_mundial.visible = _botao_mundial.visible
+	_jogo_hoje = compromisso.get("hoje", false)
 	_atualizar_compromisso(compromisso)
 	var dia_de_jogo: bool = _dia_com_jogo(compromisso)
 	var agenda: Dictionary = Jogo.agenda()
 	var atividades: Dictionary = _nomes_atividades()
 	var indice: int = int(agenda.get("dia_da_semana", 0)) * 2 + _turno_sede
 	var turnos: Dictionary = {}
+	var hoje: int = int(agenda.get("dia_da_semana", 0))
+	_data_larga.text = "%s, %d de %s" % [SEMANA[hoje], int(dia.get("dia_do_mes", 1)), dia.get("nome_mes", "")]
+	_data_larga.tooltip_text = _data.text
+	_atividades_do_turno = [[], []]
 	for jogador: Dictionary in agenda.get("jogadores", []):
 		turnos[jogador["id"]] = jogador["turnos"][indice]
+		for periodo: int in range(2):
+			var nome_atividade: String = atividades.get(jogador["turnos"][hoje * 2 + periodo], "")
+			if not str(jogador["turnos"][hoje * 2 + periodo]).is_empty() and not _atividades_do_turno[periodo].has(nome_atividade):
+				_atividades_do_turno[periodo].append(nome_atividade)
+	_turno_visto = -1
+	var presentes: Dictionary = {}
+	var marcas: Dictionary = {}
+	var soma: Dictionary = {"energia": 0.0, "satisfacao": 0.0}
 	for id: String in POSICOES:
 		var botao: Button = _botoes[id]
 		var titular: Dictionary = Jogo.detalhe_jogador(str(_titulares.get(id, "")))
-		botao.tooltip_text = "%s · %s" % [POSICOES[id], titular.get("apelido", "Vaga aberta")]
+		botao.accessibility_name = "%s · %s" % [POSICOES[id], titular.get("apelido", "Vaga aberta")]
 		var vazio: bool = titular.is_empty()
+		presentes[id] = titular
 		var etiqueta: Label = _rotulos_estacoes[id]
 		etiqueta.text = ""
 		if not vazio:
@@ -380,15 +1044,40 @@ func _atualizar_sede() -> void:
 			if titular.get("convivencia", {}).get("indisposto", false):
 				tarefa = "Indisposto"
 			etiqueta.text = "%s · %s" % [titular["apelido"], tarefa]
-			botao.tooltip_text = "%s · %s" % [POSICOES[id], etiqueta.text]
-		botao.add_theme_color_override("icon_normal_color", AMBAR if vazio else Tema.VERDE)
-		botao.add_theme_stylebox_override("normal", Tema.caixa(
-			Color("#32291e") if vazio else FUNDO, Color("#a88962") if vazio else Tema.BORDA, 5))
+			soma["energia"] += float(titular["energia"])
+			soma["satisfacao"] += float(titular["satisfacao"])
+			var humor: String = "sono" if int(titular["energia"]) < 35 else ("nuvem" if int(titular["satisfacao"]) < 45 else ("estrela" if int(titular["satisfacao"]) > 82 else ""))
+			marcas[id] = {"nome": titular["apelido"], "energia": titular["energia"], "balao": humor}
+			botao.tooltip_text = ""
+			botao.accessibility_name = "%s · %s" % [POSICOES[id], etiqueta.text]
+		else:
+			marcas[id] = {"nome": "%s: vaga aberta" % POSICOES[id]}
+	var tecnico: Dictionary = Jogo.tecnico_atual()
+	var na_sede: Dictionary = tecnico if tecnico.get("ferias", {}).is_empty() and not tecnico.get("treinando", false) else {}
+	if not na_sede.is_empty():
+		marcas["tecnico"] = {"nome": "Técnico" if na_sede.get("aparencia", {}).get("sexo") != "feminino" else "Técnica", "energia": na_sede["cansaco"], "cor": Color("#8FB6FF"), "tecnico": true}
+	_cena.definir_pessoas(presentes, na_sede)
+	_efeitos.pessoas = marcas
+	var quantos: float = maxf(1.0, float(presentes.values().filter(func(p: Dictionary) -> bool: return not p.is_empty()).size()))
+	_medidores["reputacao"].definir(float(_resumo.get("reputacao", 0)), _cena.animar)
+	_medidores["energia"].definir(soma["energia"] / quantos, _cena.animar)
+	_medidores["satisfacao"].definir(soma["satisfacao"] / quantos, _cena.animar)
+	_medidores["cansaco"].definir(float(tecnico.get("cansaco", 0)), _cena.animar)
+	_medidores["cansaco"].disabled = tecnico.is_empty()
 	_posicionar_area()
 
 
 func _escrever_saldo(valor: int) -> void:
-	_dinheiro.text = "Dinheiro   %s" % _reais(valor)
+	_dinheiro.text = _reais(valor) if _largo else "Dinheiro   %s" % _reais(valor)
+	_dinheiro.accessibility_name = "Dinheiro: %s" % _reais(valor)
+
+
+func _posicao_na_liga() -> String:
+	var nome: String = "Liga %s" % str(_resumo.get("nivel_liga", "")).capitalize()
+	for linha: Dictionary in Jogo.estado_liga().get("tabela", []):
+		if linha["time"].get("eh_jogador", false):
+			return "%s · %dº lugar" % [nome, int(linha["posicao"])]
+	return nome
 
 
 func _atualizar_rotulo_transferencias() -> void:
@@ -402,7 +1091,8 @@ func _atualizar_rotulo_transferencias() -> void:
 func _atualizar_compromisso(compromisso: Dictionary) -> void:
 	_proximo_jogo.visible = not compromisso.is_empty() and not bool(_resumo.get("encerrada", false))
 	if not _proximo_jogo.visible:
-		_topo.size.y = 81.0
+		if not _largo:
+			_topo.size.y = 81.0
 		return
 	var hoje: bool = bool(compromisso.get("hoje", false))
 	var adversario: String = compromisso["adversario"]["nome"]
@@ -412,8 +1102,15 @@ func _atualizar_compromisso(compromisso: Dictionary) -> void:
 		"Próximo jogo  ·  %s  ·  %s" % [adversario, _prazo_jogo(compromisso)])
 	_proximo_jogo.accessibility_name = _proximo_jogo.text
 	_proximo_jogo.tooltip_text = _proximo_jogo.text
-	_proximo_jogo.add_theme_color_override("font_color", AMBAR if hoje else Tema.VERDE)
-	_topo.size.y = 109.0
+	_proximo_jogo.add_theme_color_override("font_color", Color.TRANSPARENT if _largo else (AMBAR if hoje else Tema.VERDE))
+	_cartao_jogo[0].text = "Jogo de hoje" if hoje else "Próximo jogo · %s" % _prazo_jogo(compromisso)
+	_cartao_jogo[0].add_theme_color_override("font_color", Color("#FFCB4D") if hoje else Pecas.CLARO)
+	_cartao_jogo[1].text = "contra " + str(compromisso["adversario"]["nome"])
+	var quando: Dictionary = Calendario.data(int(compromisso["dia"]))
+	_cartao_jogo[2].text = "%s · %s" % ["Mundial" if compromisso.get("liga") == "mundial" else ("Rodada %d" % int(compromisso.get("rodada", 0)) if compromisso.get("tipo") == "liga" else "Playoffs"), str(quando.get("texto", "")).get_slice(",", 0)]
+	_proximo_jogo.get_node("CartaoProximoJogo").get_child(0).queue_redraw()
+	if not _largo:
+		_topo.size.y = 109.0
 
 
 func _janela_aberta() -> bool:
@@ -464,12 +1161,13 @@ func _atualizar_etiquetas_clube() -> void:
 	var atual: Dictionary = Jogo.resumo_carreira()
 	_comunidade.text = "Reputação %d/100  ·  %s" % [int(atual.get("reputacao", 0)), Negocio.fans(int(atual.get("fas", 0)))]
 	_comunidade.tooltip_text = _comunidade.text + "\n" + Negocio.DICA_FAS
+	_fas.text = V.inteiro(int(atual.get("fas", 0)))
+	_fas.tooltip_text = Negocio.DICA_FAS
 	var ferias: String = Negocio.ferias(Jogo.tecnico_atual())
 	var legenda: Label = _legendas["tecnico"]
 	legenda.text = LOCAIS["tecnico"] if ferias.is_empty() else ferias
 	legenda.add_theme_color_override("font_color", Tema.TEXTO if ferias.is_empty() else Negocio.AMBAR)
 	legenda.size = legenda.get_combined_minimum_size()
-	_botoes["tecnico"].tooltip_text = legenda.text
 	var propostas: int = Jogo.patrocinio().get("propostas", []).size()
 	_propostas_patrocinio.visible = propostas > 0
 	_propostas_patrocinio.text = "%d propostas de patrocínio" % propostas
@@ -546,7 +1244,7 @@ func _input(evento: InputEvent) -> void:
 		if _ficha.painel.get_global_rect().has_point(evento.position):
 			return
 		_ficha.esconder()
-		for botao: Button in _botoes.values() + [_dinheiro, _rotulo_equipe]:
+		for botao: Button in _botoes.values() + _pontos.values() + [_dinheiro, _rotulo_equipe]:
 			if botao.get_global_rect().has_point(evento.position):
 				get_viewport().set_input_as_handled()
 				return
@@ -561,6 +1259,7 @@ func _abrir(id: String) -> void:
 	_posicao_edicao = ""
 	_volta_perfil = ""
 	_ficha.abrir_mais_alto = id == "calendario"
+	_fechar_medidor()
 	_montar_ficha()
 	_ficha.abrir(_dinheiro if id == "dinheiro" else _botoes[id], _animar)
 	_ficha.ajustar_altura.call_deferred()
@@ -718,6 +1417,8 @@ func _atualizar_contador_caixa() -> void:
 	var novos: int = Jogo.caixa_de_entrada("", 1)["nao_lidas"]
 	_botao_caixa.text = "Caixa de entrada" if novos == 0 else "Caixa de entrada · %d" % novos
 	_botao_caixa.tooltip_text = "Nenhuma mensagem nova" if novos == 0 else "%d sem ler" % novos
+	_carta.aviso = novos
+	_carta.tooltip_text = _botao_caixa.text
 	var convites: int = Jogo.eventos_pendentes().size()
 	if convites > 0:
 		_botao_caixa.tooltip_text += "\n%d convite esperando" % convites if convites == 1 else "\n%d convites esperando" % convites
@@ -747,7 +1448,7 @@ func _fechar_caixa() -> void:
 	_rodape.show()
 	if _ficha.visible:
 		_montar_ficha()
-	_botao_caixa.grab_focus()
+	(_carta if _largo else _botao_caixa).grab_focus()
 
 
 func _ir_do_aviso(acao: String, id: String) -> void:
@@ -1072,12 +1773,13 @@ func _avancar(ate_evento: bool = false) -> void:
 	_executar_avanco(ate_evento)
 
 
-func _executar_avanco(ate_evento: bool) -> void:
+## `maximo` = 1 quando é o relógio da sala que vira o dia; aí o tempo só para se algo aconteceu.
+func _executar_avanco(ate_evento: bool, maximo: int = 30) -> void:
 	if _avancando or _fim or _saindo:
 		return
 	_avancando = true
 	_aviso.hide()
-	var resultado: Dictionary = Jogo.avancar_ate_evento() if ate_evento else Jogo.avancar_dia()
+	var resultado: Dictionary = Jogo.avancar_ate_evento(maximo) if ate_evento else Jogo.avancar_dia()
 	_avancando = false
 	if not bool(resultado.get("ok", false)):
 		_erro(resultado)
@@ -1085,9 +1787,19 @@ func _executar_avanco(ate_evento: bool) -> void:
 	if not Jogo.estado_draft().is_empty():
 		Jogo.encerrar_draft()
 	_atualizar_apos_avanco()
-	if not _fim and Jogo.proximo_compromisso().get("hoje", false):
+	_amanhecer()
+	var pelo_relogio: bool = ate_evento and maximo == 1
+	if not pelo_relogio or _jogo_hoje or not resultado.get("eventos", []).is_empty():
+		_velocidade = 0
+		_pintar_velocidade()
+	if not _fim and _jogo_hoje:
 		_abrir("calendario")
 		return
+	if pelo_relogio:
+		return
+	if _cena.animar and not _fim:
+		_cortina.modulate.a = 0.75
+		create_tween().tween_property(_cortina, "modulate:a", 0.0, 0.45)
 	if _ficha.lateral:
 		(_evento_rodape if ate_evento else _avanco_rodape).grab_focus()
 	elif not _fim and _ficha.visible and _alvo == "calendario" and _detalhe.is_empty():
@@ -1446,7 +2158,7 @@ func _convivencia_jogador(corpo: VBoxContainer, jogador: Dictionary) -> void:
 
 func _cartao_sede(corpo: VBoxContainer, titulo: String) -> VBoxContainer:
 	var painel: PanelContainer = PanelContainer.new()
-	painel.add_theme_stylebox_override("panel", Tema.caixa(Tema.SUPERFICIE, Tema.BORDA, 10))
+	painel.add_theme_stylebox_override("panel", Tema.caixa(Color("#0d1d18ff"), Color("#22392f"), 10))
 	corpo.add_child(painel)
 	var secao: VBoxContainer = VBoxContainer.new()
 	secao.add_theme_constant_override("separation", 6)
@@ -1459,6 +2171,9 @@ func _conversar(id: String, tipo: String) -> void:
 	var resultado: Dictionary = Jogo.conversar(id, tipo)
 	var retorno: Dictionary = {"elogiar": "Elogio registrado.", "cobrar": "Cobrança registrada.", "prometer": "Promessa registrada."}
 	_retorno_convivencia(resultado, retorno[tipo])
+	if resultado.get("ok", false) and _titulares.get(_cena.quem_sai(), "") == id:
+		_parado = -26.0
+		_cena.comecar_intervalo(1)
 
 
 func _pedir_capitao(jogador: Dictionary) -> void:
@@ -1530,7 +2245,7 @@ func _aba_jogador(pai: Container, rotulo: String, destino: String, id: String, a
 	var fonte: Font = acao.get_theme_font("font")
 	acao.custom_minimum_size.x = ceilf(fonte.get_string_size(rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x) + 18.0
 	acao.add_theme_stylebox_override("normal", Tema.caixa(
-		Color("#284437") if selecionada else FUNDO, Tema.VERDE if selecionada else Tema.BORDA, 6))
+		Color("#284437") if selecionada else FUNDO, Tema.VERDE if selecionada else BORDA, 6))
 
 
 func _botao_cancelar_contrato(pai: Container, id: String, aba: String) -> void:
@@ -2007,7 +2722,8 @@ func _botao(pai: Control, texto: String, acao: Callable, principal: bool = false
 	botao.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if principal:
 		botao.theme_type_variation = "AcaoPrincipal"
-	botao.pressed.connect(acao)
+	if acao.is_valid():
+		botao.pressed.connect(acao)
 	pai.add_child(botao)
 	return botao
 

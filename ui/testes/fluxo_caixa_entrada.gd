@@ -41,7 +41,9 @@ func _executar() -> void:
 	await _quadros()
 	_sede = current_scene
 	_check(_sede._botao_caixa.text == "Caixa de entrada", "contagem inicial vazia")
-	_check(not _sede._arte.get_global_rect().intersects(_sede._ficha.painel.get_global_rect()) or not _sede._ficha.lateral,
+	_sede._proximo_jogo.pressed.emit()
+	await _quadros()
+	_check(not _sede._cena.area_livre().intersects(_sede._ficha.painel.get_global_rect()) or not _sede._ficha.lateral,
 		"painel lateral não cobre a sede")
 	_check(_sede._evento_rodape.visible == _sede._ficha.lateral, "avanço no rodapé nas janelas largas")
 	_check(_sede._rotulos_estacoes["meio"].text.begins_with("Nino ·"), "estação exibe jogador e atividade real do turno")
