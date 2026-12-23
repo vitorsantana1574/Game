@@ -33,3 +33,10 @@ Papéis: `jogador` e `jogadora` (joga, levanta, café, conversa), `volta` e `vol
 ## Para acrescentar um corpo
 
 Ponha a pessoa em `elenco.json` (retrato, corpo, cabelo), dê um papel a ela em `quem.json`, rode a fila e os passos 4. O jogo passa a usá-la sozinho; se o cabelo for novo, inclua em `CORPOS` de `cena_sede.gd`.
+
+## Roupa e cabelo das mulheres (23/12)
+
+- O quadril das mulheres é mais largo que o ombro. O molde da camiseta (`pessoa.py`, função `roupa`) confundia o lado do quadril com o braço e cortava o tecido ali: a camiseta voava ao andar. Corrigido.
+- Nas mulheres, antebraço e mão ficam **fora** da simulação, porque prendiam a barra. `alisa_pano.py` (`afasta`, `barra`) faz o pano ceder ao braço depois e tira as pontas da barra.
+- Cabelo preso: a linha (`LINHA_F` em `cabelos.py`) desce na têmpora e contorna a orelha.
+- Antes de gravar uma pessoa nova, rode `prova_modelo.py <id>` (rosto e roupa em repouso, 3 minutos) e olhe a simulação andando. `fila_mulheres.py` só grava depois que existir `cache/<papel>.visto`.

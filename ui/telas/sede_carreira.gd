@@ -602,6 +602,10 @@ func _dar_folga(id: String) -> void:
 			_erro(resultado)
 
 
+func _do_tecnico() -> String:
+	return "da técnica" if Jogo.tecnico_atual().get("aparencia", {}).get("sexo") == "feminino" else "do técnico"
+
+
 func _abrir_medidor(id: String) -> void:
 	for filho: Node in _detalhe_medidor.get_children():
 		_detalhe_medidor.remove_child(filho)
@@ -618,7 +622,7 @@ func _abrir_medidor(id: String) -> void:
 		"reputacao": ["Reputação do clube", "Vem de resultados, títulos e promessas cumpridas. Atrai patrocínios e jogadores melhores."],
 		"energia": ["Energia do time", "Média dos titulares. Treino gasta, folga e sono recuperam."],
 		"satisfacao": ["Satisfação do time", "Média dos titulares. Sobe com vitórias, conversas e prêmios."],
-		"cansaco": ["Cansaço do técnico", "Acima de 60 ele rende menos. Férias zeram o cansaço."],
+		"cansaco": ["Cansaço " + _do_tecnico(), "Acima de 60 o rendimento cai. Férias zeram o cansaço."],
 	}
 	_numero(corpo, textos[id][0], 21)
 	var explica: Label = _texto(corpo, textos[id][1], 12, Color("#C5D6CE"))
@@ -820,7 +824,7 @@ func _acompanhar_sala() -> void:
 		var lugar: Vector2 = _cena.ponto(LUGARES[id])
 		if id == "tecnico":
 			botao.discreto = _cena.tem("tecnico")
-			botao.nome = "Técnico" if _cena.tem("tecnico") else LOCAIS["tecnico"]
+			botao.nome = _do_tecnico().get_slice(" ", 1).capitalize() if _cena.tem("tecnico") else LOCAIS["tecnico"]
 		if id == "tecnico" and _cena.tem("tecnico"):
 			lugar = _cena.cabeca("tecnico") + Vector2(0, 46.0 * _cena.escala_da_cena())
 		if id == "equipe":
@@ -1061,6 +1065,7 @@ func _atualizar_sede() -> void:
 	var na_sede: Dictionary = tecnico if tecnico.get("ferias", {}).is_empty() and not tecnico.get("treinando", false) else {}
 	if not na_sede.is_empty():
 		marcas["tecnico"] = {"nome": "Técnico" if na_sede.get("aparencia", {}).get("sexo") != "feminino" else "Técnica", "energia": na_sede["cansaco"], "cor": Color("#8FB6FF"), "tecnico": true}
+	_medidores["cansaco"].titulo = "Cansaço " + _do_tecnico()
 	_cena.definir_pessoas(presentes, na_sede)
 	_efeitos.pessoas = marcas
 	var quantos: float = maxf(1.0, float(presentes.values().filter(func(p: Dictionary) -> bool: return not p.is_empty()).size()))

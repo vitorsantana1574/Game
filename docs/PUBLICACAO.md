@@ -11,8 +11,8 @@ Um único arquivo: **`moba_manager_web.zip`**, com o `index.html` na raiz.
 | Motor (`index.wasm`) | 39,5 MB | 10,1 MB |
 | Jogo (`index.pck`) | 36,8 MB | 36,2 MB |
 | **Até o menu** | 76 MB | **cerca de 46 MB** (o orçamento é 60 MB) |
-| Arte da sede (`sede.zip`), baixada enquanto o jogador está no menu | 40,8 MB | 40,5 MB |
-| **Total** | 117 MB | **cerca de 87 MB** (o orçamento é 170 MB) |
+| Arte da sede (`sede.zip`), baixada enquanto o jogador está no menu | 70,5 MB | 70,1 MB |
+| **Total** | 147 MB | **cerca de 116 MB** (o orçamento é 170 MB) |
 
 A arte da sede fica fora do `index.pck` (filtro do modelo **Web**) e vai no `sede.zip`, ao lado do `index.html`. Quem cuida disso no jogo é `ui/componentes/pacote_sede.gd`. Se o jogador chegar à sede antes de o pacote terminar, vê a sala desfocada com "Abrindo a sede", e o resto da tela já funciona. A leitura também é aos poucos, uma imagem por quadro, porque o navegador não tem segundo plano. Testado no Chrome em 23/12, com o pacote atrasado de propósito e com o elenco completo.
 
